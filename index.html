@@ -1076,7 +1076,7 @@ function draw(){
   if(it[1]===2){drawUnit(it[2]);continue}
   if(it[1]===3){tourist(it[2]);continue}
   if(it[1]===4){tourBoat(it[2]);continue}
-  if(it[1]){const n=it[2];if(n.mode==='veh'||n.mode==='boat')vehicle(n.mode==='boat'?'bot':n.r.veh,n.x*T,n.y*T,T,n.dir||1,n.L,n.ph,n.mv);else person(n.x*T,n.y*T,T,n.L,n.ph,n.mv);if(sel===n){c.font='800 11px Nunito,sans-serif';c.textAlign='center';const w=c.measureText(n.r.n).width+12;c.fillStyle='rgba(40,10,18,.85)';c.beginPath();c.roundRect(n.x*T-w/2,n.y*T-T*.82,w,16,8);c.fill();c.fillStyle='#fff';c.textBaseline='middle';c.fillText(n.r.n,n.x*T,n.y*T-T*.82+8.5)}continue}
+  if(it[1]){const n=it[2];if(n.mode==='veh'||n.mode==='boat')vehicle(n.mode==='boat'?'bot':n.r.veh,n.x*T,n.y*T,T,n.dir||1,n.L,n.ph,n.mv);else person(n.x*T,n.y*T,T,n.L,n.ph,n.mv);continue}
   const [,,o,x,y,i]=it;env.lit=PWR(o.k)?COV.E.has(i):COV.anyE;SP[o.k](o,x*T,y*T,T,i);
   if(park[i])park[i].forEach((n,k)=>vehicle(n.r.veh,x*T+T*(.8-k*.32),y*T+T*.99,T*.7,-1,n.L,0,false,false));
   if(o.k==='jeti'&&moored>0){const w=launch(i);if(w>=0){const dx=(w%MW)-x;vehicle('bot',x*T+T*(.5+dx*.62),y*T+T*.78,T*.8,dx<0?-1:1,npcs[0].L,env.t*2,false,false)}}
@@ -1098,6 +1098,7 @@ function draw(){
  if(env.night>.05){c.setTransform(z,0,0,z,-cam.x*z,-cam.y*z);for(const [x,y,r,col] of lights){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${.55*env.night})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}c.setTransform(1,0,0,1,0,0)}
  /* bunga api */
  for(const p of fx){c.globalAlpha=Math.max(0,p.l);c.fillStyle=p.col;c.fillRect(p.x*dpr,p.y*dpr,2.5*dpr,2.5*dpr)}c.globalAlpha=1;
+ nameTags(z);
  /* teks terapung */
  c.setTransform(z,0,0,z,-cam.x*z,-cam.y*z);c.textAlign='center';c.textBaseline='middle';
  for(const f of floats){c.globalAlpha=Math.min(1,f.l*2);c.font='800 14px Nunito,sans-serif';c.lineWidth=3;c.strokeStyle='rgba(40,10,18,.8)';c.strokeText(f.txt,f.x,f.y);c.fillStyle=f.col;c.fillText(f.txt,f.x,f.y)}c.globalAlpha=1;
@@ -1464,6 +1465,30 @@ function drawUnit(u){
  if(u.state!=='back'){const on=Math.floor(u.ph*.8)%2;circ(u.x*T-T*.06,u.y*T-T*(u.k==='bomba'?.36:.36),T*.045,on?'#ff3b3b':'#3b7bff');circ(u.x*T+T*.06,u.y*T-T*.36,T*.045,on?'#3b7bff':'#ff3b3b');if(env.night>.2)light(u.x*T,u.y*T-T*.36,T*.8,on?'255,60,60':'60,120,255')}
  if(u.wp&&u.k==='bomba'){const o2=u.crew||u,sx=o2.x*T+(u.crew?(u.crew.dir||1)*T*.12:0),sy=o2.y*T-T*.3,ex=u.wp.x*T,ey=u.wp.y*T-T*.45;c.strokeStyle='rgba(124,196,240,.85)';c.lineWidth=3;c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo((sx+ex)/2,Math.min(sy,ey)-T*.8,ex,ey);c.stroke();for(let k=0;k<4;k++){const a=(env.t*3+k/4)%1;circ(ex+(Math.random()-.5)*T*.3,ey+a*T*.2,2,'#bfe6ff')}}
 }
+const TAGY={walk:.66,veh:{kereta:.42,motosikal:.68,basikal:.7,traktor:.78},boat:.6};
+function nameTags(z){
+ if(S.lbl===0)return;
+ const a=Math.max(0,Math.min(1,(cam.z-.75)/.25));if(a<=0)return;
+ const L=[];
+ for(const n of npcs){if(n.inside)continue;const oy=n.mode==='veh'?(TAGY.veh[n.r.veh]||.66):n.mode==='boat'?TAGY.boat:TAGY.walk;L.push({x:n.x,y:n.y,oy,t:n.r.n,sel:sel===n,tour:false})}
+ for(const n of tours){if(n.inside)continue;L.push({x:n.x,y:n.y,oy:.74,t:n.t.nat,tour:true})}
+ L.sort((p,q)=>(q.sel-p.sel)||(q.y-p.y));
+ c.setTransform(dpr,0,0,dpr,0,0);c.font='700 10px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';
+ const box=[];
+ for(const l of L){
+  const sx=(l.x*T-cam.x)*cam.z,sy=(l.y*T-T*l.oy-cam.y)*cam.z-8,w=c.measureText(l.t).width+(l.tour?16:10),h=14;
+  if(sx<-w||sx>VW+w||sy<-h||sy>VH)continue;
+  const r={x:sx-w/2,y:sy-h/2,w,h};
+  if(!l.sel&&box.some(b=>r.x<b.x+b.w+2&&r.x+r.w+2>b.x&&r.y<b.y+b.h+1&&r.y+r.h+1>b.y))continue;
+  box.push(r);
+  c.globalAlpha=a*(l.sel?1:.88);
+  c.fillStyle=l.sel?'rgba(122,31,46,.95)':l.tour?'rgba(18,84,132,.72)':'rgba(30,12,18,.55)';
+  c.beginPath();c.roundRect(r.x,r.y,w,h,7);c.fill();
+  if(l.tour){c.fillStyle='#ffe08a';c.beginPath();c.arc(r.x+7,sy,2.2,0,7);c.fill()}
+  c.fillStyle='#fff';c.fillText(l.t,sx+(l.tour?3:0),sy+.5);
+ }
+ c.globalAlpha=1;
+}
 function plane(p){
  const x=p.x*T,y=p.y*T,s=T,h=p.h*T,d=p.vx<0?-1:1;
  ell(x+h*.3,y,s*.4,s*.06,'rgba(0,0,0,.18)');
@@ -1654,6 +1679,7 @@ function penSheet(){
  <p class="note" style="margin-top:0">${tourTip()}</p>
  <div class="lbl" style="margin-top:12px">Kadar sewa rumah</div>${seg('sewa',S.sewa??1)}
  <div class="lbl">Tarif elektrik dan air</div>${seg('tarif',S.tarif??1)}
+ <div class="lbl">Nama di atas kepala</div><div class="tabs">${['Sembunyi','Tunjuk'].map((n,k)=>`<button class="${(S.lbl??1)===k?'on':''}" data-act="lbl:${k}">${n}</button>`).join('')}</div>
  <p class="note" style="margin-top:0">Rendah: pendapatan ×0.7, kegembiraan +5. Tinggi: pendapatan ×1.5, kegembiraan −8. Bina pencawang dan tangki air supaya lebih banyak rumah membayar bil.</p>
  <div class="lbl" style="margin-top:14px">Kegembiraan ${H}%</div><div class="bar"><i style="width:${H}%"></i></div>
  <div class="bk">${parts.map(([a,b])=>`<span>${esc(a)}</span><span>${b>0?'+':''}${b}</span>`).join('')}</div><p class="note" style="margin-top:0">Masalah harian berjaya diatasi: ${S.evWins||0}</p>
@@ -1744,6 +1770,7 @@ document.addEventListener('click',e=>{
  else if(a==='mode'){setTool(p==='alih'?{k:'alih',pick:null}:{k:'roboh'})}
  else if(a==='move'){closeSheet();setTool({k:'alih',pick:+p});toast('Ketuk tempat baharu. Ketuk binaan lain untuk tukar tempat.')}
  else if(a==='sewa'||a==='tarif'){S[a]=+p;penSheet();hud(true)}
+ else if(a==='lbl'){S.lbl=+p;const sc=document.querySelector('.sheet .bd')?.scrollTop;penSheet();const b=document.querySelector('.sheet .bd');if(b&&sc!=null)b.scrollTop=sc;toast(S.lbl?'Nama penduduk ditunjukkan.':'Nama penduduk disembunyikan.')}
  else if(a==='demo'){const i=+p,old=tool;tool={k:'roboh'};place(i%MW,(i/MW)|0);tool=old;closeSheet()}
  else if(a==='reset'){if(Date.now()-resetArm<4000){S=newGame();S.intro=1;npcs=[];buildNPCs();closeSheet();hud(true);festCheck();toast('Kampung baharu dimulakan.')}else{resetArm=Date.now();b.textContent='Ketuk sekali lagi untuk sahkan'}}
 });

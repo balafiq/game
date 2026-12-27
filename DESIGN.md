@@ -26,6 +26,7 @@ Satu hari dalam permainan ialah 45 saat pada kelajuan 1× (boleh 2×, 4× atau j
 | Ternakan | Ayam, Itik, Kambing, Lembu, Kolam Ikan (ketuk untuk jual hasil dan beri makan; lapar jika diabaikan) |
 | Hiasan | Jalan (bersambung automatik), Pokok Kelapa, Pokok Rendang, Bunga Kertas, Lampu Jalan, Wakaf, Tiang Bendera |
 | NPC | 30 watak berbilang kaum dengan pekerjaan, boleh diajak berbual. **Hanya bergerak di atas jalan** (pencarian laluan BFS) dari pintu rumah ke kemudahan dan balik waktu malam. Rumah tanpa jalan di sebelahnya: penghuni terperangkap, kegembiraan turun dan mereka meminta jalan |
+| Nama NPC | Nama kecil di atas kepala penduduk (label biru dengan nama negara untuk pelancong). Label hanya muncul bila zum masuk dan disembunyikan bila bertindih supaya tidak serabut. Boleh dimatikan di papan Penduduk → Nama di atas kepala |
 | Kenderaan | Basikal, Motosikal, Kereta, Traktor, Bot. NPC meminta kenderaan ikut pekerjaan; pemain perlu bina kemudahan yang diperlukan. Kenderaan diparkir di tepi rumah, bot tertambat di jeti |
 | Permintaan | NPC minta kedai, jalan, lampu, tanaman dan lain-lain; menjelang perayaan mereka minta rumah ibadat atau balai |
 | Siang dan malam | Langit senja, tingkap dan lampu menyala waktu malam |
