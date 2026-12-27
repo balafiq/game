@@ -1685,19 +1685,20 @@ const opened=i=>inBase(i)||(LID[i]>=0&&(S.land||[]).includes(LANDS[LID[i]].id));
 const landOf=i=>LID[i]>=0?LANDS[LID[i]]:null;
 function landInfo(L){let g=0,w=0,sx=0,sy=0;for(let y=L.y0;y<=L.y1;y++)for(let x=L.x0;x<=L.x1;x++){if(S.g[idx(x,y)]==='w')w++;else{g++;sx+=x;sy+=y}}return {g,w,cx:g?sx/g+.5:(L.x0+L.x1)/2+.5,cy:g?sy/g+.5:(L.y0+L.y1)/2+.5}}
 function landSheet(id){
- const L=LANDS.find(q=>q.id===id),own=(S.land||[]).includes(id),I=landInfo(L),need=L.isle&&!(S.land||[]).includes('barat');
- sheet(L.n,`<p>${esc(L.d)}</p><div class="bk"><span>Petak tanah</span><span>${I.g}</span>${I.w?`<span>Petak air (untuk jambatan)</span><span>${I.w}</span>`:''}<span>Harga</span><span>${own?'Sudah dimiliki':rm(L.p)}</span></div>
+ const L=LANDS.find(q=>q.id===id),own=(S.land||[]).includes(id),I=landInfo(L),P=landPrice(L),tk=(S.taken||[]).includes(id),need=L.isle&&!(S.land||[]).includes('barat');
+ sheet(L.n,`<p>${esc(L.d)}</p><div class="bk"><span>Petak tanah</span><span>${I.g}</span>${I.w?`<span>Petak air (untuk jambatan)</span><span>${I.w}</span>`:''}<span>Harga</span><span>${own?'Sudah dimiliki':rm(P)}</span></div>${tk?`<p class="note">Tanah ini telah diambil oleh saudagar pada Hari Teka Belalang. Beli semula untuk mendapatkan kembali tanah berserta binaan yang ada sebelum ini.</p>`:''}
  ${need?`<p class="note">Untuk berjalan kaki atau memandu ke pulau ini, beli juga Tanah Pantai Barat dan bina Jambatan (menu Hiasan) di atas air.</p>`:''}
- <div class="btns">${own?'':`<button class="btn" data-act="buyland:${id}"${S.money<L.p?' disabled':''}>Beli ${rm(L.p)}</button>`}<button class="btn alt" data-act="seeland:${id}">Lihat</button></div>`,'land');
+ <div class="btns">${own?'':`<button class="btn" data-act="buyland:${id}"${S.money<P?' disabled':''}>${tk?'Beli semula':'Beli'} ${rm(P)}</button>`}<button class="btn alt" data-act="seeland:${id}">Lihat</button></div>`,'land');
 }
 function tanahList(){
- return `<div class="lbl" style="margin-top:4px">Tanah dan pulau untuk dijual</div>`+LANDS.map(L=>{const own=(S.land||[]).includes(L.id),I=landInfo(L);return `<div class="row"><span class="dot" style="background:${L.isle?'#3f8fc0':'#6db052'}"></span><div class="t"><b>${esc(L.n)}</b><small>${I.g} petak tanah${I.w?` · ${I.w} petak air`:''}${L.isle?' · pulau':''}</small></div>${own?'<button class="btn alt" data-act="seeland:'+L.id+'">Lihat</button>':`<button class="btn${S.money<L.p?' alt':''}" data-act="landinfo:${L.id}">${rm(L.p)}</button>`}</div>`}).join('')+`<p class="note">Kampung asal dikelilingi tanah yang boleh dibeli. Tanah yang belum dibeli kelihatan gelap dan ada papan "Dijual". Ketuk papan atau tanah itu untuk lihat harga. Pulau perlu disambung dengan Jambatan.</p>`;
+ return `<div class="lbl" style="margin-top:4px">Tanah dan pulau untuk dijual</div>`+LANDS.map(L=>{const own=(S.land||[]).includes(L.id),I=landInfo(L);return `<div class="row"><span class="dot" style="background:${L.isle?'#3f8fc0':'#6db052'}"></span><div class="t"><b>${esc(L.n)}</b><small>${(S.taken||[]).includes(L.id)?'Diambil saudagar · ':''}${I.g} petak tanah${I.w?` · ${I.w} petak air`:''}${L.isle?' · pulau':''}</small></div>${own?'<button class="btn alt" data-act="seeland:'+L.id+'">Lihat</button>':`<button class="btn${S.money<landPrice(L)?' alt':''}" data-act="landinfo:${L.id}">${rm(landPrice(L))}</button>`}</div>`}).join('')+`<p class="note">Kampung asal dikelilingi tanah yang boleh dibeli. Tanah yang belum dibeli kelihatan gelap dan ada papan "Dijual". Ketuk papan atau tanah itu untuk lihat harga. Pulau perlu disambung dengan Jambatan.</p>`;
 }
 function buyLand(id){
- const L=LANDS.find(q=>q.id===id);if(!L||(S.land||[]).includes(id))return;if(!pay(L.p))return;
+ const L=LANDS.find(q=>q.id===id);if(!L||(S.land||[]).includes(id))return;const P=landPrice(L),back=(S.taken||[]).includes(id);if(!pay(P))return;
  S.land=S.land||[];S.land.push(id);
- for(let y=L.y0;y<=L.y1;y++)for(let x=L.x0;x<=L.x1;x++){const i=idx(x,y);if(S.g[i]==='w'||S.o[i])continue;const h=hs(i*7+3);if(h<(L.isle?.12:.07))S.o[i]={k:L.isle||S.g[i]==='s'?'kelapa':h<.035?'bunga':'pokok'}}
- const I=landInfo(L);closeSheet();center(I.cx,I.cy);floatAt(Math.floor(I.cx),Math.floor(I.cy),'-'+rm(L.p),'#ffb3b3');
+ if(back){S.taken=S.taken.filter(x=>x!==id);const K=(S.takenO||{})[id]||{};for(const i in K)if(!S.o[i])S.o[i]=K[i];delete S.takenO[id];buildNPCs()}
+ else for(let y=L.y0;y<=L.y1;y++)for(let x=L.x0;x<=L.x1;x++){const i=idx(x,y);if(S.g[i]==='w'||S.o[i])continue;const h=hs(i*7+3);if(h<(L.isle?.12:.07))S.o[i]={k:L.isle||S.g[i]==='s'?'kelapa':h<.035?'bunga':'pokok'}}
+ const I=landInfo(L);closeSheet();center(I.cx,I.cy);floatAt(Math.floor(I.cx),Math.floor(I.cy),'-'+rm(P),'#ffb3b3');
  toast(`${L.n} kini milik kampung! ${L.isle?'Bina jambatan untuk sampai ke pulau.':'Sambungkan jalan untuk mula membina.'}`);hud(true);save();
 }
 function drawLocked(x0,x1,y0,y1){
@@ -1708,7 +1709,7 @@ function drawLocked(x0,x1,y0,y1){
   for(const [a,b] of N4){const nx=x+a,ny=y+b;if(!inMap(nx,ny)||!opened(idx(nx,ny)))continue;c.beginPath();if(a===1){c.moveTo(X+T,Y);c.lineTo(X+T,Y+T)}else if(a===-1){c.moveTo(X,Y);c.lineTo(X,Y+T)}else if(b===1){c.moveTo(X,Y+T);c.lineTo(X+T,Y+T)}else{c.moveTo(X,Y);c.lineTo(X+T,Y)}c.stroke()}
   c.setLineDash([])}
  for(const L of LANDS){if((S.land||[]).includes(L.id))continue;if(!L._c){const I=landInfo(L);L._c=[I.cx,I.cy]}const [cx,cy]=L._c;if(cx<x0-2||cx>x1+2||cy<y0-2||cy>y1+2)continue;
-  const X=cx*T,Y=cy*T;rect(X-2,Y-T*.2,4,T*.55,'#6b4a2a');c.font='800 12px Nunito,sans-serif';const t1='DIJUAL',t2=rm(L.p),w=Math.max(c.measureText(L.n).width,74)+16;
+  const X=cx*T,Y=cy*T;rect(X-2,Y-T*.2,4,T*.55,'#6b4a2a');c.font='800 12px Nunito,sans-serif';const tk=(S.taken||[]).includes(L.id),t1=tk?'DIAMBIL SAUDAGAR':'DIJUAL',t2=rm(landPrice(L)),w=Math.max(c.measureText(L.n).width,c.measureText(t1).width,74)+16;
   c.fillStyle='#fff4dc';c.strokeStyle='#6b4a2a';c.lineWidth=2.5;c.beginPath();c.roundRect(X-w/2,Y-T*.95,w,T*.8,8);c.fill();c.stroke();
   c.textAlign='center';c.textBaseline='middle';c.fillStyle='#b3261e';c.font='800 11px Nunito,sans-serif';c.fillText(t1,X,Y-T*.8);c.fillStyle='#2a1a1d';c.font='800 12px Nunito,sans-serif';c.fillText(L.n,X,Y-T*.56);c.fillStyle='#2e8b57';c.fillText(t2,X,Y-T*.33)}
 }
@@ -2111,7 +2112,7 @@ document.addEventListener('visibilitychange',()=>{if(!actx)return;if(document.hi
 
 /* ---------- acara permainan: Hari Kuda ---------- */
 const miniOn=i=>MINI.filter(m=>m.on(i));
-const nextMini=m=>{for(let i=S.day;i<S.day+40;i++){if(m.on(i)&&!(i===S.day&&S.miniD===i))return {m,i}}return null};
+const nextMini=m=>{for(let i=S.day;i<S.day+400;i++){if(m.on(i)&&!(i===S.day&&S.miniD===i))return {m,i}}return null};
 let mini=null,mHold=null;
 const simOn=()=>S.speed&&S.intro&&!$('modal').classList.contains('on')&&!mini&&!S.pendMini;
 const KL=600,KPRIZE=[1000,500,200,0],KJOY=[5,2,0,0];
@@ -2330,6 +2331,85 @@ function ayamDraw(){
  if(m.ph==='count'||(m.ph==='race'&&m.t<.8)){const n=m.ph==='count'?Math.ceil(m.cd):0;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.arc(W/2,hz-u*1.5,48,0,7);c.fill();c.fillStyle=n?'#fff':'#ffe08a';c.font=`800 ${n?54:34}px "Baloo 2",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(n||'Mula!',W/2,hz-u*1.5+3)}
  c=old;
 }
+/* ---------- acara permainan: Teka Belalang ---------- */
+const BL_WIN=2000,BL_BACK=300000;
+const landPrice=L=>(S.taken||[]).includes(L.id)?BL_BACK:L.p;
+function belInit(){
+ const own=(S.land||[]).map(id=>LANDS.find(L=>L.id===id)).filter(Boolean);
+ Object.assign(mini,{g:Math.random()<.5?0:1,f:[{s:0},{s:1}],sw:[],k:0,st:0,swaps:6+Math.min(3,S.belW||0),dur:Math.max(.3,.46-(S.belW||0)*.04),own});
+ kPanel(`<div class="mh" style="background:#3f7a35"><img src="${bThumb()}" alt=""><h2>Teka Belalang</h2></div><div class="mb">
+ <p>Seorang saudagar misteri singgah di kampung. Dia menyembunyikan seekor belalang dalam salah satu tangannya, kemudian menukar tangan beberapa kali. Semua kerja kampung berhenti sehingga anda meneka.</p>
+ <div class="eff">Perhatikan tangan yang memegang belalang. Selepas tangan berhenti bergerak, tekan <b>Tangan kiri</b> atau <b>Tangan kanan</b>.</div>
+ <p style="margin-top:10px">Teka betul: ${rm(BL_WIN)}. ${own.length?`<b>Teka salah: saudagar akan mengambil satu tanah atau pulau milik anda</b> (${own.map(L=>esc(L.n)).join(', ')}), berserta binaan di atasnya. Tanah itu hanya boleh dibeli semula dengan ${rm(BL_BACK)}.`:'Anda belum memiliki tanah tambahan, jadi tiada tanah yang boleh diambil jika salah.'}</p>
+ <button class="btn" style="width:100%" data-mini="go">Mula</button></div>`);
+ belBtns();
+}
+function belBtns(){document.querySelectorAll('#mctl [data-k]').forEach(b=>b.style.opacity=mini&&mini.ph==='race'&&mini.st===3?1:.4)}
+function belPress(k){const m=mini;if(!m||m.ph!=='race'||m.st!==3)return;const slot=k==='L'?0:1;m.pick=m.f.findIndex(f=>f.s===slot);m.st=4;m.k=0;belBtns()}
+function belUpd(dt){
+ const m=mini;
+ if(m.ph==='count'){m.ph='race';m.st=0;m.k=0;belBtns();return}
+ if(m.ph!=='race')return;m.k+=dt;
+ if(m.st===0&&m.k>1.6){m.st=1;m.k=0}
+ else if(m.st===1&&m.k>.5){m.st=2;m.k=0;m.n=0}
+ else if(m.st===2){if(m.k>=m.dur){m.k=0;m.n++;for(const f of m.f)f.s=1-f.s;if(m.n>=m.swaps){m.st=3;belBtns()}}}
+ else if(m.st===4&&m.k>1.6&&!m.shown){m.shown=1;belResult()}
+}
+function takeLand(){
+ const own=S.land||[];if(!own.length)return null;
+ const id=pick(own),L=LANDS.find(q=>q.id===id);S.land=own.filter(x=>x!==id);S.taken=S.taken||[];S.taken.push(id);
+ const keep={};let gone=0;
+ for(let y=L.y0;y<=L.y1;y++)for(let x=L.x0;x<=L.x1;x++){const i=idx(x,y);if(S.o[i]){keep[i]=S.o[i];delete S.o[i]}}
+ const lost=new Set(Object.keys(keep).map(Number));
+ const out=S.res.filter(r=>lost.has(r.home));S.res=S.res.filter(r=>!lost.has(r.home));
+ for(const r of out){const h=freeHome();if(h!=null){r.home=h;S.res.push(r)}else gone++}
+ S.tour=(S.tour||[]).filter(t=>!lost.has(t.h)&&!lost.has(t.gi));
+ S.takenO=S.takenO||{};S.takenO[id]=keep;me=null;buildNPCs();buildTours();
+ return {L,gone,n:Object.keys(keep).length};
+}
+function belResult(){
+ const m=mini,ok=m.pick===m.g;let txt;
+ if(ok){m.pz=BL_WIN;m.joy=3;S.belW=(S.belW||0)+1;txt=`Betul! Belalang memang dalam tangan itu. Saudagar tersenyum dan membayar ${rm(BL_WIN)}.`}
+ else{m.pz=0;m.joy=0;const t=takeLand();
+  txt=t?`Salah! Saudagar mengambil <b>${esc(t.L.n)}</b>${t.n?` berserta ${t.n} binaan di atasnya`:''}.${t.gone?` ${t.gone} penduduk berpindah keluar kerana tiada rumah kosong.`:''} Tanah itu boleh dibeli semula di Bina → Tanah dengan ${rm(BL_BACK)}, dan binaannya akan dipulangkan.`:'Salah! Nasib baik anda belum memiliki tanah tambahan, jadi saudagar pergi dengan tangan kosong.'}
+ kPanel(`<div class="mh" style="background:${ok?'#c48c14':'#7a1f2e'}"><img src="${bThumb()}" alt=""><h2>${ok?'Teka betul!':'Teka salah'}</h2></div><div class="mb"><p>${txt}</p>
+ ${ok&&(S.belW||0)<4?'<p class="note">Tahun depan saudagar akan menukar tangan dengan lebih pantas.</p>':''}
+ <button class="btn" style="width:100%;margin-top:6px" data-mini="end">Teruskan</button></div>`);
+}
+function grasshopper(x,y,s,ph){c.save();c.translate(x,y);
+ line(-s*.05,0,-s*.42,s*.22,'#2e7d32',s*.05);line(-s*.18,s*.02,-s*.28,s*.26,'#2e7d32',s*.04);line(s*.1,s*.02,s*.16,s*.22,'#2e7d32',s*.04);
+ ell(0,0,s*.36,s*.12,'#66bb3a');ell(s*.28,-s*.04,s*.11,s*.1,'#7cc94a');circ(s*.32,-s*.07,s*.025,'#111');
+ c.strokeStyle='#2e7d32';c.lineWidth=1.5;c.beginPath();c.moveTo(s*.34,-s*.12);c.quadraticCurveTo(s*.5,-s*.5+Math.sin(ph)*s*.05,s*.62,-s*.42);c.stroke();
+ ell(-s*.05,-s*.06,s*.24,s*.06,'rgba(46,125,50,.7)',-.1);c.restore()}
+function fist(x,y,s,open,has,ph){
+ if(open){ell(x,y,s*.5,s*.3,'#d9a47c');for(let k=0;k<4;k++)ell(x-s*.33+k*s*.22,y-s*.28,s*.09,s*.16,'#d9a47c');ell(x+s*.5,y-s*.02,s*.12,s*.08,'#d9a47c',.6);ell(x,y,s*.38,s*.18,'#e8b98f');if(has)grasshopper(x,y-s*.08,s*.7,ph)}
+ else{c.fillStyle='#d9a47c';c.beginPath();c.roundRect(x-s*.42,y-s*.3,s*.84,s*.6,s*.22);c.fill();for(let k=1;k<4;k++)line(x-s*.42+k*s*.21,y-s*.3,x-s*.42+k*s*.21,y-s*.05,'#b07a52',2);ell(x-s*.1,y+s*.12,s*.3,s*.1,'#c98f63')}
+}
+function bThumb(){return thumb('belT',()=>{c.fillStyle='rgba(0,0,0,0)';fist(48,58,60,true,true,0)},96,96)}
+function belDraw(){
+ const m=mini;if(!m||!m.W)return;const k=$('mcv'),old=c;c=k.getContext('2d');c.setTransform(m.d,0,0,m.d,0,0);
+ const W=m.W,H=m.H,t=env.t;
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2b2346');g.addColorStop(1,'#5a3a5a');c.fillStyle=g;c.fillRect(0,0,W,H);
+ for(let q=0;q<7;q++){const lx=W*(.07+q*.145),ly=H*.08+Math.sin(q)*8;line(lx,0,lx,ly,'#d4a017',1.5);circ(lx,ly+8,9,`rgba(255,200,90,${.75+Math.sin(t*3+q)*.15})`)}
+ const cx=W/2,hy=H*.25,u=Math.min(W,H*.7)/10;
+ ell(cx,hy+u*3.6,u*2.4,u*2.1,'#4a2b6b');for(let r=0;r<4;r++)for(let q=0;q<5;q++)circ(cx-u*1.6+q*u*.8,hy+u*2.4+r*u*.7,u*.12,'#f4b73b');
+ circ(cx,hy+u*.4,u*1.1,'#c98f63');c.fillStyle='#1b1b1b';c.beginPath();c.roundRect(cx-u*.95,hy-u*.95,u*1.9,u*.75,u*.15);c.fill();
+ circ(cx-u*.38,hy+u*.25,u*.1,'#111');circ(cx+u*.38,hy+u*.25,u*.1,'#111');
+ c.strokeStyle='#3a2412';c.lineWidth=u*.14;c.lineCap='round';c.beginPath();c.moveTo(cx-u*.45,hy+u*.75);c.quadraticCurveTo(cx,hy+u*.55,cx+u*.45,hy+u*.75);c.stroke();
+ if(m.st===4){c.strokeStyle='#6b3a22';c.lineWidth=u*.08;c.beginPath();c.arc(cx,hy+u*.85,u*.3,.1*Math.PI,.9*Math.PI);c.stroke()}
+ const ty=H*.66;rect(0,ty+u*.6,W,H-ty,'#6b4a2a');rect(0,ty+u*.6,W,u*.18,'#8a6a32');
+ const slotX=sl=>W*(sl?.72:.28);
+ const sw=m.st===2&&m.n<m.swaps,pp=sw?Math.min(1,m.k/m.dur):0,ee=pp<.5?2*pp*pp:1-Math.pow(-2*pp+2,2)/2;
+ const pos=m.f.map((f,i)=>{const a=slotX(f.s),b=slotX(1-f.s);return sw?{x:a+(b-a)*ee,y:ty+Math.sin(Math.PI*ee)*u*(i===0?-.9:.9)}:{x:a,y:ty}});
+ const sh=[{x:cx-u*1.6,y:hy+u*2.2},{x:cx+u*1.6,y:hy+u*2.2}];
+ m.f.forEach((f,i)=>{const s0=sh[i];c.strokeStyle='#4a2b6b';c.lineWidth=u*.6;c.lineCap='round';c.beginPath();c.moveTo(s0.x,s0.y);c.quadraticCurveTo((s0.x+pos[i].x)/2,(s0.y+pos[i].y)/2+u*.8,pos[i].x,pos[i].y);c.stroke()});
+ m.f.forEach((f,i)=>{const open=m.st===0?i===m.g:m.st===4;fist(pos[i].x,pos[i].y,u*1.7,open,i===m.g,t*8);
+  if(m.st===4&&i===m.pick){c.strokeStyle=m.pick===m.g?'#4caf50':'#e53935';c.lineWidth=4;c.beginPath();c.arc(pos[i].x,pos[i].y,u*1.15,0,7);c.stroke()}});
+ const msg=m.st===0?'Lihat, belalang di sini!':m.st===1?'Saudagar menutup tangan...':m.st===2?`Menukar tangan... ${m.n+1}/${m.swaps}`:m.st===3?'Belalang dalam tangan mana?':m.pick===m.g?'Betul!':'Salah!';
+ c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.roundRect(W/2-150,H*.9-22,300,44,14);c.fill();c.fillStyle=m.st===4?(m.pick===m.g?'#9ef08a':'#ff8a80'):'#fff';c.font='800 17px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(msg,W/2,H*.9);
+ c.fillStyle='rgba(255,255,255,.75)';c.font='700 12px Nunito,sans-serif';c.fillText('kiri',slotX(0),ty+u*1.3);c.fillText('kanan',slotX(1),ty+u*1.3);
+ c=old;
+}
 
 const MINI=[
  {id:'kuda',n:'Hari Kuda',col:'#8a5a2b',every:'setiap 15 haribulan',on:i=>dateOf(i).getUTCDate()===15,init:kudaInit,upd:kUpd,draw:kDraw,
@@ -2338,7 +2418,10 @@ const MINI=[
   press:k=>{const dl=k==='up'?1:-1;kSpeed(dl);clearInterval(mHold);mHold=setInterval(()=>kSpeed(dl),170)},release:()=>{clearInterval(mHold);mHold=null}},
  {id:'ayam',n:'Sabung Ayam',col:'#c0392b',every:'setiap 28 haribulan',on:i=>dateOf(i).getUTCDate()===28,init:ayamInit,upd:ayamUpd,draw:ayamDraw,
   ctl:`<button class="mbtn sm" data-k="l" aria-label="Kiri">${SVG('M15 5l-7 7 7 7')}Kiri</button><button class="mbtn sm" data-k="r" aria-label="Kanan">${SVG('M9 5l7 7-7 7')}Kanan</button><button class="mbtn up" data-k="j" aria-label="Lompat">${SVG('M5 15l7-7 7 7')}Lompat</button><button class="mbtn dn" data-k="a" aria-label="Patuk">${SVG('M4 12h12M12 7l5 5-5 5')}Patuk</button>`,
-  keymap:{ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'a',z:'a',x:'a'},press:ayamPress}
+  keymap:{ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'a',z:'a',x:'a'},press:ayamPress},
+ {id:'belalang',n:'Teka Belalang',col:'#3f7a35',every:'setiap 20 Julai',on:i=>{const d=dateOf(i);return d.getUTCMonth()===6&&d.getUTCDate()===20},init:belInit,upd:belUpd,draw:belDraw,
+  ctl:`<button class="mbtn sm" data-k="L" aria-label="Tangan kiri">${SVG('M15 5l-7 7 7 7')}Tangan kiri</button><button class="mbtn sm" data-k="R" aria-label="Tangan kanan">${SVG('M9 5l7 7-7 7')}Tangan kanan</button>`,
+  keymap:{ArrowLeft:'L',ArrowRight:'R'},press:belPress}
 ];
 const mctl=$('mctl');
 mctl.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-k]');if(!b||!mini)return;e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');mini.keys[b.dataset.k]=1;mini.G.press&&mini.G.press(b.dataset.k)});
