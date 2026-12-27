@@ -63,6 +63,25 @@ Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **
 - Penduduk yang rumahnya di tanah lain akan terbang pulang pada waktu petang jika tiada jalan atau jambatan ke rumah.
 - Penduduk akan meminta Lapangan Terbang Kecil jika ada rumah yang terputus daripada kampung utama tanpa lapangan terbang di kedua-dua belah.
 
+## Permintaan penduduk: terus ke NPC
+
+Ketuk baris permintaan dalam papan Penduduk: kamera bergerak dan mengikut penduduk yang meminta, dan lembaran penduduk itu dibuka (nama bertanda merah di peta). Jika penduduk berada di dalam rumah, dia keluar ke hadapan rumah sebentar.
+
+## Umur, kematian dan tanah perkuburan
+
+- Setiap penduduk ada umur dan agama (Islam, Buddha/Tao, Kristian, Hindu), ditunjuk dalam lembaran penduduk. Umur bertambah setiap 1 Januari.
+- Setiap hari ada peluang kecil penduduk meninggal dunia; peluang meningkat dengan umur (sangat rendah bawah 40 tahun, tinggi selepas 70). Hospital (×0.6) atau Klinik (×0.8) mengurangkan peluang. Tok Ketua tidak meninggal.
+- Jenazah dikebumikan di tanah perkuburan agama masing-masing: Tanah Perkuburan Islam, Cina, Kristian dan Hindu (RM 600 setiap satu, muat 6 kubur). Rupa kubur berbeza ikut agama. Ketuk tanah perkuburan untuk melihat nama dan umur arwah.
+- Jika tiada tanah perkuburan yang sesuai, jenazah dibawa ke luar kampung, dan penduduk seagama akan meminta tanah perkuburan.
+- Kematian mengurangkan kegembiraan sedikit untuk beberapa hari. Rumah yang kosong akan diisi penduduk baharu.
+
+## Cukai Tahunan (20 Disember)
+
+- Kampung beku. Pegawai Cukai Claude datang memungut cukai **RM 1,000,000**.
+- Wang cukup: ditolak terus.
+- Wang tidak cukup: satu tanah atau pulau diambil (beli semula RM 300,000), wang tidak ditolak.
+- Tiada tanah tambahan: semua wang yang ada diambil.
+
 ## Notis masalah harian
 
 Notis merah masalah harian boleh dileret ke kiri atau kanan untuk disembunyikan. Selepas itu notis bertukar menjadi butang kecil di penjuru kanan atas, contohnya "! Kebakaran · 0:29", yang terus menunjukkan masa berbaki. Ketuk butang itu untuk buka notis semula. Masalah baharu akan menunjukkan notis penuh semula.

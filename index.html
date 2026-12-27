@@ -115,7 +115,7 @@ nav button.on{color:var(--gold);background:var(--chrome2)}
 #evD{font-size:14px;line-height:1.3;margin-top:2px}
 .evbar{height:6px;background:rgba(0,0,0,.3);border-radius:3px;margin:8px 0;overflow:hidden}.evbar i{display:block;height:100%;background:#ffd166}
 .evbt{display:flex;gap:8px;flex-wrap:wrap}.evbt button{min-height:40px;border-radius:10px;padding:0 14px;font-weight:800;background:rgba(255,255,255,.2);color:#fff}
-body.sh #toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 16px)}
+body.shon #toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 16px)}
 input[type=text]{font:inherit;font-size:16px;width:100%;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}
 #mini{position:fixed;inset:0;z-index:8;display:none;flex-direction:column;background:#2a1a1d;color:#fff;touch-action:none}
 #mini.on{display:flex}
@@ -213,6 +213,10 @@ const CAT={
  bomba:{c:'kem',n:'Balai Bomba',p:3500,d:'Kereta bomba datang sendiri untuk memadam kebakaran dan mengepam air banjir. Perlu jalan ke tempat kejadian.'},
  polis:{c:'kem',n:'Balai Polis',p:3200,d:'Kereta polis datang sendiri untuk menangkap anjing liar dan tikus, dan menghalau raksasa. Perlu jalan ke tempat kejadian.'},
  hospital:{c:'kem',n:'Hospital',p:5000,d:'Penduduk yang sakit terus berjalan ke hospital untuk dirawat. Hospital mesti ada jalan di sebelahnya.'},
+ kuburI:{c:'kem',n:'Tanah Perkuburan Islam',p:600,grv:6,d:'Tempat persemadian penduduk beragama Islam. Muat 6 kubur.'},
+ kuburC:{c:'kem',n:'Tanah Perkuburan Cina',p:600,grv:6,d:'Tempat persemadian penduduk beragama Buddha dan Tao. Muat 6 kubur.'},
+ kuburK:{c:'kem',n:'Tanah Perkuburan Kristian',p:600,grv:6,d:'Tempat persemadian penduduk beragama Kristian. Muat 6 kubur.'},
+ kuburH:{c:'kem',n:'Tanah Perkuburan Hindu',p:600,grv:6,d:'Tempat persemadian penduduk beragama Hindu. Muat 6 kubur.'},
  landasan:{c:'kem',n:'Lapangan Terbang Kecil',p:2500,inc:10,d:'Penduduk boleh terbang ke tanah atau pulau lain yang juga ada lapangan terbang. Untung RM 10 sehari.'},
  lapangan:{c:'kem',n:'Lapangan Terbang',p:9000,inc:60,pp:3,d:'Kapal terbang membawa pelancong ke kampung. Untung RM 60 sehari tambah RM 3 bagi setiap penduduk.'},
  jalan:{c:'hias',n:'Jalan',p:20,flat:1,walk:1,d:'Penduduk suka berjalan di atas jalan.'},
@@ -386,6 +390,10 @@ const REQ=[
  {id:'bomba',t:'Rumah kayu senang terbakar. Kampung kita perlukan Balai Bomba, Tok!',c:()=>cnt('bomba'),a:1,r:500,e:()=>pop()>=6&&!cnt('bomba')},
  {id:'polis',t:'Saya risau malam-malam. Binalah Balai Polis supaya kampung lebih selamat.',c:()=>cnt('polis'),a:1,r:500,e:()=>pop()>=6&&!cnt('polis')},
  {id:'hospital',t:'Hospital paling dekat jauh di bandar. Kita perlukan hospital sendiri.',c:()=>cnt('hospital'),a:1,r:700,e:()=>pop()>=9&&!cnt('hospital')},
+ {id:'kuburI',t:'Tok, kampung kita perlukan tanah perkuburan Islam. Kasihan arwah dibawa jauh.',c:()=>cnt('kuburI'),a:1,r:250,e:()=>!kuburSpace('I')&&S.res.some(r=>relOf(r)==='I')&&(S.dead||[]).some(d=>d.rel==='I'&&!d.at)},
+ {id:'kuburC',t:'Kami perlukan tanah perkuburan Cina di kampung ini.',c:()=>cnt('kuburC'),a:1,r:250,e:()=>!kuburSpace('C')&&S.res.some(r=>relOf(r)==='C')&&(S.dead||[]).some(d=>d.rel==='C'&&!d.at)},
+ {id:'kuburK',t:'Bolehkah Tok bina tanah perkuburan Kristian? Senang kami menziarah.',c:()=>cnt('kuburK'),a:1,r:250,e:()=>!kuburSpace('K')&&S.res.some(r=>relOf(r)==='K')&&(S.dead||[]).some(d=>d.rel==='K'&&!d.at)},
+ {id:'kuburH',t:'Kampung kita perlukan tanah perkuburan Hindu, Tok.',c:()=>cnt('kuburH'),a:1,r:250,e:()=>!kuburSpace('H')&&S.res.some(r=>relOf(r)==='H')&&(S.dead||[]).some(d=>d.rel==='H'&&!d.at)},
  {id:'landasan',t:'Rumah kami di seberang tiada jalan ke kampung. Bina Lapangan Terbang Kecil di sini dan di kampung supaya kami boleh terbang.',c:()=>cnt('landasan'),a:1,r:600,e:()=>cutOff()},
  {id:'lapangan',t:'Saudara saya dari jauh susah nak datang. Kalau ada lapangan terbang, mesti ramai pelancong!',c:()=>cnt('lapangan'),a:1,r:1500,e:()=>pop()>=14&&!cnt('lapangan')},
  {id:'hotel',t:'Pelancong nak datang, tapi tiada tempat menginap. Binalah hotel, Tok!',c:()=>rooms(),a:1,r:600,e:()=>gates().length>0&&rooms()===0},
@@ -792,6 +800,19 @@ const SP={
   sign(x+s*.22,y-s*.08,s*.54,s*.08,'#d62828','HOSPITAL');
   if(env.night>.3&&env.lit)light(x+s*.5,y+s*.5,s*.8);
  },
+ kubur(o,x,y,s){
+  const rel=o.k.slice(-1),gv=(o.gv||[]).length,base={I:'#b59a6a',C:'#a9b28a',K:'#7fae5a',H:'#b98d5f'}[rel];
+  shadow(x,y,s,.95,.1);rect(x+s*.04,y+s*.12,s*.92,s*.8,base);
+  c.strokeStyle='#5d4037';c.lineWidth=1.5;c.strokeRect(x+s*.04,y+s*.12,s*.92,s*.8);for(let k=0;k<6;k++){line(x+s*(.04+k*.184),y+s*.12,x+s*(.04+k*.184),y+s*.92,'rgba(93,64,55,.35)',1)}
+  if(rel==='I'){circ(x+s*.84,y+s*.22,s*.12,'#3f7d3a');circ(x+s*.8,y+s*.2,s*.04,'#fff');circ(x+s*.88,y+s*.25,s*.04,'#fff')}
+  if(rel==='C'){poly('#c62828',x+s*.06,y+s*.12,x+s*.2,y+s*.04,x+s*.34,y+s*.12)}
+  for(let k=0;k<Math.min(6,gv);k++){const gx=x+s*(.2+(k%3)*.3),gy=y+s*(.42+Math.floor(k/3)*.36);
+   if(rel==='I'){ell(gx,gy+s*.06,s*.11,s*.05,'#8d6e63');rect(gx-s*.1,gy-s*.06,s*.035,s*.12,'#f4f4f4');rect(gx+s*.065,gy-s*.06,s*.035,s*.12,'#f4f4f4');circ(gx-s*.083,gy-s*.06,s*.018,'#f4f4f4');circ(gx+s*.083,gy-s*.06,s*.018,'#f4f4f4')}
+   else if(rel==='C'){c.fillStyle='#9e9e9e';c.beginPath();c.arc(gx,gy+s*.08,s*.12,Math.PI,0);c.fill();rect(gx-s*.04,gy-s*.04,s*.08,s*.1,'#eceff1');rect(gx-s*.015,gy-s*.02,s*.03,s*.06,'#c62828')}
+   else if(rel==='K'){ell(gx,gy+s*.06,s*.1,s*.04,'#6d8f4e');rect(gx-s*.015,gy-s*.1,s*.03,s*.16,'#fafafa');rect(gx-s*.06,gy-s*.06,s*.12,s*.03,'#fafafa')}
+   else{c.fillStyle='#bdbdbd';c.beginPath();c.roundRect(gx-s*.05,gy-s*.08,s*.1,s*.14,s*.04);c.fill();for(let q=0;q<5;q++)circ(gx-s*.06+q*s*.03,gy+s*.07,s*.016,'#ff9800')}}
+ },
+ kuburI(o,x,y,s){SP.kubur(o,x,y,s)},kuburC(o,x,y,s){SP.kubur(o,x,y,s)},kuburK(o,x,y,s){SP.kubur(o,x,y,s)},kuburH(o,x,y,s){SP.kubur(o,x,y,s)},
  landasan(o,x,y,s){
   shadow(x,y,s,.95,.1);
   rect(x+s*.04,y+s*.52,s*.92,s*.34,'#5b5d60');for(let k=0;k<4;k++)rect(x+s*(.1+k*.22),y+s*.68,s*.12,s*.03,'#f4f1ea');
@@ -1178,7 +1199,7 @@ function floatAt(tx,ty,txt,col='#f4b73b'){floats.push({x:tx*T+T/2,y:ty*T,txt,col
 function addResident(home){
  const used=new Set(S.res.map(r=>r.n));let p=PEOPLE.find(q=>!used.has(q[0]));
  if(!p){const b=PEOPLE[Math.floor(Math.random()*PEOPLE.length)];let k=2;while(used.has(b[0]+' '+k))k++;p=[b[0]+' '+k,b[1],b[2],b[3]]}
- S.res.push({n:p[0],g:p[1],hw:p[2],role:p[3],home});return p[0];
+ const nr={n:p[0],g:p[1],hw:p[2],role:p[3],home};nr.age=ageFor(nr.role);relOf(nr);S.res.push(nr);return p[0];
 }
 function freeHome(){for(const [i,o] of objs()){const C=CAT[o.k];if(C.cap&&S.res.filter(r=>r.home===i).length<C.cap)return i}return null}
 function place(x,y){
@@ -1227,7 +1248,7 @@ function collect(i,auto){
  if(!auto)toast(msg.trim());addXP(4,'tani');
 }
 function newDay(){
- S.day++;if(!quiet){const m=miniOn(S.day)[0];if(m&&S.miniD!==S.day)S.pendMini={id:m.id,d:S.day}}S.boost=Math.max(0,S.boost-1);S.pen=Math.max(0,(S.pen||0)-1);S.evAt=.28+Math.random()*.3;S.evD=S.day;
+ S.day++;if(!quiet){const m=miniOn(S.day)[0];if(m&&S.miniD!==S.day)S.pendMini={id:m.id,d:S.day}}lifeDay();S.boost=Math.max(0,S.boost-1);S.pen=Math.max(0,(S.pen||0)-1);S.evAt=.28+Math.random()*.3;S.evD=S.day;
  const haji=isOn('haji');
  for(const i in S.o){const o=S.o[i],C=CAT[o.k];
   if(o.crop)o.age++;
@@ -1725,6 +1746,36 @@ function migrateMap(s){
 }
 
 
+
+/* ---------- umur, kematian dan kubur ---------- */
+const RELN={I:'Islam',C:'Buddha / Tao',K:'Kristian',H:'Hindu'},KUBK={I:'kuburI',C:'kuburC',K:'kuburK',H:'kuburH'};
+const RELMAP={'Ah Seng':'C','Mei Ling':'C','Ah Kow':'C','Lee Hua':'C','Uncle Lim':'C','Wei Jie':'C','Muthu':'H','Kavitha':'H','Raju':'H','Ganesh':'H','Priya':'H','Dayang':'K','Jonathan':'K','Joanna':'K','Jimmy':'K','Maria':'K'};
+const relOf=r=>r.rel||(r.rel=RELMAP[r.n.replace(/ \d+$/,'')]||'I');
+const ageFor=role=>role==='pelajar'?12+Math.floor(Math.random()*9):role==='pesara'?64+Math.floor(Math.random()*14):role==='ketua kampung'?58:22+Math.floor(Math.random()*44);
+function lifeFix(){for(const r of S.res){relOf(r);if(r.age==null)r.age=ageFor(r.role)}S.dead=S.dead||[]}
+function kuburSpace(rel){for(const [i,o] of objs())if(o.k===KUBK[rel]&&(o.gv||[]).length<CAT[o.k].grv)return i;return null}
+function lifeDay(){
+ lifeFix();const d=dateOf(S.day);if(d.getUTCMonth()===0&&d.getUTCDate()===1)for(const r of S.res)r.age++;
+ const hosp=cnt('hospital')?.6:cnt('klinik')?.8:1;
+ for(const r of [...S.res]){if(r.role==='ketua kampung')continue;const p=.00008*Math.exp((r.age-40)/7)*hosp;if(Math.random()<p){die(r);break}}
+}
+function die(r){
+ const rel=relOf(r),k=kuburSpace(rel);S.res=S.res.filter(x=>x!==r);S.req=S.req.filter(q=>q.by!==r.n);
+ if(k!=null){const o=S.o[k];o.gv=o.gv||[];o.gv.push({n:r.n,a:r.age,d:S.day})}
+ S.dead.unshift({n:r.n,a:r.age,rel,d:S.day,at:k!=null?CAT[S.o[k].k].n:null});S.dead=S.dead.slice(0,30);
+ S.pen=(S.pen||0)+3;if(sel&&sel.r===r)sel=null;buildNPCs();
+ const msg=rel==='I'?`Innalillahi wa inna ilaihi raji'un. ${r.n} meninggal dunia pada usia ${r.age} tahun.`:`${r.n} meninggal dunia pada usia ${r.age} tahun. Semoga roh beliau tenang.`;
+ toast(msg+(k!=null?` Dikebumikan di ${CAT[S.o[k].k].n}.`:` Kampung tiada ${CAT[KUBK[rel]].n}, jadi jenazah dibawa ke luar kampung.`));
+ if(k!=null){const x=k%MW,y=(k/MW)|0;floatAt(x,y,rel==='I'?'Al-Fatihah':'Semoga tenang','#e6e6e6')}
+}
+function seeNPC(name){
+ const n=npcs.find(q=>q.r.n===name);closeSheet();if(!n){toast(`${name} tiada di kampung sekarang.`);return}
+ if(n.flying){const f=hops.find(h=>h.n===n);if(f){cam.z=Math.max(cam.z,1.1);center(f.x,f.y);toast(`${name} sedang terbang.`);return}}
+ if(n.inside&&n.mode!=='boat'){const f=homeFront(n.r.home);n.inside=false;n.mode='walk';n.x=f.x+n.o;n.y=f.y;n.path=[];n.home=false;n.wait=6}
+ cam.z=Math.max(cam.z,1.15);camFollow={n,t:4};center(n.x,n.y+camOff());npcSheet(n);
+}
+let camFollow=null;const camOff=()=>VH*.22/(cam.z*T);
+
 /* ---------- penerbangan penduduk antara tanah ---------- */
 let hops=[];
 const AIRK=['lapangan','landasan'];
@@ -1938,8 +1989,8 @@ function festThumb(th){return thumb('f'+th,()=>{const s=70;const o=env.th,ot=env
 let tT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2600)}
 let fT;function flashMoney(){const e=$('cMoney');e.classList.add('flash');clearTimeout(fT);fT=setTimeout(()=>e.classList.remove('flash'),600)}
 let shOn=null;
-function sheet(title,html,key){$('shT').textContent=title;$('shB').innerHTML=html;$('sheet').classList.add('on');$('veil').classList.add('on');document.body.classList.add('sh');shOn=key||title;$('shB').scrollTop=0;navMark()}
-function closeSheet(){document.body.classList.remove('sh');$('sheet').classList.remove('on');$('veil').classList.remove('on');shOn=null;navMark()}
+function sheet(title,html,key){$('shT').textContent=title;$('shB').innerHTML=html;$('sheet').classList.add('on');$('veil').classList.add('on');document.body.classList.add('shon');shOn=key||title;$('shB').scrollTop=0;navMark()}
+function closeSheet(){document.body.classList.remove('shon');$('sheet').classList.remove('on');$('veil').classList.remove('on');shOn=null;navMark()}
 function navMark(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===shOn||(b.dataset.nav==='ubah'&&tool&&(tool.k==='roboh'||tool.k==='alih'))))}
 function setTool(t){tool=t;const ch=$('chipTool'),ed=t&&(t.k==='alih'||t.k==='roboh');$('toolModes').innerHTML=ed?`<button data-act="mode:alih" class="${t.k==='alih'?'on':''}">Alih</button><button data-act="mode:roboh" class="${t.k==='roboh'?'on':''}">Roboh</button>`:'';if(t){let s;if(t.k==='alih')s=t.pick==null?'Ketuk binaan':'Ketuk tempat baharu';else if(t.k==='roboh')s='Pulangan 40%';else if(t.crop)s=`Tanam ${CROPS[t.crop].n} · ${rm(t.crop?30+CROPS[t.crop].p:0)}`;else s=`Bina ${CAT[t.k].n} · ${rm(CAT[t.k].p)}`;$('toolTxt').textContent=s;ch.classList.add('on')}else{ch.classList.remove('on');hover=null}navMark()}
 let binaTab='rumah';
@@ -1985,7 +2036,7 @@ function penSheet(){
  <p class="note" style="margin-top:0">Rendah: pendapatan ×0.7, kegembiraan +5. Tinggi: pendapatan ×1.5, kegembiraan −8. Bina pencawang dan tangki air supaya lebih banyak rumah membayar bil.</p>
  <div class="lbl" style="margin-top:14px">Kegembiraan ${H}%</div><div class="bar"><i style="width:${H}%"></i></div>
  <div class="bk">${parts.map(([a,b])=>`<span>${esc(a)}</span><span>${b>0?'+':''}${b}</span>`).join('')}</div><p class="note" style="margin-top:0">Masalah harian berjaya diatasi: ${S.evWins||0}</p>
- <div class="lbl" style="margin-top:14px">Permintaan (${S.req.length})</div>${S.req.length?S.req.map(q=>{const n=reqCount(q),base=q.veh?0:q.target-(q.kind?1:(REQ.find(r=>r.id===q.id)||{a:1}).a);return `<div class="row"><div class="t"><b>${esc(q.by)}</b><small>${esc(q.t)}</small><div class="bar"><i style="width:${Math.min(100,Math.max(0,(n-base)/(q.target-base)*100))}%"></i></div></div><span class="pr" style="font-weight:800">+${rm(q.r)}</span></div>`}).join(''):'<p class="note">Tiada permintaan buat masa ini. Penduduk akan datang meminta sesuatu dari semasa ke semasa.</p>'}
+ <div class="lbl" style="margin-top:14px">Permintaan (${S.req.length})</div>${S.req.length?S.req.map(q=>{const n=reqCount(q),base=q.veh?0:q.target-(q.kind?1:(REQ.find(r=>r.id===q.id)||{a:1}).a);return `<div class="row" data-act="seenpc:${esc(q.by)}" style="cursor:pointer"><div class="t"><b>${esc(q.by)} <span style="font-weight:700;color:var(--chrome);font-size:12px">· Lihat</span></b><small>${esc(q.t)}</small><div class="bar"><i style="width:${Math.min(100,Math.max(0,(n-base)/(q.target-base)*100))}%"></i></div></div><span class="pr" style="font-weight:800">+${rm(q.r)}</span></div>`}).join(''):'<p class="note">Tiada permintaan buat masa ini. Penduduk akan datang meminta sesuatu dari semasa ke semasa.</p>'}
  <div class="lbl" style="margin-top:14px">Penduduk ${pop()} / ${cap()}</div>${ns.map((n,k)=>`<div class="row" data-act="npc:${k}"><img src="${faceThumb(n)}" alt=""><div class="t"><b>${esc(n.r.n)}</b><small>${esc(n.r.role)} · ${esc(CAT[S.o[n.r.home]?.k]?.n||'')}${n.r.veh?' · '+VEH[n.r.veh].n:''}${door(n.r.home)<0?' · rumah tiada jalan':''}</small></div></div>`).join('')}
  <div class="btns"><button class="btn alt" data-act="reset">Mula semula</button></div>`,'pen');
  $('tn').addEventListener('input',e=>{S.name=e.target.value.trim()||'Kampung Damai'});
@@ -2000,11 +2051,11 @@ function houseSheet(i){
 }
 function infoSheet(i){
  const o=S.o[i],C=CAT[o.k];
- sheet(C.n,`<div class="talk"><img src="${objThumb(o.k)}" alt=""><div class="bubble">${esc(C.d||'')}${C.inc?`<br><b>Pendapatan hari ini: ${rm(facInc(o))}</b>`:''}${C.room?`<br><b>Tetamu: ${guests(i)} / ${C.room}</b>`:''}${door(i)<0&&isFac(C)?'<br>Bina jalan di sebelahnya supaya penduduk boleh datang.':''}${C.c==='util'?(()=>{const v=cover();return `<br><b>Kampung: ${o.k==='pencawang'?v.E.size:v.A.size} daripada ${v.n} bangunan ada bekalan.</b>`})():''}</div></div><div class="btns"><button class="btn alt" data-act="move:${i}">Alih</button><button class="btn alt" data-act="demo:${i}">Roboh</button></div>`,'info');
+ sheet(C.n,`<div class="talk"><img src="${objThumb(o.k)}" alt=""><div class="bubble">${esc(C.d||'')}${C.inc?`<br><b>Pendapatan hari ini: ${rm(facInc(o))}</b>`:''}${C.room?`<br><b>Tetamu: ${guests(i)} / ${C.room}</b>`:''}${C.grv?`<br><b>Kubur: ${(o.gv||[]).length} / ${C.grv}</b>${(o.gv||[]).map(g=>`<br>${esc(g.n)} (${g.a} tahun)`).join('')}`:''}${door(i)<0&&isFac(C)?'<br>Bina jalan di sebelahnya supaya penduduk boleh datang.':''}${C.c==='util'?(()=>{const v=cover();return `<br><b>Kampung: ${o.k==='pencawang'?v.E.size:v.A.size} daripada ${v.n} bangunan ada bekalan.</b>`})():''}</div></div><div class="btns"><button class="btn alt" data-act="move:${i}">Alih</button><button class="btn alt" data-act="demo:${i}">Roboh</button></div>`,'info');
 }
 function npcSheet(n){
  sel=n;const r=talk(n);
- sheet(n.r.n,`<div class="talk"><img src="${faceThumb(n)}" alt=""><div class="bubble">${esc(r.t)}</div></div><p class="note">${esc(n.r.role)} · tinggal di ${esc(CAT[S.o[n.r.home]?.k]?.n||'kampung')}${r.q?` · Ganjaran ${rm(r.q.r)}`:''}</p>`,'npc');
+ sheet(n.r.n,`<div class="talk"><img src="${faceThumb(n)}" alt=""><div class="bubble">${esc(r.t)}</div></div><p class="note">${esc(n.r.role)} · ${n.r.age!=null?n.r.age+' tahun · ':''}${RELN[relOf(n.r)]} · tinggal di ${esc(CAT[S.o[n.r.home]?.k]?.n||'kampung')}${r.q?` · Ganjaran ${rm(r.q.r)}`:''}</p>`,'npc');
 }
 function nextModal(){
  const m=modalQ.shift();if(!m){$('modal').classList.remove('on');return}
@@ -2023,7 +2074,7 @@ function intro(){
 
 /* ---------- input ---------- */
 const ptrs=new Map();let drag=null,pinch=null;
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+cv.addEventListener('pointerdown',e=>{camFollow=null;cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
  if(ptrs.size===1)drag={x:e.offsetX,y:e.offsetY,cx:cam.x,cy:cam.y,moved:false};
  else if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:cam.z};drag=null}});
 cv.addEventListener('pointermove',e=>{
@@ -2076,6 +2127,7 @@ document.addEventListener('click',e=>{
  else if(a==='move'){closeSheet();setTool({k:'alih',pick:+p});toast('Ketuk tempat baharu. Ketuk binaan lain untuk tukar tempat.')}
  else if(a==='sewa'||a==='tarif'){S[a]=+p;penSheet();hud(true)}
  else if(a==='buyland')buyLand(p);
+ else if(a==='seenpc')seeNPC(p);
  else if(a==='landinfo')landSheet(p);
  else if(a==='seeland'){const L=LANDS.find(q=>q.id===p),I=landInfo(L);closeSheet();center(I.cx,I.cy)}
  else if(a==='me'){meAct(p,q,b.dataset.act.split(':')[3])}
@@ -2626,6 +2678,45 @@ function kcDraw(){
  c=old;
 }
 
+/* ---------- acara: Cukai Tahunan (20 Disember) ---------- */
+const TAX=1000000;
+function cukaiInit(){
+ const own=(S.land||[]).map(id=>LANDS.find(L=>L.id===id)).filter(Boolean);mini.own=own;mini.st=0;
+ kPanel(`<div class="mh" style="background:#37474f"><img src="${ckThumb()}" alt=""><h2>Cukai Tahunan</h2></div><div class="mb">
+ <p><b>Pegawai Cukai Claude</b> tiba di kampung membawa surat rasmi. Semua kerja kampung berhenti sehingga cukai tahunan diselesaikan.</p>
+ <div class="eff">Cukai tahunan: <b>${rm(TAX)}</b>. Wang anda sekarang: <b>${rm(S.money)}</b>.<br>${S.money>=TAX?'Wang anda cukup. Cukai akan ditolak terus.':own.length?`Wang anda tidak cukup. Pegawai cukai akan <b>mengambil satu tanah atau pulau</b> (${own.map(L=>esc(L.n)).join(', ')}) sebagai ganti. Tanah itu hanya boleh dibeli semula dengan ${rm(BL_BACK)}.`:'Wang anda tidak cukup dan anda tiada tanah tambahan. Pegawai cukai akan mengambil semua wang yang ada.'}</div>
+ <button class="btn" style="width:100%;margin-top:10px" data-mini="go">${S.money>=TAX?'Bayar '+rm(TAX):'Serahkan kepada pegawai cukai'}</button></div>`);
+}
+function cukaiUpd(dt){
+ const m=mini;if(!m)return;if(m.ph==='count'){m.ph='end';m.pz=0;m.joy=0;let txt;
+  if(S.money>=TAX){S.money-=TAX;flashMoney();m.st=1;txt=`Cukai ${rm(TAX)} telah dibayar. Pegawai Cukai Claude mengucapkan terima kasih dan memberi resit rasmi.`}
+  else{const t=takeLand();if(t){m.st=2;txt=`Wang tidak cukup. Pegawai Cukai Claude mengambil <b>${esc(t.L.n)}</b>${t.n?` berserta ${t.n} binaan`:''} sebagai ganti cukai.${t.gone?` ${t.gone} penduduk berpindah keluar kerana tiada rumah kosong.`:''} Tanah itu boleh dibeli semula di Bina → Tanah dengan ${rm(BL_BACK)}.`}
+   else{const g=S.money;S.money=0;flashMoney();m.st=3;txt=`Wang tidak cukup dan tiada tanah tambahan. Pegawai Cukai Claude mengambil semua wang yang ada (${rm(g)}).`}}
+  S.pen=(S.pen||0)+(m.st===1?0:4);
+  kPanel(`<div class="mh" style="background:${m.st===1?'#2e7d32':'#7a1f2e'}"><img src="${ckThumb()}" alt=""><h2>${m.st===1?'Cukai dibayar':'Cukai dipungut'}</h2></div><div class="mb"><p>${txt}</p>
+  <button class="btn" style="width:100%;margin-top:6px" data-mini="end">Teruskan</button></div>`)}
+}
+function ckOfficer(x,y,s,ph){
+ person(x,y,s,{skin:'#d9a47c',shirt:'#f4f4f4',pants:'#263238',hcol:'#3a2a1a',g:'m'},ph,false);
+ poly('#c62828',x-s*.012,y-s*.62,x+s*.012,y-s*.62,x+s*.016,y-s*.46,x,y-s*.43,x-s*.016,y-s*.46);
+ c.fillStyle='#5d4037';c.beginPath();c.roundRect(x+s*.1,y-s*.32,s*.16,s*.12,s*.015);c.fill();rect(x+s*.16,y-s*.35,s*.04,s*.03,'#3e2723');
+ c.fillStyle='#fffde7';c.beginPath();c.roundRect(x-s*.26,y-s*.5,s*.13,s*.17,s*.01);c.fill();for(let k=0;k<4;k++)rect(x-s*.24,y-s*.47+k*s*.03,s*.09,s*.008,'#90a4ae');circ(x-s*.16,y-s*.36,s*.02,'#c62828');
+}
+function ckThumb(){return thumb('ckT',()=>{c.fillStyle='rgba(0,0,0,0)';ckOfficer(48,94,130,0)},96,96)}
+function cukaiDraw(){
+ const m=mini;if(!m||!m.W)return;const k=$('mcv'),old=c;c=k.getContext('2d');c.setTransform(m.d,0,0,m.d,0,0);
+ const W=m.W,H=m.H,gy=H*.78,t=env.t,u=Math.min(W,H*.8)/6;
+ const g=c.createLinearGradient(0,0,0,gy);g.addColorStop(0,'#90a4ae');g.addColorStop(1,'#cfd8dc');c.fillStyle=g;c.fillRect(0,0,W,gy);
+ rect(0,gy,W,H-gy,'#6d8f4e');rect(0,gy,W,u*.25,'#8d6e63');
+ const gx=W/2;rect(gx-u*2.2,gy-u*3,u*.3,u*3,'#795548');rect(gx+u*1.9,gy-u*3,u*.3,u*3,'#795548');c.fillStyle='#4e342e';c.beginPath();c.roundRect(gx-u*2.4,gy-u*3.5,u*4.8,u*.7,u*.1);c.fill();
+ c.fillStyle='#ffe082';c.font=`800 ${Math.round(u*.28)}px Nunito,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('Selamat Datang ke '+S.name,gx,gy-u*3.15);
+ ckOfficer(gx,gy+u*.1,u*3.2,t);
+ c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.roundRect(gx-90,gy+u*.35,180,24,12);c.fill();c.fillStyle='#fff';c.font='800 13px Nunito,sans-serif';c.fillText('Pegawai Cukai Claude',gx,gy+u*.35+12);
+ const bx=gx+u*1.1,by=gy-u*2.6,txt=m.st===1?'Terima kasih!':m.st===2?'Tanah ini saya ambil.':m.st===3?'Semua wang saya ambil.':`Cukai ${rm(TAX)}, ya.`;
+ c.font='800 14px Nunito,sans-serif';const w=c.measureText(txt).width+24;c.fillStyle='#fff';c.beginPath();c.roundRect(bx-w/2,by-18,w,36,14);c.fill();poly('#fff',bx-w/2+14,by+14,bx-w/2+30,by+14,bx-w/2+8,by+30);c.fillStyle='#263238';c.fillText(txt,bx,by);
+ c=old;
+}
+
 const MINI=[
  {id:'kuda',n:'Hari Kuda',col:'#8a5a2b',every:'setiap 15 haribulan',on:i=>dateOf(i).getUTCDate()===15,init:kudaInit,upd:kUpd,draw:kDraw,
   ctl:`<button class="mbtn dn" data-k="dn" aria-label="Perlahan">${SVG('M5 9l7 7 7-7')}Perlahan</button><button class="mbtn up" data-k="up" aria-label="Laju">${SVG('M5 15l7-7 7 7')}Laju</button>`,
@@ -2642,7 +2733,8 @@ const MINI=[
   keymap:{r:'R',' ':'R'},press:merPress},
  {id:'kucing',n:'Kucing Frisbee',col:'#2f7d9a',every:'setiap 1 haribulan',on:i=>dateOf(i).getUTCDate()===1,init:kcInit,upd:kcUpd,draw:kcDraw,
   ctl:`<button class="mbtn sm" data-k="l" aria-label="Kiri">${SVG('M15 5l-7 7 7 7')}Kiri</button><button class="mbtn sm" data-k="r" aria-label="Kanan">${SVG('M9 5l7 7-7 7')}Kanan</button><button class="mbtn up" data-k="j" aria-label="Lompat">${SVG('M5 15l7-7 7 7')}Lompat</button>`,
-  keymap:{ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'j'},press:kcPress}
+  keymap:{ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'j'},press:kcPress},
+ {id:'cukai',n:'Cukai Tahunan',col:'#37474f',every:'setiap 20 Disember',on:i=>{const d=dateOf(i);return d.getUTCMonth()===11&&d.getUTCDate()===20},init:cukaiInit,upd:cukaiUpd,draw:cukaiDraw,ctl:'',keymap:{}}
 ];
 const mctl=$('mctl');
 mctl.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-k]');if(!b||!mini)return;e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');mini.keys[b.dataset.k]=1;mini.G.press&&mini.G.press(b.dataset.k)});
@@ -2675,6 +2767,7 @@ function loop(now){
  const dt=Math.min(.1,(now-last)/1000);last=now;env.t=now/1000;
  if(simOn()){S.time+=dt*S.speed/DAY_SEC;while(S.time>=1){S.time-=1;newDay();hud(true)}}
  for(const n of npcs){n.mv=false;if(simOn())updNPC(n,dt)}
+ if(camFollow){camFollow.t-=dt;const n=camFollow.n;if(camFollow.t<=0||!npcs.includes(n))camFollow=null;else center(n.x,n.y+camOff())}
  if(S.pendMini&&!mini&&S.intro&&!$('modal').classList.contains('on'))startMini();
  if(mini)mini.G.upd(dt);
  for(const f of floats){f.y-=dt*28;f.l-=dt}floats=floats.filter(f=>f.l>0);
@@ -2696,7 +2789,7 @@ function start(data){
  let s=data&&data.v===1?data:null;
  if(!s){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)s=j}catch(e){}}
  if(s)S=s;else newGame();
- if(S.g.length!==MW*MH)migrateMap(S);S.land=S.land||[];
+ if(S.g.length!==MW*MH)migrateMap(S);S.land=S.land||[];lifeFix();
  if(!S.rd){S.rd=1;const m=linkRoads();if(m&&s)setTimeout(()=>toast(`${m} petak jalan dibina supaya semua rumah bersambung dengan jalan.`),1500)}
  S.tour=S.tour||[];buildNPCs();buildTours();meHead();resize();
  cam.z=Math.max(.7,Math.min(1.5,VW/(9*T)));center(8+OX,12+OY);
