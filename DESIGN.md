@@ -25,10 +25,23 @@ Satu hari dalam permainan ialah 45 saat pada kelajuan 1× (boleh 2×, 4× atau j
 | Tanaman | Padi, Jagung, Cili, Pisang, Durian (tempoh tumbesaran dan harga jual berbeza, tanam semula automatik) |
 | Ternakan | Ayam, Itik, Kambing, Lembu, Kolam Ikan (ketuk untuk jual hasil dan beri makan; lapar jika diabaikan) |
 | Hiasan | Jalan (bersambung automatik), Pokok Kelapa, Pokok Rendang, Bunga Kertas, Lampu Jalan, Wakaf, Tiang Bendera |
-| NPC | 30 watak berbilang kaum dengan pekerjaan, berjalan sendiri, balik rumah waktu malam, boleh diajak berbual |
+| NPC | 30 watak berbilang kaum dengan pekerjaan, boleh diajak berbual. **Hanya bergerak di atas jalan** (pencarian laluan BFS) dari pintu rumah ke kemudahan dan balik waktu malam. Rumah tanpa jalan di sebelahnya: penghuni terperangkap, kegembiraan turun dan mereka meminta jalan |
+| Kenderaan | Basikal, Motosikal, Kereta, Traktor, Bot. NPC meminta kenderaan ikut pekerjaan; pemain perlu bina kemudahan yang diperlukan. Kenderaan diparkir di tepi rumah, bot tertambat di jeti |
 | Permintaan | NPC minta kedai, jalan, lampu, tanaman dan lain-lain; menjelang perayaan mereka minta rumah ibadat atau balai |
 | Siang dan malam | Langit senja, tingkap dan lampu menyala waktu malam |
 | Kalendar | Paparan bulan, senarai perayaan akan datang, butang langkau masa |
+
+## Kenderaan dan kemudahan
+
+| Kenderaan | Siapa mahu | Perlu dibina | Laju |
+|---|---|---|---|
+| Basikal | Pelajar | Bengkel | 1.6× berjalan |
+| Motosikal | Pelbagai | Stesen Minyak | 2.4× |
+| Kereta | Guru, doktor, kerani, tauke | Stesen Minyak + Bengkel | 2.7× |
+| Traktor | Petani dan penternak (jika ada ≥3 petak tanaman) | Stesen Minyak + Bengkel | 1.3× |
+| Bot | Nelayan | Jeti (di tepi sungai) + Stesen Minyak | belayar di sungai |
+
+Bila permintaan ditunaikan, NPC membeli kenderaan dan pemain dapat RM 250. Jika kemudahan sudah ada, NPC kadang-kadang membeli sendiri. Bengkel (RM 15 + RM 4 setiap kenderaan), Stesen Minyak (RM 20 + RM 7 setiap kenderaan bermotor) dan Jeti (RM 5 + RM 5 setiap bot) menjana pendapatan harian.
 
 ## Pendapatan harian
 
