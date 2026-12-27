@@ -56,6 +56,38 @@ Bila permintaan ditunaikan, NPC membeli kenderaan dan pemain dapat RM 250. Jika 
 
 Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **Sederhana** atau **Tinggi** (×1.5, kegembiraan −8) dalam menu Penduduk. Setiap pagi jumlah kutipan setiap bangunan terapung di atasnya.
 
+## Watak pemain
+
+Pemain ada watak sendiri yang mewakili dirinya di kampung. Tetingkap cipta watak muncul secara automatik, atau ketuk butang wajah di atas sebelah kanan.
+
+**Profil:** nama, jantina, warna kulit, rambut (pendek, panjang, atau bertudung untuk perempuan) dan warna tudung, warna baju dan warna seluar. Semuanya percuma dan boleh diubah bila-bila masa.
+
+**Pakaian** (beli sekali, pakai bila-bila masa):
+
+| Jenis | Barang (harga, kelebihan) |
+|---|---|
+| Baju | Baju-T (percuma), Baju Melayu RM 150, Kemeja Batik RM 220, Baju Kurung RM 200 (perempuan), Jersi Belang RM 180, Jaket Kulit RM 260 |
+| Seluar | Jean (percuma), Slack RM 80, Kain Pelikat RM 90, Seluar Pendek RM 60 |
+| Kaca mata | Bulat RM 90, Hitam RM 120 (kegembiraan +2), Emas RM 300 (kegembiraan +4) |
+| Kasut | Selipar (percuma), But Getah RM 70 (XP tani +50%), Kasut Sukan RM 140 (laju +30%), Kasut Kulit RM 200 (laju +15%, kegembiraan +1) |
+| Topi | Topi Jerami RM 50 (XP tani +25%), Songkok RM 60, Topi Kapten RM 80, Topi Keselamatan RM 120 (XP kecemasan +50%) |
+
+**Kerja automatik** (setiap kerja perlu dibuka dengan tahap tertentu, dan boleh dihidup atau dimatikan):
+
+| Tahap | Kerja |
+|---|---|
+| 1 | Tuai tanaman (dan tanam semula) |
+| 2 | Jaga ternakan (jual hasil, beri makan) |
+| 3 | Halau anjing dan tikus |
+| 4 | Padam api dan pam banjir |
+| 5 | Rawat orang sakit |
+| 6 | Baiki pencawang |
+| 7 | Lawan raksasa |
+
+**XP:** tuai +6, jaga ternakan +4, setiap ketukan pada ancaman +2. XP dikira sama ada pemain ketuk sendiri atau watak yang buat. Tahap: 40, 120, 250, 450, 700, 1000 XP dan seterusnya.
+
+Watak berjalan di atas jalan, kemudian turun ke petak tanaman, kandang atau tempat kejadian untuk bekerja. Bila tiada kerja, watak bersiar-siar. Namanya ditunjukkan dalam label emas di atas kepala.
+
 ## Logik permintaan penduduk
 
 - Penduduk hanya meminta sesuatu yang memang kurang ikut saiz kampung. Contohnya: sekolah 1 bagi setiap 25 penduduk, klinik 1 bagi setiap 30, kedai 1 + 1 bagi setiap 12, warung 1 + 1 bagi setiap 10, dan rumah hanya bila rumah hampir penuh. Balai Bomba, Balai Polis, Hospital dan Lapangan Terbang cukup satu.
