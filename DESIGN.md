@@ -1,0 +1,60 @@
+# Kampungku — draf reka bentuk
+
+Permainan simulasi kampung untuk telefon. Pemain ialah **Tok Ketua** yang berkuasa penuh menyusun kampung: di mana rumah dibina, rupa dan warnanya, apa yang ditanam, haiwan yang dibela, dan bagaimana setiap perayaan Malaysia disambut bersama penduduk (NPC).
+
+Prototaip: `index.html` (satu fail, tiada build). Buka dalam pelayar telefon.
+
+## Gelung permainan
+
+1. **Bina** rumah dan kemudahan → penduduk baharu pindah masuk.
+2. **Tanam dan bela** → tuai hasil dan jual untuk dapatkan duit.
+3. **Penuhi permintaan** NPC → ganjaran duit dan kegembiraan.
+4. **Sambut perayaan** ikut kalendar → bonus jika kemudahan berkaitan ada.
+5. Kegembiraan tinggi → lebih ramai penduduk → lebih banyak cukai harian.
+
+Satu hari dalam permainan ialah 45 saat pada kelajuan 1× (boleh 2×, 4× atau jeda).
+
+## Apa yang ada dalam draf ini
+
+| Sistem | Isi |
+|---|---|
+| Rumah | Rumah Kampung, Rumah Teres, Banglo, Rumah Panjang · 8 warna dinding × 6 warna bumbung · naik taraf · roboh |
+| Kemudahan | Kedai Runcit, Warung Kopi, Balai Raya, Masjid, Tokong, Kuil, Gereja, Sekolah, Klinik |
+| Tanaman | Padi, Jagung, Cili, Pisang, Durian (tempoh tumbesaran dan harga jual berbeza, tanam semula automatik) |
+| Ternakan | Ayam, Itik, Kambing, Lembu, Kolam Ikan (ketuk untuk jual hasil dan beri makan; lapar jika diabaikan) |
+| Hiasan | Jalan (bersambung automatik), Pokok Kelapa, Pokok Rendang, Bunga Kertas, Lampu Jalan, Wakaf, Tiang Bendera |
+| NPC | 30 watak berbilang kaum dengan pekerjaan, berjalan sendiri, balik rumah waktu malam, boleh diajak berbual |
+| Permintaan | NPC minta kedai, jalan, lampu, tanaman dan lain-lain; menjelang perayaan mereka minta rumah ibadat atau balai |
+| Siang dan malam | Langit senja, tingkap dan lampu menyala waktu malam |
+| Kalendar | Paparan bulan, senarai perayaan akan datang, butang langkau masa |
+
+## Perayaan dan kesannya
+
+| Perayaan | Hiasan di rumah | Kesan permainan |
+|---|---|---|
+| Tahun Baru (1 Jan) | Bunga api waktu malam | +RM 200 |
+| Thaipusam* | Kolam dan pelita | +12 gembira jika ada Kuil |
+| Tahun Baru Cina | Tanglung merah, bunga api | Kedai ×2, angpau jika ada Tokong |
+| Ramadan* (sebulan) | Pelita, bazar di warung | Warung ×2 |
+| Hari Raya Aidilfitri* | Pelita dan ketupat | Kutipan rumah terbuka, +15 jika ada Masjid |
+| Hari Pekerja (1 Mei) | Panji-panji | +8 gembira |
+| Hari Raya Haji* | Pelita dan ketupat | Hasil lembu dan kambing ×2 |
+| Wesak* | Tanglung kuning | +12 jika ada Tokong |
+| Pesta Kaamatan (30–31 Mei) | Panji-panji | Harga tanaman ×1.5 |
+| Hari Gawai (1–2 Jun) | Panji-panji | Harga tanaman ×1.5, +12 jika ada Rumah Panjang |
+| Awal Muharram*, Maulidur Rasul* | Panji-panji | +8 jika ada Masjid |
+| Hari Kebangsaan (31 Ogos), Hari Malaysia (16 Sep) | Jalur Gemilang di setiap rumah | +15 / +12 jika ada Balai Raya |
+| Deepavali* | Kolam berwarna, pelita, bunga api | +15 jika ada Kuil |
+| Krismas (25 Dis) | Lampu berkelip | +12 jika ada Gereja |
+
+\* Tarikh ikut kalendar bulan, jadi dalam draf ini ia **anggaran** (2027 sebagai asas; tarikh Islam berundur ~11 hari setahun). Versi sebenar patut guna jadual rasmi cuti umum.
+
+## Cadangan fasa seterusnya
+
+1. **Grafik dan bunyi**: sprite isometrik, muzik latar gamelan/kompang, bunyi ayam dan azan yang sesuai.
+2. **Kalendar sebenar**: guna tarikh rasmi JAKIM dan cuti umum negeri; pilih negeri untuk cuti negeri (contoh Hari Hol, Hari Keputeraan Sultan).
+3. **NPC lebih hidup**: jadual harian (ke sekolah, ke kebun, ke masjid hari Jumaat), hubungan keluarga, perkahwinan dan kenduri.
+4. **Acara perayaan interaktif**: ziarah rumah terbuka, kutip duit raya/angpau, pertandingan pelita, perarakan Merdeka.
+5. **Ekonomi lebih dalam**: musim hujan dan kemarau, banjir, pasar tani mingguan, eksport ke pekan.
+6. **Pembinaan bebas**: binaan 2×2, pusing arah, pagar, hiasan dalaman rumah.
+7. **Aplikasi telefon**: bungkus sebagai aplikasi Android/iOS (Capacitor), simpanan awan, pemberitahuan "tanaman sudah masak".
