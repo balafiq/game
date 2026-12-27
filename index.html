@@ -213,6 +213,7 @@ const CAT={
  bomba:{c:'kem',n:'Balai Bomba',p:3500,d:'Kereta bomba datang sendiri untuk memadam kebakaran dan mengepam air banjir. Perlu jalan ke tempat kejadian.'},
  polis:{c:'kem',n:'Balai Polis',p:3200,d:'Kereta polis datang sendiri untuk menangkap anjing liar dan tikus, dan menghalau raksasa. Perlu jalan ke tempat kejadian.'},
  hospital:{c:'kem',n:'Hospital',p:5000,d:'Penduduk yang sakit terus berjalan ke hospital untuk dirawat. Hospital mesti ada jalan di sebelahnya.'},
+ landasan:{c:'kem',n:'Lapangan Terbang Kecil',p:2500,inc:10,d:'Penduduk boleh terbang ke tanah atau pulau lain yang juga ada lapangan terbang. Untung RM 10 sehari.'},
  lapangan:{c:'kem',n:'Lapangan Terbang',p:9000,inc:60,pp:3,d:'Kapal terbang membawa pelancong ke kampung. Untung RM 60 sehari tambah RM 3 bagi setiap penduduk.'},
  jalan:{c:'hias',n:'Jalan',p:20,flat:1,walk:1,d:'Penduduk suka berjalan di atas jalan.'},
  jambatan:{c:'hias',n:'Jambatan',p:150,flat:1,walk:1,d:'Jalan di atas air. Gunakan untuk menyeberang sungai atau ke pulau.'},
@@ -385,6 +386,7 @@ const REQ=[
  {id:'bomba',t:'Rumah kayu senang terbakar. Kampung kita perlukan Balai Bomba, Tok!',c:()=>cnt('bomba'),a:1,r:500,e:()=>pop()>=6&&!cnt('bomba')},
  {id:'polis',t:'Saya risau malam-malam. Binalah Balai Polis supaya kampung lebih selamat.',c:()=>cnt('polis'),a:1,r:500,e:()=>pop()>=6&&!cnt('polis')},
  {id:'hospital',t:'Hospital paling dekat jauh di bandar. Kita perlukan hospital sendiri.',c:()=>cnt('hospital'),a:1,r:700,e:()=>pop()>=9&&!cnt('hospital')},
+ {id:'landasan',t:'Rumah kami di seberang tiada jalan ke kampung. Bina Lapangan Terbang Kecil di sini dan di kampung supaya kami boleh terbang.',c:()=>cnt('landasan'),a:1,r:600,e:()=>cutOff()},
  {id:'lapangan',t:'Saudara saya dari jauh susah nak datang. Kalau ada lapangan terbang, mesti ramai pelancong!',c:()=>cnt('lapangan'),a:1,r:1500,e:()=>pop()>=14&&!cnt('lapangan')},
  {id:'hotel',t:'Pelancong nak datang, tapi tiada tempat menginap. Binalah hotel, Tok!',c:()=>rooms(),a:1,r:600,e:()=>gates().length>0&&rooms()===0},
  {id:'muzium',t:'Pelancong bosan, tiada tempat menarik. Bina Muzium Warisan untuk tunjuk sejarah kampung kita.',c:()=>cnt('muzium'),a:1,r:500,e:()=>rooms()>0&&!cnt('muzium')&&appeal()<6},
@@ -790,6 +792,14 @@ const SP={
   sign(x+s*.22,y-s*.08,s*.54,s*.08,'#d62828','HOSPITAL');
   if(env.night>.3&&env.lit)light(x+s*.5,y+s*.5,s*.8);
  },
+ landasan(o,x,y,s){
+  shadow(x,y,s,.95,.1);
+  rect(x+s*.04,y+s*.52,s*.92,s*.34,'#5b5d60');for(let k=0;k<4;k++)rect(x+s*(.1+k*.22),y+s*.68,s*.12,s*.03,'#f4f1ea');
+  rect(x+s*.04,y+s*.52,s*.92,s*.02,'#f4b73b');rect(x+s*.04,y+s*.84,s*.92,s*.02,'#f4b73b');
+  rect(x+s*.1,y+s*.18,s*.2,s*.34,'#e8e3c8');rect(x+s*.07,y+s*.1,s*.26,s*.12,'#2f6db5');rect(x+s*.1,y+s*.12,s*.2,s*.07,'#9fd3f0');rect(x+s*.16,y+s*.36,s*.08,s*.16,'#7a5230');
+  line(x+s*.82,y+s*.5,x+s*.82,y+s*.16,'#888',1.5);poly('#ff8c42',x+s*.82,y+s*.16,x+s*.96,y+s*.2,x+s*.82,y+s*.25);
+  poly('#f4f4f0',x+s*.4,y+s*.66,x+s*.7,y+s*.65,x+s*.74,y+s*.69,x+s*.7,y+s*.73,x+s*.4,y+s*.72);poly('#1f5fa8',x+s*.4,y+s*.66,x+s*.37,y+s*.58,x+s*.45,y+s*.66);poly('#d0d0cc',x+s*.52,y+s*.6,x+s*.58,y+s*.6,x+s*.6,y+s*.78,x+s*.54,y+s*.78);
+ },
  lapangan(o,x,y,s){
   ell(x+s*.5,y+s*.9,s*.62,s*.12,'rgba(20,40,10,.2)');
   rect(x-s*.08,y+s*.66,s*1.16,s*.26,'#5d6166');for(let k=0;k<5;k++)rect(x+s*(-.02+k*.24),y+s*.78,s*.12,s*.02,'#fff');
@@ -978,7 +988,7 @@ function wantVeh(r){
  return ['motosikal','basikal','kereta'][Math.floor(hs(r.n.length*7)*3)];
 }
 const vehMissing=v=>VEH[v].need.filter(k=>!cnt(k));
-function buildNPCs(){
+function buildNPCs(){hops=[];
  const old=new Map(npcs.map(n=>[n.r.n,n]));
  npcs=S.res.map((r,k)=>{const n=old.get(r.n);if(n){n.r=r;return n}return {r,L:lookFor(r,k),x:0,y:0,path:[],wait:hs(k)*3,ph:0,inside:true,mode:'walk',o:(hs(k*3)-.5)*.32,dir:1}});
 }
@@ -997,15 +1007,17 @@ function plan(n,night){
  if(!isRoad(cur)){n.inside=true;n.home=false;return}
  const R=bfs(cur,isRoad),d=door(n.r.home);
  if(night||Math.random()<(n.mode==='veh'?.08:.25)){
-  if(d>=0&&R.prev[d]!==-2){n.path=trace(R.prev,d).slice(1);n.home=true;if(!n.path.length){n.inside=true;n.home=false}}else{n.inside=true;n.home=false}
+  if(d>=0&&R.prev[d]!==-2){n.path=trace(R.prev,d).slice(1);n.home=true;if(!n.path.length){n.inside=true;n.home=false}}else if(!hopPlan(n,R,true)){n.inside=true;n.home=false}
   return;
  }
+ if(Math.random()<.2&&hopPlan(n,R,false))return;
  const fac=tilesOf(o=>isFac(CAT[o.k])).map(door).filter(j=>j>=0&&R.prev[j]!==-2);
  let g=fac.length&&Math.random()<.5?pick(fac):pick(R.out);
  if(n.mode==='veh'){const far=R.out.filter(j=>Math.abs(j%MW-cur%MW)+Math.abs(((j/MW)|0)-((cur/MW)|0))>=5);if(far.length)g=pick(far)}
  n.path=trace(R.prev,g).slice(1);if(!n.path.length)n.wait=1+Math.random()*3;
 }
 function updNPC(n,dt){
+ if(n.flying)return;
  const hr=S.time*24,night=hr>=20.5||hr<6.2;
  if(sickNow.has(n.r.n)){
   if(n.inside){const f=homeFront(n.r.home);n.inside=false;n.mode='walk';n.x=f.x;n.y=f.y;n.path=[];n.hosp=0}
@@ -1016,6 +1028,7 @@ function updNPC(n,dt){
  } else if(n.hosp)n.hosp=0;
  if(n.inside){if(!night&&Math.random()<dt*(n.r.veh?1.2:.5))goOut(n);return}
  if(!n.path.length){
+  if(n.fly){const f=n.fly;startHop(n,f.A,f.B);return}
   if(n.home){n.inside=true;n.home=false;n.mode='walk';return}
   n.wait-=dt;if(n.wait>0&&!night)return;
   plan(n,night);return;
@@ -1120,6 +1133,7 @@ function draw(){
  drawLocked(x0,x1,y0,y1);
  if(S.ev)drawEv();
  for(const p of planes)plane(p);
+ for(const f of hops)plane(f);
  if(tool&&tool.k==='alih'&&tool.pick!=null){const px=tool.pick%MW*T,py=((tool.pick/MW)|0)*T;c.strokeStyle='#f4b73b';c.lineWidth=3;c.setLineDash([6,4]);c.lineDashOffset=-env.t*20;c.strokeRect(px+2,py+2,T-4,T-4);c.setLineDash([])}
  /* penunjuk */
  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const o=S.o[idx(x,y)];if(!o)continue;let k=null;
@@ -1707,6 +1721,41 @@ function migrateMap(s){
  for(const t of s.tour||[]){if(t.h!=null)t.h=R(t.h);if(t.gi!=null)t.gi=R(t.gi)}
  if(s.tArr&&s.tArr.gi!=null)s.tArr.gi=R(s.tArr.gi);
  s.ev=null;s.land=s.land||[];s.mapV=2;
+}
+
+
+/* ---------- penerbangan penduduk antara tanah ---------- */
+let hops=[];
+const AIRK=['lapangan','landasan'];
+const airports=()=>tilesOf(o=>AIRK.includes(o.k)).map(i=>({i,d:door(i)})).filter(a=>a.d>=0);
+function startHop(n,A,B){
+ n.flying=true;n.inside=true;n.path=[];
+ const x0=A.i%MW+.5,y0=((A.i/MW)|0)+.5,x1=B.i%MW+.5,y1=((B.i/MW)|0)+.5,dist=Math.hypot(x1-x0,y1-y0);
+ hops.push({n,B,x0,y0,x1,y1,x:x0,y:y0,h:0,vx:x1-x0||1,t:0,dur:1.6+dist/4.5});
+ floats.push({x:x0*T,y:y0*T-T*.8,txt:'Berlepas',col:'#bfe3ff',l:1.4});
+}
+function updHops(dt){
+ for(const f of hops){f.t+=dt*Math.min(S.speed,3)/f.dur;const k=Math.min(1,f.t),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+  f.x=f.x0+(f.x1-f.x0)*e;f.y=f.y0+(f.y1-f.y0)*e;f.h=Math.sin(Math.PI*k)*(1.2+Math.hypot(f.x1-f.x0,f.y1-f.y0)*.06);
+  if(f.t>=1){const n=f.n,d=f.B.d;n.flying=false;n.inside=false;n.mode='walk';n.x=d%MW+.5+n.o;n.y=((d/MW)|0)+.6+n.o*.5;n.wait=.4;n.path=[];
+   if(n.fly&&n.fly.home){const R=bfs(d,isRoad),hd=door(n.r.home);if(hd>=0&&R.prev[hd]!==-2){n.path=trace(R.prev,hd).slice(1);n.home=true}}
+   n.fly=null;floats.push({x:n.x*T,y:n.y*T-T*.8,txt:'Mendarat',col:'#bfe3ff',l:1.4})}}
+ hops=hops.filter(f=>f.t<1);
+}
+function hopPlan(n,R,home){
+ const A=airports();if(A.length<2)return false;const here=A.filter(a=>R.prev[a.d]!==-2);if(!here.length)return false;
+ let there;
+ if(home){const hd=door(n.r.home);if(hd<0)return false;const H=bfs(hd,isRoad);there=A.filter(a=>H.prev[a.d]!==-2&&R.prev[a.d]===-2)}
+ else there=A.filter(a=>R.prev[a.d]===-2);
+ if(!there.length)return false;
+ const a=here[0],b=pick(there);n.fly={A:a,B:b,home};n.path=trace(R.prev,a.d).slice(1);n.home=false;if(!n.path.length){startHop(n,a,b)}return true;
+}
+function cutOff(){
+ const rt=tilesOf(o=>o.k==='jalan'||o.k==='jambatan');if(!rt.length)return false;
+ const comp=new Int32Array(MW*MH).fill(-1),size=[];let c=0;for(const r of rt){if(comp[r]>=0)continue;const R=bfs(r,isRoad);for(const j of R.out)comp[j]=c;size.push(R.out.length);c++}
+ if(c<2)return false;const main=size.indexOf(Math.max(...size)),A=airports();
+ const airIn=k=>A.some(a=>comp[a.d]===k);
+ return tilesOf(o=>CAT[o.k].c==='rumah').some(h=>{const d=door(h);return d>=0&&comp[d]!==main&&!(airIn(comp[d])&&airIn(main))});
 }
 
 /* ---------- watak pemain ---------- */
@@ -2327,7 +2376,7 @@ function loop(now){
  const hr=S.time*24,night=hr<5||hr>20;
  if(night&&['tb','merdeka','cny','deepa','raya'].includes(env.th)&&Math.random()<dt*.9){const cx=VW*(.15+Math.random()*.7),cy=VH*(.1+Math.random()*.3),col=['#ff595e','#ffca3a','#8ac926','#1982c4','#ff8fd8','#ffffff'][Math.floor(Math.random()*6)];for(let k=0;k<34;k++){const a=k/34*6.28,v=40+Math.random()*40;fx.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1.2,col})}}
  if(simOn()){if(!S.ev&&S.evAt!=null&&S.evD===S.day&&S.time>=S.evAt){S.evAt=null;startEvent()}updEv(dt)}
- if(simOn()){updSvc(dt);updTourism(dt);updMe(dt)}
+ if(simOn()){updSvc(dt);updTourism(dt);updMe(dt);updHops(dt)}
  if(S.intro&&!mini&&!S.pendMini&&!meAsk&&!(S.me&&S.me.made)&&!$('modal').classList.contains('on')&&!shOn){meAsk=true;setTimeout(()=>{if(!shOn&&!(S.me&&S.me.made))meSheet('profil')},700)}
  evUI();for(const f of wfx)f.l-=dt;wfx=wfx.filter(f=>f.l>0);
  for(const p of fx){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=40*dt;p.l-=dt*.8}fx=fx.filter(p=>p.l>0);

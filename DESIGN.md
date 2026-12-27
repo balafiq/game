@@ -56,6 +56,13 @@ Bila permintaan ditunaikan, NPC membeli kenderaan dan pemain dapat RM 250. Jika 
 
 Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **Sederhana** atau **Tinggi** (×1.5, kegembiraan −8) dalam menu Penduduk. Setiap pagi jumlah kutipan setiap bangunan terapung di atasnya.
 
+## Penerbangan penduduk
+
+- **Lapangan Terbang Kecil** (Kemudahan, RM 2,500, untung RM 10 sehari) boleh dibina di mana-mana tanah milik kampung, termasuk pulau.
+- Bila ada sekurang-kurangnya dua lapangan terbang (kecil atau besar) yang berada pada rangkaian jalan berbeza, penduduk kadang-kadang berjalan ke lapangan terbang, terbang ke tanah lain, kemudian berjalan di sana.
+- Penduduk yang rumahnya di tanah lain akan terbang pulang pada waktu petang jika tiada jalan atau jambatan ke rumah.
+- Penduduk akan meminta Lapangan Terbang Kecil jika ada rumah yang terputus daripada kampung utama tanpa lapangan terbang di kedua-dua belah.
+
 ## Notis masalah harian
 
 Notis merah masalah harian boleh dileret ke kiri atau kanan untuk disembunyikan. Selepas itu notis bertukar menjadi butang kecil di penjuru kanan atas, contohnya "! Kebakaran · 0:29", yang terus menunjukkan masa berbaki. Ketuk butang itu untuk buka notis semula. Masalah baharu akan menunjukkan notis penuh semula.
