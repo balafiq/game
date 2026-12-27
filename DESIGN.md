@@ -68,6 +68,14 @@ Pada hari acara, seluruh kampung berhenti: masa, penduduk, kenderaan, pelancong,
 - Strategi terbaik: kekal sekitar 15–16 m/s, kemudian pecut pada 40–100 m terakhir.
 - Hadiah: johan RM 1,000 dan kegembiraan +5, naib johan RM 500 dan kegembiraan +2, ketiga RM 200.
 
+### Sabung Ayam (setiap 28 haribulan)
+
+- Perlawanan ayam jantan secara kartun: Si Merah (ayam pemain) menentang ayam lawan (Jalak Hitam, Bulu Besi, Taji Emas atau Raja Kampung). Tiada darah. Ayam yang semangatnya habis lari dari gelanggang.
+- Kawalan: **Kiri**, **Kanan**, **Lompat**, **Patuk** (papan kekunci: anak panah, ruang).
+- Patuk bila dekat (5 semangat, 9 kalau lawan pening atau penat). Lawan kadang-kadang menahan dengan sayap.
+- Bila lawan tunduk dan muncul tanda **!**, ia akan menerjah. Lompat untuk mengelak; lawan yang terlepas akan penat. Mendarat di atas lawan memberi tendangan 14 semangat dan lawan pening.
+- Masa 45 saat. Menang RM 600 dan kegembiraan +3, seri RM 200. Lawan jadi lebih cekap setiap kali pemain menang (sehingga 3 tahap).
+
 ## Muzik latar
 
 Lagu tema (19 saat, `assets/muzik-latar.mp3`) dimainkan berulang tanpa henti. Lagu ini dibenamkan dalam `index.html` supaya game kekal satu fail. Pelayar tidak membenarkan bunyi sebelum pengguna menyentuh skrin, jadi muzik bermula pada sentuhan pertama. Muzik berhenti bila aplikasi atau tab ditutup ke latar, dan boleh disenyapkan di **Penduduk → Muzik latar**.
