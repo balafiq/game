@@ -42,6 +42,22 @@ Satu hari dalam permainan ialah 45 saat pada kelajuan 1× (boleh 2×, 4× atau j
 
 Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **Sederhana** atau **Tinggi** (×1.5, kegembiraan −8) dalam menu Penduduk. Setiap pagi jumlah kutipan setiap bangunan terapung di atasnya.
 
+## Masalah harian
+
+Setiap hari, pada waktu rawak antara pagi dan petang, satu masalah berlaku. Kad merah muncul di atas peta dengan kiraan masa (30–45 saat sebenar), bilangan ancaman, butang **Cari** (bawa kamera ke ancaman) dan butang **bantuan berbayar** (60% daripada bonus, selesai serta-merta tanpa bonus). Masa berhenti bila permainan dijeda.
+
+| Masalah | Cara atasi | Bonus asas* | Jika gagal |
+|---|---|---|---|
+| Anjing liar | Ketuk setiap anjing (3–7 ekor, RM 10 seekor) | RM 150 | Anjing mencuri hasil ternakan dan merosakkan tanaman semasa masa berjalan |
+| Serangan tikus | Ketuk setiap tikus yang berlari antara petak | RM 120 | Tanaman berundur 2 hari setiap kali dimakan |
+| Raksasa paya | Ketuk berkali-kali (12+ nyawa); setiap ketukan menolaknya ke belakang | RM 450 | RM 150 kos baiki setiap rumah yang dirosakkan |
+| Banjir kilat | Ketuk petak berair lumpur dua kali untuk mengepam; banjir merebak setiap 4.5 saat | RM 220 | Tanaman dan hasil ternakan di petak banjir musnah |
+| Wabak demam | Ketuk penduduk sakit untuk beri ubat (RM 15, percuma jika ada Klinik) | RM 200 | RM 60 kos hospital seorang |
+| Kebakaran | Ketuk api 10 kali (6 kali jika ada Tangki Air) | RM 260 | Kos baiki 50% harga bangunan |
+| Elektrik terputus | Ketuk pencawang 6 kali; lampu rumah padam selagi rosak | RM 180 | Hilang kutipan bil elektrik hari itu |
+
+\* Bonus sebenar = bonus asas + RM 8 bagi setiap penduduk. Berjaya: kegembiraan +4. Gagal: kegembiraan −6 yang pulih 1 mata sehari.
+
 ## Perayaan dan kesannya
 
 | Perayaan | Hiasan di rumah | Kesan permainan |
