@@ -121,7 +121,7 @@ input[type=text]{font:inherit;font-size:16px;width:100%;min-height:44px;border-r
 #mini.on{display:flex}
 #mini .mhd{padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:var(--chrome);display:flex;align-items:baseline;gap:10px}
 #mini .mhd b{font-family:"Baloo 2",sans-serif;font-size:22px}#mini .mhd span{font-weight:700;opacity:.85;font-size:13px}
-#mcv{flex:1;width:100%;min-height:0;display:block}
+#mcv{flex:1;width:100%;min-height:0;display:block;touch-action:none}
 #mini .mctl{display:flex;gap:12px;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 14px)}
 .mbtn{flex:1;min-height:88px;border-radius:20px;color:#fff;font-weight:800;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 4px 0 rgba(0,0,0,.35)}
 .mbtn.up{background:#2e8b57}.mbtn.sm{background:#6b4f36}.mbtn.dn{background:#b5452f}.mbtn.on{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35);filter:brightness(1.15)}
@@ -2410,6 +2410,132 @@ function belDraw(){
  c.fillStyle='rgba(255,255,255,.75)';c.font='700 12px Nunito,sans-serif';c.fillText('kiri',slotX(0),ty+u*1.3);c.fillText('kanan',slotX(1),ty+u*1.3);
  c=old;
 }
+/* ---------- acara permainan: Merdeka (tembak pengganas) ---------- */
+const MER_GOAL=20,MER_T=60,MER_AMMO=6,MER_PZ=1957;
+const MSLOT=[[.2,0],[.5,0],[.8,0],[.32,1],[.68,1],[.14,2],[.5,2],[.86,2]];
+function merGeo(){const m=mini,W=m.W,H=m.H,u=Math.min(W,H*.75)/7.2;return {W,H,u,row:[H*.44,H*.6,H*.79],sc:[.62,.8,1]}}
+function merInit(){
+ Object.assign(mini,{hp:100,ammo:MER_AMMO,rl:0,got:0,ents:[],spT:1,shots:[],flash:0,aim:null,msg:null,msgT:0,civHit:0});
+ kPanel(`<div class="mh" style="background:#1e3a8a"><img src="${mThumb()}" alt=""><h2>Hari Merdeka</h2></div><div class="mb">
+ <p>Sempena Hari Kebangsaan, kampung mengimbau zaman darurat. Pasukan keselamatan perlu mengawal hutan di pinggir kampung daripada pengganas komunis. Semua kerja kampung berhenti sehingga misi selesai.</p>
+ <div class="eff"><b>Ketuk pengganas</b> (topi bintang merah) yang muncul dari balik semak untuk menembak. Pengganas yang kena akan angkat bendera putih dan menyerah. Tembak sebelum bulatan merah di sekelilingnya penuh, kalau tidak dia akan menembak anda.<br><b>Jangan tembak orang kampung</b> yang lalu. Peluru ${MER_AMMO} butir sahaja: tekan <b>Isi peluru</b> bila habis.</div>
+ <p style="margin-top:10px">Tangkap ${MER_GOAL} pengganas dalam ${MER_T} saat. Hadiah: ${rm(MER_PZ)} dan kegembiraan +5.</p>
+ <button class="btn" style="width:100%" data-mini="go">Mula misi</button></div>`);
+}
+function merMsg(t,col){mini.msg=t;mini.msgC=col||'#fff';mini.msgT=1.4}
+function merPress(k){const m=mini;if(!m||m.ph!=='race'||k!=='R'||m.rl>0||m.ammo===MER_AMMO)return;m.rl=1}
+function merBox(e){const G=merGeo(),[fx,r]=MSLOT[e.slot],s=G.sc[r]*G.u,x=fx*G.W,top=G.row[r]-s*.35;return {x,y:top-s*1.75*e.rise,w:s*.9,h:s*1.75*e.rise,s,top,r}}
+function merTap(x,y){
+ const m=mini;if(!m||m.ph!=='race')return;m.aim={x,y,t:.35};
+ if(m.rl>0)return;if(m.ammo<=0){merMsg('Peluru habis! Tekan Isi peluru','#ffd27a');return}
+ m.ammo--;m.shots.push({x,y,t:.18});
+ const hit=m.ents.filter(e=>(e.st==='up'||e.st==='aim'||e.st==='walk')&&e.rise>.5).map(e=>({e,b:merBox(e)})).filter(({b})=>Math.abs(x-b.x)<b.w*.55&&y>b.y-b.s*.15&&y<b.top+b.s*.2).sort((a,b)=>b.b.r-a.b.r)[0];
+ if(!hit)return;const e=hit.e;
+ if(e.k==='c'){e.st='oops';e.t=0;m.hp=Math.max(0,m.hp-15);m.civHit++;m.flash=.3;merMsg('Jangan tembak orang kampung! -15','#ff8a80')}
+ else{e.st='hit';e.t=0;m.got++;if(m.got%5===0)merMsg(`${m.got} pengganas menyerah!`,'#9ef08a')}
+ if(m.ammo===0)merMsg('Peluru habis! Tekan Isi peluru','#ffd27a');
+}
+function merUpd(dt){
+ const m=mini;if(!m)return;
+ if(m.ph==='count'){m.cd-=dt;if(m.cd<=0){m.ph='race';m.t=0}return}
+ if(m.ph!=='race')return;m.t+=dt;
+ const pr=Math.min(1,m.t/MER_T);
+ if(m.rl>0){m.rl-=dt/1.1;if(m.rl<=0){m.rl=0;m.ammo=MER_AMMO}}
+ m.flash=Math.max(0,m.flash-dt);m.msgT-=dt;if(m.aim){m.aim.t-=dt;if(m.aim.t<=0)m.aim=null}
+ for(const s of m.shots)s.t-=dt;m.shots=m.shots.filter(s=>s.t>0);
+ m.spT-=dt;const live=m.ents.length,maxN=2+Math.floor(pr*3);
+ if(m.spT<=0&&live<maxN){const free=MSLOT.map((_,i)=>i).filter(i=>!m.ents.some(e=>e.slot===i));if(free.length){const civ=Math.random()<.18;m.ents.push({slot:pick(free),k:civ?'c':'e',st:'up',rise:0,t:0,aimT:Math.max(1.05,1.9-pr*.85)*(.85+Math.random()*.3),look:Math.floor(Math.random()*3)})}m.spT=Math.max(.45,1-pr*.5)*(.7+Math.random()*.6)}
+ for(const e of m.ents){e.t+=dt;
+  if(e.st==='up'){e.rise=Math.min(1,e.rise+dt*4.5);if(e.rise>=1){e.st=e.k==='c'?'walk':'aim';e.t=0}}
+  else if(e.st==='aim'&&e.t>=e.aimT){e.st='fire';e.t=0;m.hp=Math.max(0,m.hp-12);m.flash=.35;merMsg('Anda ditembak! -12','#ff8a80')}
+  else if(e.st==='fire'&&e.t>.35){e.st='down';e.t=0}
+  else if(e.st==='walk'&&e.t>1.7){e.st='down';e.t=0}
+  else if((e.st==='hit'||e.st==='oops')&&e.t>.9){e.st='down';e.t=0}
+  else if(e.st==='down'){e.rise=Math.max(0,e.rise-dt*4);if(e.rise<=0)e.gone=1}}
+ m.ents=m.ents.filter(e=>!e.gone);
+ if(m.got>=MER_GOAL||m.hp<=0||m.t>=MER_T){m.ph='end';m.win=m.got>=MER_GOAL&&m.hp>0;m.endT=m.t;setTimeout(merResult,900)}
+}
+function merResult(){
+ const m=mini;if(!m||m.shown)return;m.shown=1;m.pz=m.win?MER_PZ:0;m.joy=m.win?5:0;
+ kPanel(`<div class="mh" style="background:${m.win?'#c48c14':'#7a1f2e'}"><img src="${mThumb()}" alt=""><h2>${m.win?'Merdeka! Misi berjaya':'Misi gagal'}</h2></div><div class="mb">
+ <p>${m.win?`Syabas! ${m.got} pengganas menyerah dalam ${m.endT.toFixed(1)} saat. Hutan di pinggir kampung kembali aman, dan penduduk menyambut Hari Merdeka dengan gembira.`:m.hp<=0?`Pasukan anda terpaksa berundur selepas ${m.got} pengganas menyerah. Cuba lagi tahun depan!`:`Masa tamat. Hanya ${m.got} daripada ${MER_GOAL} pengganas menyerah. Cuba lagi tahun depan!`}</p>
+ ${m.civHit?`<p class="note">${m.civHit} kali anda tersasar ke arah orang kampung.</p>`:''}
+ <p>${m.win?`Hadiah: ${rm(MER_PZ)} dan kegembiraan +5.`:'Tiada hadiah kali ini.'}</p>
+ <button class="btn" style="width:100%;margin-top:6px" data-mini="end">Teruskan</button></div>`);
+}
+function flagMY(x,y,w,h,wave){
+ for(let k=0;k<14;k++){const yy=y+k*h/14;c.fillStyle=k%2?'#fff':'#cc0001';c.beginPath();for(let q=0;q<=8;q++){const xx=x+q*w/8;c.lineTo(xx,yy+Math.sin(wave+q*.8)*h*.04)}for(let q=8;q>=0;q--){const xx=x+q*w/8;c.lineTo(xx,yy+h/14+Math.sin(wave+q*.8)*h*.04)}c.fill()}
+ rect(x,y+Math.sin(wave)*h*.04,w*.5,h*8/14,'#010066');
+ circ(x+w*.17,y+h*.29,h*.2,'#fc0');circ(x+w*.2,y+h*.29,h*.17,'#010066');
+ const sx=x+w*.34,sy=y+h*.29,R=h*.15,p=[];for(let k=0;k<28;k++){const a=-Math.PI/2+k*Math.PI/14,r=k%2?R*.45:R;p.push(sx+Math.cos(a)*r,sy+Math.sin(a)*r)}poly('#fc0',...p);
+}
+function mThumb(){return thumb('merT',()=>{c.fillStyle='rgba(0,0,0,0)';line(16,10,16,90,'#ccc',3);flagMY(17,14,66,40,0)},96,96)}
+function star(x,y,r,col){const p=[];for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?r*.45:r;p.push(x+Math.cos(a)*q,y+Math.sin(a)*q)}poly(col,...p)}
+function merFig(e,b){
+ const s=b.s,x=b.x,base=b.top+s*.1,y=b.top-s*1.75*e.rise;
+ c.save();c.beginPath();c.rect(x-s*2,y-s*2,s*4,b.top-y+s*2+s*.02);c.clip();
+ const hy=y+s*.38;
+ if(e.k==='c'){
+  const shirt=['#2f8f6a','#c0632e','#6b4fa0'][e.look],hijab=e.look===1;
+  c.fillStyle=shirt;c.beginPath();c.roundRect(x-s*.36,hy+s*.28,s*.72,s*1.2,s*.2);c.fill();
+  for(let k=0;k<3;k++)circ(x-s*.18+k*s*.18,hy+s*.6+(k%2)*s*.18,s*.06,'rgba(255,255,255,.35)');
+  circ(x,hy,s*.3,'#d9a47c');
+  if(hijab){c.fillStyle='#e9d36a';c.beginPath();c.arc(x,hy-s*.02,s*.36,Math.PI*1.02,Math.PI*1.98);c.lineTo(x+s*.38,hy+s*.42);c.lineTo(x-s*.38,hy+s*.42);c.fill();circ(x,hy+s*.04,s*.24,'#d9a47c')}
+  else{c.fillStyle='#1b1b1b';c.beginPath();c.roundRect(x-s*.27,hy-s*.36,s*.54,s*.2,s*.05);c.fill()}
+  circ(x-s*.1,hy+s*.02,s*.035,'#111');circ(x+s*.1,hy+s*.02,s*.035,'#111');
+  if(e.st==='oops'){c.strokeStyle='#111';c.lineWidth=2;c.beginPath();c.arc(x,hy+s*.16,s*.06,0,7);c.stroke()}else{c.strokeStyle='#6b3a22';c.lineWidth=2;c.beginPath();c.arc(x,hy+s*.08,s*.1,.2,Math.PI-.2);c.stroke()}
+  c.fillStyle='#b5833f';c.beginPath();c.roundRect(x+s*.2,hy+s*.5,s*.36,s*.28,s*.06);c.fill();line(x+s*.24,hy+s*.5,x+s*.38,hy+s*.3,'#8a5a2b',2);line(x+s*.52,hy+s*.5,x+s*.38,hy+s*.3,'#8a5a2b',2);
+ }else{
+  const up=e.st==='hit';
+  if(up){line(x-s*.3,hy+s*.4,x-s*.48,hy-s*.32,'#5f6136',s*.14);line(x+s*.3,hy+s*.4,x+s*.48,hy-s*.32,'#5f6136',s*.14);circ(x-s*.48,hy-s*.36,s*.08,'#d9a47c');circ(x+s*.48,hy-s*.36,s*.08,'#d9a47c');
+   line(x+s*.48,hy-s*.3,x+s*.48,hy-s*1.1,'#8a6a3a',2.5);const wv=Math.sin(env.t*10)*s*.04;poly('#fff',x+s*.48,hy-s*1.1,x+s*.98,hy-s*1.02+wv,x+s*.96,hy-s*.78+wv,x+s*.48,hy-s*.8)}
+  c.fillStyle='#5f6136';c.beginPath();c.roundRect(x-s*.38,hy+s*.28,s*.76,s*1.2,s*.18);c.fill();rect(x-s*.38,hy+s*.72,s*.76,s*.08,'#3d3f22');
+  circ(x,hy,s*.3,'#d9a47c');
+  c.fillStyle='#4a4c2a';c.beginPath();c.ellipse(x,hy-s*.16,s*.34,s*.18,0,Math.PI,0);c.fill();rect(x-s*.36,hy-s*.18,s*.72,s*.06,'#3d3f22');star(x,hy-s*.25,s*.09,'#d32f2f');
+  if(up){line(x-s*.14,hy-s*.02,x-s*.06,hy+s*.06,'#111',1.5);line(x-s*.06,hy-s*.02,x-s*.14,hy+s*.06,'#111',1.5);line(x+s*.06,hy-s*.02,x+s*.14,hy+s*.06,'#111',1.5);line(x+s*.14,hy-s*.02,x+s*.06,hy+s*.06,'#111',1.5);c.strokeStyle='#111';c.lineWidth=2;c.beginPath();c.arc(x,hy+s*.17,s*.06,0,7);c.stroke()}
+  else{line(x-s*.16,hy-s*.03,x-s*.04,hy+s*.01,'#111',2);line(x+s*.16,hy-s*.03,x+s*.04,hy+s*.01,'#111',2);circ(x-s*.1,hy+s*.05,s*.035,'#111');circ(x+s*.1,hy+s*.05,s*.035,'#111');line(x-s*.08,hy+s*.16,x+s*.08,hy+s*.16,'#6b3a22',2);
+   const ry=hy+s*.62;rect(x-s*.5,ry-s*.07,s*.75,s*.14,'#2b2b2b');rect(x-s*.62,ry-s*.05,s*.2,s*.1,'#6b4a2a');circ(x+s*.08,ry,s*.1,'#111');circ(x+s*.08,ry,s*.05,'#555');circ(x-s*.3,ry+s*.05,s*.09,'#d9a47c');circ(x+s*.18,ry+s*.04,s*.09,'#d9a47c');
+   if(e.st==='fire'){circ(x+s*.08,ry,s*.3,'rgba(255,210,80,.85)');star(x+s*.08,ry,s*.42,'rgba(255,170,40,.7)')}}
+ }
+ c.restore();
+ if(e.st==='aim'&&e.rise>=1){const p=e.t/e.aimT;c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=4;c.beginPath();c.arc(x,y+s*.6,s*.75,0,7);c.stroke();c.strokeStyle=p>.7?'#ff3b30':'#ffb02e';c.beginPath();c.arc(x,y+s*.6,s*.75,-Math.PI/2,-Math.PI/2+p*Math.PI*2);c.stroke()}
+ if(e.st==='hit'){c.fillStyle='#fff';c.font=`900 ${Math.round(s*.28)}px Nunito,sans-serif`;c.textAlign='center';c.fillText('Menyerah!',x,y-s*.7)}
+}
+function merCover(r,fx,G){const s=G.sc[r]*G.u,x=fx*G.W,y=G.row[r]-s*.35;
+ const v=(fx*7+r)%3|0;
+ if(v===0){for(let k=-2;k<=2;k++)circ(x+k*s*.32,y+s*.12-Math.abs(k)*-s*.04,s*.42,k%2?'#2f6b2a':'#3c8233');circ(x-s*.2,y-s*.08,s*.3,'#4c9a3e');circ(x+s*.3,y-s*.02,s*.26,'#4c9a3e')}
+ else if(v===1){ell(x,y+s*.2,s*.95,s*.42,'#6b6f72');ell(x-s*.2,y+s*.06,s*.6,s*.3,'#858a8d');ell(x+s*.3,y+s*.16,s*.4,s*.2,'#7a7f82')}
+ else{c.fillStyle='#6b4a2a';c.beginPath();c.roundRect(x-s*1,y-s*.05,s*2,s*.5,s*.25);c.fill();ell(x+s*.98,y+s*.2,s*.12,s*.24,'#b08a5a');ell(x+s*.98,y+s*.2,s*.06,s*.14,'#8a6a3a');for(let k=-2;k<=2;k++)circ(x+k*s*.35,y-s*.02,s*.2,'#3c8233')}
+}
+function merDraw(){
+ const m=mini;if(!m||!m.W)return;const k=$('mcv'),old=c;c=k.getContext('2d');c.setTransform(m.d,0,0,m.d,0,0);
+ const G=merGeo(),{W,H,u}=G,t=env.t;
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#123d2a');g.addColorStop(.45,'#1f5a35');g.addColorStop(1,'#2d6b33');c.fillStyle=g;c.fillRect(0,0,W,H);
+ for(let q=0;q<9;q++){const x=(q+.3)*W/8.5,tw=u*(.25+(q%3)*.08);rect(x-tw/2,0,tw,H*.5,'#2a3d22');for(let r=0;r<4;r++)circ(x+(r%2?-1:1)*u*.5,H*.06+r*u*.5,u*.75,r%2?'#1c4a2a':'#235a30')}
+ rect(0,H*.36,W,H*.64,'#3a6b2e');rect(0,H*.52,W,H*.48,'#447a33');rect(0,H*.7,W,H*.3,'#4f8a39');
+ for(let r=0;r<3;r++){
+  for(const e of m.ents){if(MSLOT[e.slot][1]===r)merFig(e,merBox(e))}
+  MSLOT.forEach(([fx,rr])=>{if(rr===r)merCover(r,fx,G)});
+ }
+ for(const s of m.shots){circ(s.x,s.y,6+(.18-s.t)*60,`rgba(255,240,180,${s.t*4})`);for(let q=0;q<6;q++){const a=q*1.05;line(s.x+Math.cos(a)*6,s.y+Math.sin(a)*6,s.x+Math.cos(a)*14,s.y+Math.sin(a)*14,`rgba(255,220,120,${s.t*5})`,2)}}
+ if(m.aim){const a=m.aim;c.strokeStyle=`rgba(255,255,255,${a.t*2.5})`;c.lineWidth=2;c.beginPath();c.arc(a.x,a.y,14,0,7);c.stroke();line(a.x-22,a.y,a.x-8,a.y,c.strokeStyle,2);line(a.x+8,a.y,a.x+22,a.y,c.strokeStyle,2);line(a.x,a.y-22,a.x,a.y-8,c.strokeStyle,2);line(a.x,a.y+8,a.x,a.y+22,c.strokeStyle,2)}
+ // senapang pemain
+ const ax=m.aim?m.aim.x:W/2,ang=Math.atan2((m.aim?m.aim.y:H*.5)-H,ax-W*.55);c.save();c.translate(W*.55,H+u*.2);c.rotate(ang);const rk=m.shots.length?-u*.15:0;
+ rect(rk,-u*.12,u*2.1,u*.24,'#2b2b2b');rect(rk+u*1.9,-u*.07,u*.6,u*.14,'#1a1a1a');rect(rk-u*.3,-u*.16,u*.8,u*.32,'#6b4a2a');rect(rk+u*.7,u*.1,u*.2,u*.35,'#2b2b2b');c.restore();
+ if(m.flash>0){c.fillStyle=`rgba(220,30,30,${m.flash})`;c.fillRect(0,0,W,H)}
+ // HUD
+ c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.roundRect(8,8,W-16,52,12);c.fill();
+ flagMY(16,16,34,20,t*4);
+ c.fillStyle='#fff';c.font='800 13px Nunito,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText(`Pengganas ${m.got}/${MER_GOAL}`,58,24);
+ c.fillText(`Masa ${Math.max(0,Math.ceil(MER_T-(m.t||0)))}s`,58,46);
+ const bx=W-150;c.fillText('Nyawa',bx,24);rect(bx+46,18,90,12,'rgba(255,255,255,.2)');rect(bx+46,18,90*m.hp/100,12,m.hp>50?'#4caf50':m.hp>25?'#ffb02e':'#e53935');
+ c.fillStyle='#fff';c.fillText('Peluru',bx,46);for(let q=0;q<MER_AMMO;q++){const on=q<m.ammo;c.fillStyle=on?'#f4c542':'rgba(255,255,255,.2)';c.beginPath();c.roundRect(bx+48+q*14,39,8,15,3);c.fill()}
+ if(m.rl>0){c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.roundRect(W/2-90,H*.88-18,180,36,12);c.fill();c.fillStyle='#ffd27a';c.textAlign='center';c.fillText('Mengisi peluru...',W/2,H*.88);rect(W/2-70,H*.88+12,140*(1-m.rl),3,'#ffd27a')}
+ if(m.msgT>0&&m.msg){c.globalAlpha=Math.min(1,m.msgT*2);c.fillStyle='rgba(0,0,0,.55)';c.font='800 15px Nunito,sans-serif';const w=c.measureText(m.msg).width+28;c.beginPath();c.roundRect(W/2-w/2,74,w,32,12);c.fill();c.fillStyle=m.msgC;c.textAlign='center';c.fillText(m.msg,W/2,90);c.globalAlpha=1}
+ if(m.ph==='count'||(m.ph==='race'&&m.t<.8)){const n=m.ph==='count'?Math.ceil(m.cd):0;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.arc(W/2,H*.45,48,0,7);c.fill();c.fillStyle=n?'#fff':'#ffe08a';c.font='900 38px Nunito,sans-serif';c.textAlign='center';c.fillText(n||'Mula!',W/2,H*.45+2)}
+ if(m.ph==='end'&&m.win){for(let q=0;q<8;q++){const fx=W*(.1+q*.11),fy=H*(.15+(q%3)*.07),r=(t*60+q*20)%60;for(let a=0;a<10;a++){const an=a*.63;circ(fx+Math.cos(an)*r,fy+Math.sin(an)*r,2.5,['#ffd54f','#ff5252','#40c4ff','#fff'][q%4])}}}
+ c=old;
+}
 
 const MINI=[
  {id:'kuda',n:'Hari Kuda',col:'#8a5a2b',every:'setiap 15 haribulan',on:i=>dateOf(i).getUTCDate()===15,init:kudaInit,upd:kUpd,draw:kDraw,
@@ -2421,7 +2547,10 @@ const MINI=[
   keymap:{ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'a',z:'a',x:'a'},press:ayamPress},
  {id:'belalang',n:'Teka Belalang',col:'#3f7a35',every:'setiap 20 Julai',on:i=>{const d=dateOf(i);return d.getUTCMonth()===6&&d.getUTCDate()===20},init:belInit,upd:belUpd,draw:belDraw,
   ctl:`<button class="mbtn sm" data-k="L" aria-label="Tangan kiri">${SVG('M15 5l-7 7 7 7')}Tangan kiri</button><button class="mbtn sm" data-k="R" aria-label="Tangan kanan">${SVG('M9 5l7 7-7 7')}Tangan kanan</button>`,
-  keymap:{ArrowLeft:'L',ArrowRight:'R'},press:belPress}
+  keymap:{ArrowLeft:'L',ArrowRight:'R'},press:belPress},
+ {id:'merdeka',n:'Hari Merdeka',col:'#1e3a8a',every:'setiap 31 Ogos',on:i=>{const d=dateOf(i);return d.getUTCMonth()===7&&d.getUTCDate()===31},init:merInit,upd:merUpd,draw:merDraw,tap:merTap,
+  ctl:`<button class="mbtn" data-k="R" aria-label="Isi peluru">${SVG('M4 12a8 8 0 1 0 3-6.2M4 4v4h4')}Isi peluru</button>`,
+  keymap:{r:'R',' ':'R'},press:merPress}
 ];
 const mctl=$('mctl');
 mctl.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-k]');if(!b||!mini)return;e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');mini.keys[b.dataset.k]=1;mini.G.press&&mini.G.press(b.dataset.k)});
@@ -2430,6 +2559,7 @@ for(const ev of['pointerup','pointercancel','lostpointercapture'])mctl.addEventL
 $('mini').addEventListener('click',e=>{const b=e.target.closest('[data-mini]');if(!b||!mini)return;
  if(b.dataset.mini==='go'){$('mpan').classList.remove('on');mini.ph='count';mini.cd=3}
  else if(b.dataset.mini==='end')endMini()});
+$('mcv').addEventListener('pointerdown',e=>{if(!mini||!mini.G.tap)return;e.preventDefault();const r=$('mcv').getBoundingClientRect();mini.G.tap(e.clientX-r.left,e.clientY-r.top)});
 addEventListener('keydown',e=>{if(!mini)return;const k=mini.G.keymap[e.key];if(!k)return;e.preventDefault();if(mini.keys[k])return;mini.keys[k]=1;mini.G.press&&mini.G.press(k)});
 addEventListener('keyup',e=>{if(!mini)return;const k=mini.G.keymap[e.key];if(!k||!mini.keys[k])return;mini.keys[k]=0;mini.G.release&&mini.G.release(k)});
 addEventListener('resize',()=>{if(mini)miniResize()});

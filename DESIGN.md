@@ -75,6 +75,14 @@ Notis merah masalah harian boleh dileret ke kiri atau kanan untuk disembunyikan.
 - Salah: saudagar mengambil satu tanah atau pulau milik pemain secara rawak, berserta binaan di atasnya. Penghuni rumah di tanah itu berpindah ke rumah kosong lain, atau keluar dari kampung jika tiada rumah kosong. Jika pemain belum memiliki tanah tambahan, tiada apa-apa diambil.
 - Tanah yang diambil berlabel "DIAMBIL SAUDAGAR" dan hanya boleh dibeli semula dengan RM 300,000. Binaan asal dipulangkan bila dibeli semula.
 
+### Hari Merdeka (31 Ogos)
+
+- Permainan tembak bertemakan zaman darurat: pasukan keselamatan mengawal hutan di pinggir kampung daripada pengganas komunis.
+- Pengganas (topi bintang merah) muncul dari balik semak, batu dan balak. Ketuk untuk menembak. Yang kena akan angkat bendera putih dan menyerah (gaya kartun, tiada darah).
+- Bulatan di sekeliling pengganas menunjukkan bila dia akan menembak (nyawa -12). Orang kampung kadang-kadang lalu: menembak mereka mengurangkan nyawa 15.
+- 6 butir peluru; butang **Isi peluru** mengambil kira-kira 1 saat.
+- Matlamat: 20 pengganas menyerah dalam 60 saat. Menang: RM 1,957 dan kegembiraan +5, dengan bunga api.
+
 ## Tanah dan pulau
 
 Peta kini 36 × 40 petak. Kampung asal (20 × 24) berada di tengah, dikelilingi tanah yang boleh dibeli (menu **Bina → Tanah**, atau ketuk papan "Dijual" di peta). Tanah yang belum dibeli kelihatan gelap, bersempadan garis putus-putus, dan tidak boleh dibina.
