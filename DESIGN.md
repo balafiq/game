@@ -57,19 +57,31 @@ Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **
 
 ## Masalah harian
 
-Setiap hari, pada waktu rawak antara pagi dan petang, satu masalah berlaku. Kad merah muncul di atas peta dengan kiraan masa (30–45 saat sebenar), bilangan ancaman, butang **Cari** (bawa kamera ke ancaman) dan butang **bantuan berbayar** (60% daripada bonus, selesai serta-merta tanpa bonus). Masa berhenti bila permainan dijeda.
+Setiap hari, pada waktu rawak antara pagi dan petang, satu masalah berlaku. Kad merah muncul di atas peta dengan kiraan masa (30–45 saat sebenar), bilangan ancaman dan butang **Cari**. **Tiada bonus duit**: ganjaran untuk pemain akan direka semula kemudian.
 
-| Masalah | Cara atasi | Bonus asas* | Jika gagal |
+Jika kemudahan kecemasan sudah dibina dan ada jalan, bantuan datang **secara automatik** dan kiraan masa dihentikan:
+
+- **Balai Bomba** (RM 3,500): kereta bomba memandu di atas jalan ke tempat terdekat, anggota bomba turun dengan hos, kemudian memadam api atau mengepam air banjir.
+- **Balai Polis** (RM 3,200): kereta polis datang, dan anggota polis turun untuk menangkap anjing liar dan tikus serta menghalau raksasa.
+- **Hospital** (RM 5,000): penduduk yang sakit terus berjalan di atas jalan ke hospital dan dirawat di sana.
+
+Jika kemudahan itu tiada, atau tempat kejadian terlalu jauh dari jalan (lebih 14 petak), pemain perlu ketuk ancaman sendiri sebelum masa tamat. Penduduk juga akan meminta kemudahan tersebut.
+
+| Masalah | Bantuan automatik | Cara atasi sendiri | Jika gagal |
 |---|---|---|---|
-| Anjing liar | Ketuk setiap anjing (3–7 ekor, RM 10 seekor) | RM 150 | Anjing mencuri hasil ternakan dan merosakkan tanaman semasa masa berjalan |
-| Serangan tikus | Ketuk setiap tikus yang berlari antara petak | RM 120 | Tanaman berundur 2 hari setiap kali dimakan |
-| Raksasa paya | Ketuk berkali-kali (12+ nyawa); setiap ketukan menolaknya ke belakang | RM 450 | RM 150 kos baiki setiap rumah yang dirosakkan |
-| Banjir kilat | Ketuk petak berair lumpur dua kali untuk mengepam; banjir merebak setiap 4.5 saat | RM 220 | Tanaman dan hasil ternakan di petak banjir musnah |
-| Wabak demam | Ketuk penduduk sakit untuk beri ubat (RM 15, percuma jika ada Klinik) | RM 200 | RM 60 kos hospital seorang |
-| Kebakaran | Ketuk api 10 kali (6 kali jika ada Tangki Air) | RM 260 | Kos baiki 50% harga bangunan |
-| Elektrik terputus | Ketuk pencawang 6 kali; lampu rumah padam selagi rosak | RM 180 | Hilang kutipan bil elektrik hari itu |
+| Anjing liar | Polis | Ketuk setiap anjing | Anjing mencuri hasil ternakan dan merosakkan tanaman |
+| Serangan tikus | Polis | Ketuk setiap tikus | Tanaman berundur 2 hari setiap kali dimakan |
+| Raksasa paya | Polis | Ketuk berkali-kali | RM 150 kos baiki setiap rumah yang dirosakkan |
+| Banjir kilat | Bomba | Ketuk petak berlumpur dua kali | Tanaman dan hasil ternakan di petak banjir musnah |
+| Wabak demam | Hospital | Ketuk penduduk sakit (RM 15, percuma jika ada Klinik) | RM 60 kos hospital seorang |
+| Kebakaran | Bomba | Ketuk api 10 kali (6 jika ada Tangki Air) | Kos baiki 50% harga bangunan |
+| Elektrik terputus | Tiada | Ketuk pencawang 6 kali | Hilang kutipan bil elektrik hari itu |
 
-\* Bonus sebenar = bonus asas + RM 8 bagi setiap penduduk. Berjaya: kegembiraan +4. Gagal: kegembiraan −6 yang pulih 1 mata sehari.
+Berjaya: kegembiraan +3. Gagal: kegembiraan −6 yang pulih 1 mata sehari.
+
+## Lapangan Terbang
+
+Lapangan Terbang (RM 9,000) membawa pelancong: untung RM 60 sehari tambah RM 3 bagi setiap penduduk. Kapal terbang berlepas dari situ setiap 12–20 saat. Penduduk akan memintanya bila penduduk mencecah 14 orang.
 
 ## Perayaan dan kesannya
 
