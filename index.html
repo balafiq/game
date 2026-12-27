@@ -175,6 +175,12 @@ const CAT={
  bengkel:{c:'kem',n:'Bengkel',p:1500,inc:15,pv:4,vt:['basikal','motosikal','kereta','traktor'],d:'Membaiki kenderaan. Diperlukan untuk basikal, kereta dan traktor. Untung RM 15 sehari tambah RM 4 bagi setiap kenderaan.'},
  stesen:{c:'kem',n:'Stesen Minyak',p:2500,inc:20,pv:7,vt:['motosikal','kereta','traktor','bot'],d:'Diperlukan untuk motosikal, kereta, traktor dan bot. Untung RM 20 sehari tambah RM 7 bagi setiap kenderaan bermotor.'},
  jeti:{c:'kem',n:'Jeti',p:800,inc:5,pv:5,vt:['bot'],d:'Mesti dibina di tepi sungai. Diperlukan untuk bot nelayan. Untung RM 5 sehari tambah RM 5 bagi setiap bot.'},
+ hotel:{c:'lancong',n:'Hotel',p:4000,room:6,night:45,d:'Tempat pelancong menginap. 6 bilik, RM 45 semalam bagi setiap tetamu.'},
+ chalet:{c:'lancong',n:'Chalet Tepi Sungai',p:2600,room:3,night:75,d:'Mesti dibina di tepi sungai. 3 bilik mewah, RM 75 semalam bagi setiap tetamu.'},
+ muzium:{c:'lancong',n:'Muzium Warisan',p:3000,tix:15,ap:3,d:'Tarikan pelancong. Tiket RM 15 seorang.'},
+ taman:{c:'lancong',n:'Taman Rekreasi',p:1500,tix:5,ap:2,d:'Tarikan pelancong dengan air pancut dan taman permainan. Tiket RM 5 seorang.'},
+ pasar:{c:'lancong',n:'Pasar Seni',p:2200,tix:12,ap:2,d:'Pelancong membeli kraf tangan dan batik. Purata RM 12 seorang.'},
+ menara:{c:'lancong',n:'Menara Tinjau',p:3600,tix:20,ap:3,d:'Pemandangan seluruh kampung dari atas. Tiket RM 20 seorang.'},
  pencawang:{c:'util',n:'Pencawang Elektrik',p:1200,d:'Membekalkan elektrik kepada 8 bangunan (rumah, kedai, warung). Penghuni membayar bil elektrik setiap hari.'},
  tangki:{c:'util',n:'Tangki Air',p:900,d:'Membekalkan air kepada 8 bangunan (rumah, kedai, warung). Penghuni membayar bil air setiap hari.'},
  balai:{c:'kem',n:'Balai Raya',p:1800,d:'Sambutan Merdeka, Hari Malaysia dan pesta menuai lebih meriah.'},
@@ -262,21 +268,22 @@ const festOn=d=>INST.filter(f=>d>=f.s&&d<f.s+f.len);
 let quiet=false,S,tool=null,hover=null,npcs=[],fx=[],floats=[],lights=[],sel=null,modalQ=[];
 const env={night:0,th:null,t:0,ram:false,lit:true};
 const RATE=[.7,1,1.5],RATEH=[5,0,-8],RATEN=['Rendah','Sederhana','Tinggi'];
-const PWR=k=>CAT[k].c==='rumah'||['kedai','warung','bengkel','stesen'].includes(k);
+const PWR=k=>CAT[k].c==='rumah'||['kedai','warung','bengkel','stesen','hotel','chalet'].includes(k);
 function cover(){const need=[];for(const k in S.o)if(PWR(S.o[k].k))need.push(+k);need.sort((a,b)=>a-b);const e=(cnt('pencawang')-(S.ev&&S.ev.id==='elektrik'&&S.ev.ents[0].hp>0?1:0))*8,a=cnt('tangki')*8;return {E:new Set(need.slice(0,e)),A:new Set(need.slice(0,a)),n:need.length,anyE:e>0}}
 function facInc(o,P=pop()){const C=CAT[o.k];if(!C.inc)return 0;const nv=C.vt?S.res.filter(r=>r.veh&&C.vt.includes(r.veh)).length:0;return Math.round((C.inc+(C.pp||0)*P+(C.pv||0)*nv)*((o.k==='kedai'&&isOn('cny'))||(o.k==='warung'&&isOn('ramadan'))?2:1))}
 function income(){
  const cv=cover(),H=happy(),occ={},per={},rs=RATE[S.sewa??1],ts=RATE[S.tarif??1],P=pop();
  for(const r of S.res)occ[r.home]=(occ[r.home]||0)+1;
- let sewa=0,elek=0,air=0,niaga=0;
+ let sewa=0,elek=0,air=0,niaga=0,hotel=0;const gs={};for(const t of S.tour||[])if(!t.go)gs[t.h]=(gs[t.h]||0)+1;const fm=festOn(S.day).length?1.3:1;
  for(const k in S.o){const i=+k,o=S.o[k],C=CAT[o.k],n=occ[i]||0;let v=0;
   if(C.rent&&n){const a=Math.round(C.rent*n/C.cap*rs);sewa+=a;v+=a}
   if(C.cap?n:C.inc){const e=cv.E.has(i)?Math.round((C.cap?n*4:10)*ts):0,w=cv.A.has(i)?Math.round((C.cap?n*3:5)*ts):0;elek+=e;air+=w;v+=e+w}
   if(C.inc){const a=facInc(o,P);niaga+=a;v+=a}
+  if(C.room&&gs[i]){const a=Math.round(gs[i]*C.night*fm);hotel+=a;v+=a}
   if(v)per[i]=v;
  }
  const cukai=Math.round(P*4*(.5+H/100));
- return {cukai,sewa,elek,air,niaga,per,tot:cukai+sewa+elek+air+niaga};
+ return {cukai,sewa,elek,air,niaga,hotel,per,tot:cukai+sewa+elek+air+niaga+hotel};
 }
 function genGround(){
  let g='';
@@ -313,7 +320,7 @@ const isOn=id=>active().some(f=>f.id===id);
 function happy(parts){
  const fac=new Set(),P=[];let deco=0,food=0,hungry=0;
  for(const i in S.o){const o=S.o[i],C=CAT[o.k];
-  if(C.c==='kem')fac.add(o.k);
+  if(isFac(C))fac.add(o.k);
   if(C.c==='hias')deco+=o.k==='jalan'?.15:1;
   if(o.crop)food++;
   if(C.c==='ternak'){if((o.fd||0)>2)hungry++;else food++}
@@ -344,7 +351,7 @@ const REQ=[
  {id:'ayam',t:'Kalau ada satu lagi reban ayam, senang dapat telur setiap hari.',c:()=>cnt('ayam'),a:1,r:200,e:()=>cnt('ayam')<1+Math.floor(pop()/8)},
  {id:'kelapa',t:'Panas betul kampung ni. Tanam {n} pokok kelapa lagi.',c:()=>cnt('kelapa'),a:3,r:150,e:()=>cnt('kelapa')+cnt('pokok')<pop()+3},
  {id:'lampu',t:'Jalan gelap waktu malam. Pasang {n} lampu jalan lagi.',c:()=>cnt('lampu'),a:2,r:180,e:()=>cnt('lampu')<1+Math.floor(cnt('jalan')/8)},
- {id:'jalan',t:'Jalan tanah becak bila hujan. Turap {n} petak jalan lagi.',c:()=>cnt('jalan'),a:5,r:200,e:()=>cnt('jalan')<houses()*4+tilesOf(o=>CAT[o.k].c==='kem').length*2},
+ {id:'jalan',t:'Jalan tanah becak bila hujan. Turap {n} petak jalan lagi.',c:()=>cnt('jalan'),a:5,r:200,e:()=>cnt('jalan')<houses()*4+tilesOf(o=>isFac(CAT[o.k])).length*2},
  {id:'rumah',t:'Sepupu saya nak pindah ke sini. Boleh bina satu rumah lagi?',c:()=>houses(),a:1,r:300,e:()=>pop()>=cap()-1},
  {id:'wakaf',t:'Tak ada tempat nak berbual petang-petang. Bina sebuah wakaf.',c:()=>cnt('wakaf'),a:1,r:200,e:()=>cnt('wakaf')<1+Math.floor(pop()/15)},
  {id:'bunga',t:'Cantik kalau ada bunga kertas tepi jalan. Tanam {n} pokok bunga.',c:()=>cnt('bunga'),a:3,r:120,e:()=>cnt('bunga')<2+Math.floor(pop()/3)},
@@ -353,6 +360,12 @@ const REQ=[
  {id:'polis',t:'Saya risau malam-malam. Binalah Balai Polis supaya kampung lebih selamat.',c:()=>cnt('polis'),a:1,r:500,e:()=>pop()>=6&&!cnt('polis')},
  {id:'hospital',t:'Hospital paling dekat jauh di bandar. Kita perlukan hospital sendiri.',c:()=>cnt('hospital'),a:1,r:700,e:()=>pop()>=9&&!cnt('hospital')},
  {id:'lapangan',t:'Saudara saya dari jauh susah nak datang. Kalau ada lapangan terbang, mesti ramai pelancong!',c:()=>cnt('lapangan'),a:1,r:1500,e:()=>pop()>=14&&!cnt('lapangan')},
+ {id:'hotel',t:'Pelancong nak datang, tapi tiada tempat menginap. Binalah hotel, Tok!',c:()=>rooms(),a:1,r:600,e:()=>gates().length>0&&rooms()===0},
+ {id:'muzium',t:'Pelancong bosan, tiada tempat menarik. Bina Muzium Warisan untuk tunjuk sejarah kampung kita.',c:()=>cnt('muzium'),a:1,r:500,e:()=>rooms()>0&&!cnt('muzium')&&appeal()<6},
+ {id:'taman',t:'Bina Taman Rekreasi, Tok. Pelancong dan anak-anak kampung boleh bersiar-siar.',c:()=>cnt('taman'),a:1,r:300,e:()=>rooms()>0&&!cnt('taman')},
+ {id:'pasar',t:'Saya pandai buat batik. Kalau ada Pasar Seni, boleh jual kepada pelancong!',c:()=>cnt('pasar'),a:1,r:400,e:()=>rooms()>0&&!cnt('pasar')&&pop()>=6},
+ {id:'pintu',t:'Hotel dah ada, tapi pelancong susah nak sampai. Bina Jeti atau Lapangan Terbang.',c:()=>gates().length,a:1,r:500,e:()=>rooms()>0&&!gates().length},
+ {id:'bilik',t:'Hotel penuh! Ramai pelancong tak dapat bilik. Bina satu lagi hotel atau chalet.',c:()=>rooms(),a:1,r:500,e:()=>rooms()>0&&(S.tour||[]).length>=rooms()&&appeal()>=6},
  {id:'klinik',t:'Mak saya kena ke pekan untuk jumpa doktor. Kita perlukan klinik.',c:()=>cnt('klinik'),a:1,r:700,e:()=>pop()>=8&&cnt('klinik')<Math.ceil(pop()/30)},
  {id:'lembu',t:'Susu lembu segar mesti sedap. Bela lembu, Tok!',c:()=>cnt('lembu'),a:1,r:300,e:()=>pop()>=5&&cnt('lembu')<1+Math.floor(pop()/15)},
  {id:'pencawang',t:'Rumah kami gelap waktu malam. Kampung perlukan pencawang elektrik!',c:()=>cnt('pencawang'),a:1,r:350,e:()=>{const v=cover();return v.n>v.E.size}},
@@ -755,6 +768,64 @@ const SP={
   sign(x+s*.08,y+s*.27,s*.52,s*.07,'#1f5fa8','LAPANGAN TERBANG');
   if(env.night>.3&&env.lit){light(x+s*.34,y+s*.5,s*.6);for(let k=0;k<5;k++)circ(x+s*(-.04+k*.27),y+s*.7,s*.015,'#ffe9a0')}
  },
+ hotel(o,x,y,s){
+  shadow(x,y,s,1.05,.15);
+  poly('#b98a5a',x+s*.92,y-s*.12,x+s*.99,y-s*.16,x+s*.99,y+s*.86,x+s*.92,y+s*.9);
+  rect(x+s*.06,y-s*.12,s*.86,s*1.02,'#f1d9b5');rect(x+s*.03,y-s*.18,s*.92,s*.07,'#8b3a2b');
+  for(let r=0;r<4;r++)for(let k=0;k<3;k++){win(x+s*(.14+k*.26),y+s*(-.04+r*.17),s*.16,s*.1);rect(x+s*(.12+k*.26),y+s*(.06+r*.17),s*.2,s*.02,'#b98a5a')}
+  rect(x+s*.06,y+s*.66,s*.86,s*.06,'#8b3a2b');rect(x+s*.36,y+s*.72,s*.26,s*.18,'#8ec5de');line(x+s*.49,y+s*.72,x+s*.49,y+s*.9,'#fff',1.5);
+  sign(x+s*.26,y-s*.3,s*.46,s*.09,'#1b1b1b','HOTEL','#f4b73b');
+  for(const px of[.1,.84])circ(x+s*px,y+s*.82,s*.06,'#3a8a3a');
+  if(env.night>.3&&env.lit)light(x+s*.5,y+s*.5,s*.8);
+ },
+ chalet(o,x,y,s,i){
+  const w=launch(i),dx=w>=0?(w%MW)-(i%MW):0;
+  if(dx){rect(x+s*(dx<0?-.3:.7),y+s*.6,s*.6,s*.1,'#a8774a')}
+  for(const px of[.2,.4,.6,.8])rect(x+s*px,y+s*.6,s*.04,s*.3,'#5a3a22');
+  rect(x+s*.14,y+s*.58,s*.72,s*.05,'#7a5230');
+  rect(x+s*.22,y+s*.32,s*.56,s*.27,'#c08a52');for(let k=0;k<4;k++)rect(x+s*.22,y+s*(.36+k*.06),s*.56,s*.01,'#8a5a32');
+  poly('#6b3a1e',x+s*.1,y+s*.36,x+s*.5,y+s*.02,x+s*.9,y+s*.36);poly('#8b4a26',x+s*.18,y+s*.33,x+s*.5,y+s*.08,x+s*.82,y+s*.33);
+  win(x+s*.3,y+s*.4,s*.14,s*.12);rect(x+s*.54,y+s*.4,s*.13,s*.19,'#5a3a22');
+  circ(x+s*.5,y+s*.2,s*.04,'#f4e1a0');
+  if(env.night>.3&&env.lit)light(x+s*.5,y+s*.45,s*.5);
+ },
+ muzium(o,x,y,s){
+  shadow(x,y,s,1.05,.16);
+  rect(x+s*.02,y+s*.82,s*.96,s*.08,'#d8d2c4');rect(x+s*.06,y+s*.76,s*.88,s*.07,'#e8e2d4');
+  for(let k=0;k<5;k++){rect(x+s*(.1+k*.18),y+s*.36,s*.07,s*.4,'#f4f1ea');rect(x+s*(.09+k*.18),y+s*.34,s*.09,s*.03,'#d8d2c4')}
+  rect(x+s*.08,y+s*.38,s*.84,s*.38,'rgba(120,100,80,.18)');
+  rect(x+s*.04,y+s*.28,s*.92,s*.07,'#e8e2d4');poly('#f4f1ea',x+s*.02,y+s*.29,x+s*.5,y+s*.04,x+s*.98,y+s*.29);poly('#c9a227',x+s*.4,y+s*.22,x+s*.5,y+s*.12,x+s*.6,y+s*.22);
+  rect(x+s*.42,y+s*.52,s*.16,s*.24,'#6b4a2a');
+  sign(x+s*.28,y+s*.29,s*.44,s*.055,'#7a1f2e','MUZIUM');
+  if(env.night>.3&&env.lit)light(x+s*.5,y+s*.6,s*.6);
+ },
+ taman(o,x,y,s){
+  rect(x+s*.04,y+s*.08,s*.92,s*.86,'#7ccc5a');c.strokeStyle='#e8d8a8';c.lineWidth=s*.08;c.beginPath();c.moveTo(x+s*.04,y+s*.6);c.lineTo(x+s*.96,y+s*.6);c.moveTo(x+s*.5,y+s*.08);c.lineTo(x+s*.5,y+s*.94);c.stroke();
+  ell(x+s*.5,y+s*.6,s*.18,s*.09,'#c9c1b0');ell(x+s*.5,y+s*.59,s*.14,s*.065,'#6fb8e8');
+  const f=Math.sin(env.t*4)*s*.02;line(x+s*.5,y+s*.58,x+s*.5,y+s*.4+f,'#bfe6ff',3);circ(x+s*.5,y+s*.39+f,s*.03,'#dff3ff');
+  for(const [a,b] of[[.18,.28],[.82,.3],[.2,.82]]){circ(x+s*a,y+s*b,s*.1,'#3a8a3a');circ(x+s*a-s*.03,y+s*b-s*.03,s*.05,'#5aaa4a')}
+  rect(x+s*.66,y+s*.74,s*.2,s*.04,'#8a5a32');rect(x+s*.66,y+s*.68,s*.2,s*.02,'#8a5a32');
+  line(x+s*.7,y+s*.2,x+s*.7,y+s*.42,'#e63946',2);line(x+s*.9,y+s*.2,x+s*.9,y+s*.42,'#e63946',2);line(x+s*.7,y+s*.2,x+s*.9,y+s*.2,'#e63946',2);line(x+s*.8,y+s*.2,x+s*.8+Math.sin(env.t*2)*s*.05,y+s*.36,'#555',1);
+  for(const [a,b,col] of[[.3,.45,'#ff8fd8'],[.62,.78,'#ffd166'],[.38,.82,'#ff595e']])circ(x+s*a,y+s*b,s*.025,col);
+ },
+ pasar(o,x,y,s){
+  shadow(x,y,s,1,.12);
+  const cols=['#e63946','#f4b73b','#2a9d8f','#9b5de5'];
+  for(let k=0;k<2;k++)for(let r=0;r<2;r++){const px=x+s*(.05+k*.47),py=y+s*(.28+r*.34);
+   rect(px+s*.03,py+s*.12,s*.38,s*.16,'#8a5a32');for(let j=0;j<4;j++)rect(px+s*(.06+j*.09),py+s*.15,s*.06,s*.05,cols[(j+k+r)%4]);
+   for(let j=0;j<4;j++)poly(j%2?'#fff':cols[(k*2+r)%4],px+s*j*.11,py,px+s*(j+1)*.11,py,px+s*(j+1)*.11,py+s*.1,px+s*j*.11,py+s*.1);
+   rect(px+s*.02,py+s*.1,s*.02,s*.2,'#5a3a22');rect(px+s*.4,py+s*.1,s*.02,s*.2,'#5a3a22')}
+  sign(x+s*.22,y+s*.1,s*.56,s*.08,'#2a9d8f','PASAR SENI');
+ },
+ menara(o,x,y,s){
+  ell(x+s*.5,y+s*.9,s*.3,s*.07,'rgba(20,40,10,.25)');
+  rect(x+s*.3,y+s*.74,s*.4,s*.16,'#d8d2c4');
+  poly('#c9ced3',x+s*.43,y+s*.76,x+s*.46,y-s*.22,x+s*.54,y-s*.22,x+s*.57,y+s*.76);line(x+s*.5,y+s*.76,x+s*.5,y-s*.22,'rgba(0,0,0,.15)',1);
+  ell(x+s*.5,y-s*.24,s*.22,s*.06,'#9aa3aa');rect(x+s*.3,y-s*.4,s*.4,s*.16,'#8ec5de');ell(x+s*.5,y-s*.4,s*.2,s*.05,'#6b7a86');
+  for(let k=0;k<4;k++)line(x+s*(.33+k*.11),y-s*.4,x+s*(.33+k*.11),y-s*.24,'#5a6b78',1);
+  line(x+s*.5,y-s*.45,x+s*.5,y-s*.62,'#5a6b78',2);circ(x+s*.5,y-s*.63,s*.025,Math.floor(env.t*1.5)%2?'#ff3b3b':'#7a1f1f');
+  if(env.night>.3&&env.lit)light(x+s*.5,y-s*.32,s*.7,'200,230,255');
+ },
  pencawang(o,x,y,s){
   rect(x+s*.06,y+s*.3,s*.88,s*.62,'#bdb8ac');
   for(let k=0;k<6;k++)rect(x+s*.06,y+s*(.36+k*.1),s*.88,1,'#a9a397');
@@ -847,7 +918,7 @@ function bfs(s,ok){const prev=new Int32Array(MW*MH).fill(-2),q=[s],out=[];prev[s
 function trace(prev,g){const p=[];for(let i=g;i>=0;i=prev[i])p.unshift(i);return p}
 function homeFront(h){const d=door(h);if(d>=0)return {x:d%MW+.5,y:((d/MW)|0)+.6};const x=h%MW,y=(h/MW)|0;return {x:x+.5,y:Math.min(MH-.4,y+1.15)}}
 function linkRoads(){
- let made=0;const need=tilesOf(o=>CAT[o.k].c==='rumah'||CAT[o.k].c==='kem').filter(h=>door(h)<0&&S.o[h].k!=='jeti');
+ let made=0;const need=tilesOf(o=>CAT[o.k].c==='rumah'||isFac(CAT[o.k])).filter(h=>door(h)<0&&S.o[h].k!=='jeti');
  for(const h of need){
   const x=h%MW,y=(h/MW)|0,st=[];
   for(const [a,b] of N4){if(!inMap(x+a,y+b))continue;const j=idx(x+a,y+b);if(!S.o[j]&&S.g[j]!=='w')st.push(j)}
@@ -897,7 +968,7 @@ function plan(n,night){
   if(d>=0&&R.prev[d]!==-2){n.path=trace(R.prev,d).slice(1);n.home=true;if(!n.path.length){n.inside=true;n.home=false}}else{n.inside=true;n.home=false}
   return;
  }
- const fac=tilesOf(o=>CAT[o.k].c==='kem').map(door).filter(j=>j>=0&&R.prev[j]!==-2);
+ const fac=tilesOf(o=>isFac(CAT[o.k])).map(door).filter(j=>j>=0&&R.prev[j]!==-2);
  let g=fac.length&&Math.random()<.5?pick(fac):pick(R.out);
  if(n.mode==='veh'){const far=R.out.filter(j=>Math.abs(j%MW-cur%MW)+Math.abs(((j/MW)|0)-((cur/MW)|0))>=5);if(far.length)g=pick(far)}
  n.path=trace(R.prev,g).slice(1);if(!n.path.length)n.wait=1+Math.random()*3;
@@ -998,14 +1069,18 @@ function draw(){
  for(let y=y0;y<Math.min(MH,y1+2);y++)for(let x=x0;x<x1;x++){const i=idx(x,y),o=S.o[i];if(o&&SP[o.k])L.push([y+.95,0,o,x,y,i])}
  for(const n of npcs)if(!n.inside&&n.x>x0-1&&n.x<x1+1)L.push([n.y,1,n]);
  for(const u of svc)L.push([u.y+.01,2,u]);
+ for(const n of tours)if(!n.inside)L.push([n.y,3,n]);
+ for(const b of tboats)L.push([b.y,4,b]);
  L.sort((a,b)=>a[0]-b[0]);
  for(const it of L){
   if(it[1]===2){drawUnit(it[2]);continue}
+  if(it[1]===3){tourist(it[2]);continue}
+  if(it[1]===4){tourBoat(it[2]);continue}
   if(it[1]){const n=it[2];if(n.mode==='veh'||n.mode==='boat')vehicle(n.mode==='boat'?'bot':n.r.veh,n.x*T,n.y*T,T,n.dir||1,n.L,n.ph,n.mv);else person(n.x*T,n.y*T,T,n.L,n.ph,n.mv);if(sel===n){c.font='800 11px Nunito,sans-serif';c.textAlign='center';const w=c.measureText(n.r.n).width+12;c.fillStyle='rgba(40,10,18,.85)';c.beginPath();c.roundRect(n.x*T-w/2,n.y*T-T*.82,w,16,8);c.fill();c.fillStyle='#fff';c.textBaseline='middle';c.fillText(n.r.n,n.x*T,n.y*T-T*.82+8.5)}continue}
   const [,,o,x,y,i]=it;env.lit=PWR(o.k)?COV.E.has(i):COV.anyE;SP[o.k](o,x*T,y*T,T,i);
   if(park[i])park[i].forEach((n,k)=>vehicle(n.r.veh,x*T+T*(.8-k*.32),y*T+T*.99,T*.7,-1,n.L,0,false,false));
   if(o.k==='jeti'&&moored>0){const w=launch(i);if(w>=0){const dx=(w%MW)-x;vehicle('bot',x*T+T*(.5+dx*.62),y*T+T*.78,T*.8,dx<0?-1:1,npcs[0].L,env.t*2,false,false)}}
-  const cc=CAT[o.k].c;if(env.th&&(cc==='rumah'||cc==='kem'))deco(x*T,y*T,T,env.th);
+  const cc=CAT[o.k].c;if(env.th&&(cc==='rumah'||cc==='kem'||cc==='lancong'))deco(x*T,y*T,T,env.th);
  }
  env.lit=true;
  if(S.ev)drawEv();
@@ -1043,7 +1118,7 @@ function canPlace(x,y){
  if(tool.k==='alih')return tool.pick==null?!!o:S.g[i]!=='w';
  if(S.g[i]==='w')return false;
  if(tool.crop)return !o||(o.k==='petak'&&!o.crop);
- if(tool.k==='jeti')return !o&&launch(i)>=0;
+ if(tool.k==='jeti'||tool.k==='chalet')return !o&&launch(i)>=0;
  return !o;
 }
 function pay(n){if(S.money<n){toast(`Duit tak cukup. Perlu ${rm(n)}.`);return false}S.money-=n;flashMoney();return true}
@@ -1062,6 +1137,7 @@ function place(x,y){
   if(S.g[i]==='w')return toast('Tak boleh alih ke atas air.');
   const a=tool.pick,A=S.o[a];if(o)S.o[a]=o;else delete S.o[a];S.o[i]=A;
   for(const r of S.res){if(r.home===a)r.home=i;else if(o&&r.home===i)r.home=a}
+  for(const t of S.tour||[]){if(t.h===a)t.h=i;else if(o&&t.h===i)t.h=a;if(t.gi===a)t.gi=i;else if(o&&t.gi===i)t.gi=a}for(const n of tours){n.path=[];n.inside=true;n.goal=null;n.dest=null}
   for(const n of npcs)if(n.r.home===i||n.r.home===a){n.path=[];n.home=false;n.inside=true;n.mode='walk'}
   tool.pick=null;setTool(tool);toast(o?'Kedudukan ditukar.':`${CAT[A.k].n} dialihkan.`);return}
  if(tool.k==='roboh'){if(!o)return;const C=CAT[o.k];delete S.o[i];S.money+=Math.round(C.p*.4);floatAt(x,y,'+'+rm(C.p*.4));
@@ -1075,7 +1151,7 @@ function place(x,y){
   else toast('Tempat ini sudah digunakan.');
   return}
  if(o)return toast('Tempat ini sudah digunakan.');
- if(tool.k==='jeti'&&launch(i)<0)return toast('Jeti mesti dibina di tepi sungai.');
+ if((tool.k==='jeti'||tool.k==='chalet')&&launch(i)<0)return toast(`${CAT[tool.k].n} mesti dibina di tepi sungai.`);
  const C=CAT[tool.k];if(!pay(C.p))return;
  const n={k:tool.k};if(C.c==='rumah'){n.wall=S.wall;n.roof=S.roof}if(C.c==='ternak'){n.fd=0;n.st=0}
  S.o[i]=n;floatAt(x,y,'-'+rm(C.p),'#ffb3b3');
@@ -1103,7 +1179,7 @@ function newDay(){
   if(C.c==='ternak'){o.fd=(o.fd||0)+1;if(o.fd<=2){const m=haji&&(o.k==='lembu'||o.k==='kambing')?2:1;o.st=Math.min((o.st||0)+C.v*m,C.v*3*m)}}
  }
  const H=happy(),P=pop();
- const I=income();S.money+=I.tot;S.last={...I,per:undefined};flashMoney();
+ const I=income();S.money+=I.tot;tourDay();S.last={...I,per:undefined};flashMoney();
  if(!quiet)for(const k in I.per)floatAt(k%MW,(k/MW)|0,'+'+rm(I.per[k]),'#c8f5b0');
  if(H>=45&&P<cap()&&Math.random()<.7){const h=freeHome();if(h!=null){toast(`${addResident(h)} pindah ke ${S.name}!`);buildNPCs()}}
  else if(H<25&&P>2&&Math.random()<.3){const r=S.res.pop();toast(`${r.n} berpindah keluar kerana kurang gembira.`);buildNPCs()}
@@ -1375,7 +1451,7 @@ function updSvc(dt){
  }
  svc=svc.filter(u=>!(u.state==='back'&&!u.path.length&&!u.crew));
  if(cnt('lapangan')){planeT-=dt*Math.min(S.speed||0,3);if(planeT<=0){planeT=12+Math.random()*8;const a=pick(tilesOf(o=>o.k==='lapangan')),up=Math.random()<.5;planes.push({x:a%MW+.5,y:((a/MW)|0)+.5,vx:up?1.8:-1.8,vy:-.6,h:0,l:14})}}
- for(const p of planes){const sp=dt*Math.min(S.speed||1,3);p.x+=p.vx*sp;p.y+=p.vy*sp;p.h=Math.min(3.2,p.h+sp*.6);p.l-=sp}
+ for(const p of planes){const sp=dt*Math.min(S.speed||1,3);p.x+=p.vx*sp;p.y+=p.vy*sp;if(p.land)continue;p.h=Math.min(3.2,p.h+sp*.6);p.l-=sp}
  planes=planes.filter(p=>p.l>0);
 }
 const CREWL={bomba:{g:'m',dr:false,skin:'#c68642',shirt:'#e8742a',pants:'#2b2b2b',hw:'cap',hcol:'#f2c230'},polis:{g:'m',dr:false,skin:'#d9a066',shirt:'#1b3f8b',pants:'#14254f',hw:'cap',hcol:'#14254f'}};
@@ -1397,6 +1473,105 @@ function plane(p){
  poly('#d9dde2',-s*.05,0,-s*.25,s*.34,-s*.12,s*.34,s*.12,0);poly('#c4c9cf',-s*.05,0,-s*.2,-s*.22,-s*.12,-s*.22,s*.1,0);
  for(let k=0;k<6;k++)circ(s*(-.3+k*.11),-s*.015,s*.018,'#6fa8d6');
  c.restore();
+}
+
+/* ---------- pelancongan ---------- */
+const NAT=['Jepun','Korea','China','Australia','UK','Jerman','Singapura','Indonesia','Thailand','Amerika','Perancis','Arab Saudi','India','Belanda','Brunei','Sepanyol'];
+const TSHIRT=['#ff6b6b','#ffd166','#06d6a0','#4cc9f0','#f72585','#ff9f1c','#9b5de5','#2ec4b6'];
+const isFac=C=>C.c==='kem'||C.c==='lancong';
+let tours=[],tboats=[];
+const lodges=()=>tilesOf(o=>!!CAT[o.k].room);
+const rooms=()=>lodges().reduce((s,i)=>s+CAT[S.o[i].k].room,0);
+const attr=()=>tilesOf(o=>!!CAT[o.k].tix);
+function appeal(){let a=0;for(const i of attr())a+=CAT[S.o[i].k].ap;if(festOn(S.day).length)a*=1.5;return a}
+function gates(){const g=[];for(const i of tilesOf(o=>o.k==='lapangan'))if(door(i)>=0)g.push(['plane',i]);for(const i of tilesOf(o=>o.k==='jeti'))if(door(i)>=0&&launch(i)>=0)g.push(['boat',i]);return g}
+const guests=h=>(S.tour||[]).filter(t=>t.h===h).length;
+function freeLodge(){const L=lodges().filter(h=>guests(h)<CAT[S.o[h].k].room);return L.length?pick(L):null}
+function tourDay(){
+ S.tour=S.tour||[];S.tIncY=S.tInc||0;S.tInc=0;
+ for(const t of S.tour){t.left--;if(t.left<=0)t.go=1}
+ const g=gates(),free=rooms()-S.tour.filter(t=>!t.go).length,A=appeal();
+ S.tArr=null;
+ if(g.length&&free>0&&A>0){const n=Math.min(free,8,Math.max(1,Math.round(A*.55*(.6+Math.random()*.8)*(.6+happy()/200))));const [via,gi]=pick(g);S.tArr={at:.3+Math.random()*.15,n,via,gi}}
+}
+function lookT(t){const h=k=>hs(t.id*13+k);return {g:h(1)<.5?'f':'m',hw:h(2)<.5?'cap':'hair',skin:SKIN[Math.floor(h(3)*4)],shirt:TSHIRT[Math.floor(h(4)*8)],pants:h(5)<.5?'#c8b38a':'#5a7fa8',hcol:['#f4e1a0','#ffffff','#e86fa5','#2f6db5'][Math.floor(h(6)*4)],dr:false,tour:true}}
+function buildTours(){const old=new Map(tours.map(n=>[n.t.id,n]));tours=(S.tour||[]).map(t=>{const n=old.get(t.id);if(n){n.t=t;return n}return {t,L:lookT(t),x:0,y:0,path:[],inside:true,wait:Math.random()*3,ph:0,dir:1,mode:'walk',o:(hs(t.id)-.5)*.3,vis:{}}})}
+function startArrival(a){
+ const G=S.o[a.gi];if(!G)return;
+ if(a.via==='plane'){const x=a.gi%MW+.5,y=((a.gi/MW)|0)+.5;planes.push({x:x-9,y:y+3,vx:1.8,vy:-1/3,h:3.2,l:99,land:1,n:a.n,gi:a.gi,tx:x,ty:y})}
+ else{const s=launch(a.gi),R=bfs(s,i=>S.g[i]==='w'),dep={[s]:0};let far=s;for(const j of R.out){if(j!==s)dep[j]=dep[R.prev[j]]+1;far=j;if(dep[j]>=12)break}const path=trace(R.prev,far).reverse();tboats.push({x:far%MW+.5,y:((far/MW)|0)+.6,path:path.slice(1),n:a.n,gi:a.gi,back:null,dir:1,ph:0})}
+}
+function landTourists(n,via,gi){
+ const d=door(gi);if(d<0)return;let k=0;
+ for(;k<n;k++){const h=freeLodge();if(h==null)break;S.tid=(S.tid||0)+1;S.tour.push({id:S.tid,nat:pick(NAT),via,gi,h,left:2+Math.floor(Math.random()*2)});S.tTot=(S.tTot||0)+1}
+ if(!k)return;buildTours();
+ for(const n2 of tours)if(n2.inside&&n2.t.gi===gi&&!n2.arr&&n2.t.left>=2&&!n2.seen){n2.seen=1;n2.arr=1;n2.inside=false;n2.x=d%MW+.5+n2.o;n2.y=((d/MW)|0)+.6;n2.path=[];n2.wait=Math.random()*.8}
+ toast(`${k} pelancong tiba dengan ${via==='plane'?'kapal terbang':'bot'}!`);
+}
+function tourRoute(n,goal){const cur=idx(Math.max(0,Math.min(MW-1,Math.floor(n.x))),Math.max(0,Math.min(MH-1,Math.floor(n.y))));if(!isRoad(cur))return false;const R=bfs(cur,isRoad);if(R.prev[goal]===-2)return false;n.path=trace(R.prev,goal).slice(1);n.goal=goal;return true}
+function arriveAt(n){
+ const g=n.dest;n.dest=null;if(g==null)return;const o=S.o[g];if(!o)return;const C=CAT[o.k];
+ const pay=C.tix?Math.round(C.tix*(festOn(S.day).length?1.3:1)):(o.k==='kedai'||o.k==='warung'?8+Math.floor(Math.random()*10):0);
+ if(pay){S.money+=pay;S.tInc=(S.tInc||0)+pay;n.vis[g]=S.day;if(!quiet)floatAt(g%MW,(g/MW)|0,'+'+rm(pay),'#ffe08a');n.said=C.n}
+ n.wait=2+Math.random()*3;
+}
+function updTour(n,dt){
+ const t=n.t,hr=S.time*24,night=hr>=20.5||hr<6.2;
+ if(!t.go&&(!S.o[t.h]||!CAT[S.o[t.h].k].room)){const h=freeLodge();if(h!=null)t.h=h;else t.go=1}
+ if(n.inside){
+  if(t.go&&!night){const hd=door(t.h);if(hd<0){n.gone=1;return}n.inside=false;n.x=hd%MW+.5+n.o;n.y=((hd/MW)|0)+.6;n.path=[];}
+  else if(!night&&Math.random()<dt*.6){const hd=door(t.h);if(hd<0)return;n.inside=false;n.x=hd%MW+.5+n.o;n.y=((hd/MW)|0)+.6;n.path=[];n.wait=.3}
+  else return;
+ }
+ if(!n.path.length){
+  if(n.goal!=null&&n.goal===n.exit){n.gone=1;return}
+  if(n.goal!=null&&n.goal===n.hotel){n.inside=true;n.goal=null;return}
+  if(n.dest!=null)arriveAt(n);
+  n.goal=null;n.wait-=dt;if(n.wait>0&&!night&&!t.go)return;
+  if(t.go){const gd=S.o[t.gi]?door(t.gi):-1;const alt=gates().map(a=>door(a[1]));const ex=gd>=0?gd:alt[0];if(ex==null||ex<0||!tourRoute(n,ex)){n.gone=1;return}n.exit=ex;return}
+  const hd=door(t.h);
+  if(night||hr>=17.5){if(hd>=0&&tourRoute(n,hd)){n.hotel=hd;if(!n.path.length){n.inside=true}}else n.inside=true;return}
+  const sites=attr().filter(i=>n.vis[i]!==S.day).map(i=>[i,door(i)]).filter(a=>a[1]>=0);
+  const shops=tilesOf(o=>o.k==='kedai'||o.k==='warung').filter(i=>n.vis[i]!==S.day).map(i=>[i,door(i)]).filter(a=>a[1]>=0);
+  for(const L of [sites,shops]){const s=[...L].sort(()=>Math.random()-.5);for(const [i,d] of s){if(tourRoute(n,d)){n.dest=i;if(!n.path.length)arriveAt(n);return}}}
+  if(hd>=0&&tourRoute(n,hd)){n.hotel=hd;if(!n.path.length)n.inside=true}else n.inside=true;return;
+ }
+ const p=n.path[0];if(!isRoad(p)){n.path=[];return}
+ const tx=p%MW+.5+n.o,ty=((p/MW)|0)+.6+n.o*.5,dx=tx-n.x,dy=ty-n.y,d=Math.hypot(dx,dy),sp=1.05*dt*Math.min(S.speed,3);
+ if(d<=sp){n.x=tx;n.y=ty;n.path.shift()}else{n.x+=dx/d*sp;n.y+=dy/d*sp}
+ if(Math.abs(dx)>.02)n.dir=dx<0?-1:1;n.ph+=dt*12;n.mv=true;
+}
+function updTourism(dt){
+ if(S.tArr&&S.time>=S.tArr.at){const a=S.tArr;S.tArr=null;startArrival(a)}
+ for(const p of planes)if(p.land){const sp=dt*Math.min(S.speed||1,3);if(p.x>=p.tx-.05){p.l=0;landTourists(p.n,'plane',p.gi)}else{p.h=Math.max(0,3.2*(p.tx-p.x)/9)}}
+ for(const b of tboats){b.ph+=dt*10;if(!b.path.length){if(!b.back){landTourists(b.n,'boat',b.gi);b.back=1;const cur=idx(Math.floor(b.x),Math.floor(b.y)),R=bfs(cur,i=>S.g[i]==='w');let far=cur,fd=-1;for(const j of R.out){const d=Math.abs(j%MW-cur%MW)+Math.abs(((j/MW)|0)-((cur/MW)|0));if(d>fd){fd=d;far=j}}b.path=trace(R.prev,far).slice(1);if(!b.path.length)b.done=1}else b.done=1;continue}
+  const p=b.path[0],tx=p%MW+.5,ty=((p/MW)|0)+.6,dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy),sp=1.8*dt*Math.min(S.speed,3);if(d<=sp){b.x=tx;b.y=ty;b.path.shift()}else{b.x+=dx/d*sp;b.y+=dy/d*sp}if(Math.abs(dx)>.02)b.dir=dx<0?-1:1}
+ tboats=tboats.filter(b=>!b.done);
+ for(const n of tours){n.mv=false;updTour(n,dt)}
+ if(tours.some(n=>n.gone)){const g=tours.filter(n=>n.gone);const gid=new Set(g.map(n=>n.t.id));S.tour=S.tour.filter(t=>!gid.has(t.id));
+  if(g.some(n=>n.t.via==='plane')&&!planes.some(p=>!p.land&&p.l>11)){const a=tilesOf(o=>o.k==='lapangan')[0];if(a!=null)planes.push({x:a%MW+.5,y:((a/MW)|0)+.5,vx:1.8,vy:-.6,h:0,l:14})}
+  if(g.length&&!quiet)toast(`${g.length} pelancong pulang. Terima kasih kerana melawat ${S.name}!`);buildTours()}
+}
+function tourist(n){person(n.x*T,n.y*T,T,n.L,n.ph,n.mv);const x=n.x*T,y=n.y*T,s=T,hy=y-s*.47;
+ ell(x,hy-s*.06,s*.15,s*.035,'#e9d08a');c.fillStyle='#e9d08a';c.beginPath();c.arc(x,hy-s*.06,s*.075,Math.PI,0);c.fill();rect(x-s*.075,hy-s*.075,s*.15,s*.02,'#c0392b');
+ rect(x-s*.05,y-s*.31,s*.1,s*.065,'#222');circ(x,y-s*.278,s*.022,'#7fb3d5');
+ rect(x-s*.14*n.dir-s*.04,y-s*.36,s*.08,s*.15,'#5b4636')}
+function tourBoat(b){const x=b.x*T,y=b.y*T,s=T,w=Math.sin(b.ph*.4)*s*.012;c.save();c.translate(x,y);c.scale(b.dir<0?-1:1,1);
+ if(b.path.length){line(-s*.5,0,-s*.66,s*.04,'rgba(255,255,255,.6)',1.5);line(-s*.5,-s*.05,-s*.66,-s*.09,'rgba(255,255,255,.5)',1.5)}
+ poly('#f4f4f0',-s*.5,-s*.12+w,s*.46,-s*.12+w,s*.36,s*.02+w,-s*.42,s*.02+w);rect(-s*.5,-s*.12+w,s*.96,s*.03,'#2f6db5');
+ rect(-s*.3,-s*.3+w,s*.5,s*.18,'#ffffff');for(let k=0;k<4;k++)rect(-s*(.26-k*.12),-s*.26+w,s*.08,s*.07,'#8ec5de');rect(-s*.34,-s*.33+w,s*.58,s*.04,'#e63946');
+ c.restore()}
+function tourTip(){
+ if(!gates().length)return 'Pelancong datang melalui Lapangan Terbang atau Jeti (Bina → Kemudahan). Pastikan ada jalan di sebelahnya.';
+ if(!rooms())return 'Bina Hotel atau Chalet Tepi Sungai (Bina → Pelancongan) supaya pelancong boleh menginap. Tetamu membayar setiap malam.';
+ if(!attr().length)return 'Bina tempat pelancongan seperti Muzium, Taman Rekreasi, Pasar Seni atau Menara Tinjau. Lebih banyak tarikan, lebih ramai pelancong.';
+ return 'Pelancong datang setiap pagi, menginap 2–3 malam, membeli tiket di tempat pelancongan dan berbelanja di kedai serta warung. Perayaan menarik 50% lebih ramai pelancong.';
+}
+function tourSheet(n){
+ const t=n.t,o=S.o[t.h],L=[`Saya pelancong dari ${t.nat}.`];
+ if(n.said)L.push(`Tadi saya ke ${n.said}. Seronok sangat!`);else if(!attr().length)L.push('Kampung ini cantik, tapi tak banyak tempat menarik untuk dilawati.');else L.push(pick(['Saya nak ambil gambar banyak-banyak di sini!','Makanan di warung sedap!','Orang kampung di sini sangat peramah.']));
+ {const fo=festOn(S.day);if(fo.length)L.push(`Saya datang untuk merasai ${FD[fo[0].id].n}!`)}
+ sel=null;sheet('Pelancong',`<div class="talk"><img src="${thumb('t'+t.id,()=>{c.fillStyle='#d8f0ff';c.fillRect(0,0,96,96);person(48,128,150,n.L,0,false)})}" alt=""><div class="bubble">${esc(L.join(' '))}</div></div><p class="note">Datang dengan ${t.via==='plane'?'kapal terbang':'bot'} · menginap di ${esc(o?CAT[o.k].n:'-')} · ${t.go?'pulang hari ini':t.left+' hari lagi'}</p>`,'npc');
 }
 
 /* ---------- dialog NPC ---------- */
@@ -1447,9 +1622,9 @@ let binaTab='rumah';
 function card(act,img,name,price,sub,can){return `<button class="card${can?'':' no'}" data-act="${act}"><img src="${img}" alt=""><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}<span class="pr">${esc(price)}</span></button>`}
 function swatches(){return `<div class="lbl">Warna dinding</div><div class="sw">${WALLS.map(w=>`<button style="background:${w}" class="${S.wall===w?'on':''}" data-act="wall:${w}" aria-label="Dinding ${w}"></button>`).join('')}</div><div class="lbl">Warna bumbung</div><div class="sw">${ROOFS.map(w=>`<button style="background:${w}" class="${S.roof===w?'on':''}" data-act="roof:${w}" aria-label="Bumbung ${w}"></button>`).join('')}</div>`}
 function binaSheet(){
- const tabs=[['rumah','Rumah'],['kem','Kemudahan'],['util','Utiliti']];
+ const tabs=[['rumah','Rumah'],['kem','Kemudahan'],['lancong','Pelancongan'],['util','Utiliti']];
  const items=Object.entries(CAT).filter(([,C])=>C.c===binaTab);
- sheet('Bina',`<div class="tabs">${tabs.map(([k,n])=>`<button class="${k===binaTab?'on':''}" data-act="tab:${k}">${n}</button>`).join('')}</div>${binaTab==='rumah'?swatches():''}<div class="grid">${items.map(([k,C])=>card('tool:'+k,objThumb(k,C.c==='rumah'?{wall:S.wall,roof:S.roof}:{}),C.n,rm(C.p),C.cap?C.cap+' orang · sewa RM '+C.rent:C.inc?'+RM '+C.inc+'/hari':C.c==='util'?'8 bangunan':'',S.money>=C.p)).join('')}</div><p class="note">${{rumah:'Pilih warna dahulu, kemudian ketuk rumah dan ketuk tanah di peta. Rumah berpenghuni membayar sewa setiap hari. Ketuk rumah yang sudah siap untuk tukar warna, naik taraf atau alih.',kem:'Rumah ibadat menjadikan perayaan berkaitan lebih meriah dan memberi bonus kegembiraan.',util:'Setiap pencawang dan tangki menampung 8 bangunan. Bangunan yang ada bekalan membayar bil elektrik dan air setiap hari; yang tiada bekalan menurunkan kegembiraan dan gelap waktu malam.'}[binaTab]}</p>`,'bina');
+ sheet('Bina',`<div class="tabs">${tabs.map(([k,n])=>`<button class="${k===binaTab?'on':''}" data-act="tab:${k}">${n}</button>`).join('')}</div>${binaTab==='rumah'?swatches():''}<div class="grid">${items.map(([k,C])=>card('tool:'+k,objThumb(k,C.c==='rumah'?{wall:S.wall,roof:S.roof}:{}),C.n,rm(C.p),C.cap?C.cap+' orang · sewa RM '+C.rent:C.room?C.room+' bilik · RM '+C.night+'/malam':C.tix?'tiket RM '+C.tix:C.inc?'+RM '+C.inc+'/hari':C.c==='util'?'8 bangunan':'',S.money>=C.p)).join('')}</div><p class="note">${{lancong:'Pelancong datang melalui Lapangan Terbang atau Jeti, menginap di Hotel dan Chalet (dibayar setiap malam), dan membeli tiket di Muzium, Taman, Pasar Seni dan Menara. Lebih banyak tarikan, lebih ramai pelancong. Pastikan semuanya ada jalan di sebelahnya.',rumah:'Pilih warna dahulu, kemudian ketuk rumah dan ketuk tanah di peta. Rumah berpenghuni membayar sewa setiap hari. Ketuk rumah yang sudah siap untuk tukar warna, naik taraf atau alih.',kem:'Rumah ibadat menjadikan perayaan berkaitan lebih meriah dan memberi bonus kegembiraan.',util:'Setiap pencawang dan tangki menampung 8 bangunan. Bangunan yang ada bekalan membayar bil elektrik dan air setiap hari; yang tiada bekalan menurunkan kegembiraan dan gelap waktu malam.'}[binaTab]}</p>`,'bina');
 }
 function taniSheet(){sheet('Tani',`<div class="grid">${Object.entries(CROPS).map(([k,C])=>card('crop:'+k,cropThumb(k),C.n,rm(C.p+30),`${C.d} hari · jual ${rm(C.v)}`,S.money>=C.p+30)).join('')}</div><p class="note">Harga termasuk petak tanah RM 30. Ketuk tanaman bertanda bintang hijau untuk tuai; benih ditanam semula secara automatik. Pesta Kaamatan dan Gawai menaikkan harga jualan.</p>`,'tani')}
 function ternakSheet(){sheet('Ternak',`<div class="grid">${Object.entries(CAT).filter(([,C])=>C.c==='ternak').map(([k,C])=>card('tool:'+k,objThumb(k),C.n,rm(C.p),`${rm(C.v)} ${C.pr} sehari`,S.money>=C.p)).join('')}</div><p class="note">Ketuk kandang untuk jual hasil dan beri makan. Haiwan yang tidak diberi makan lebih dua hari berhenti mengeluarkan hasil. Hari Raya Haji menggandakan hasil lembu dan kambing.</p>`,'ternak')}
@@ -1473,7 +1648,10 @@ function penSheet(){
  const seg=(key,v)=>`<div class="tabs">${RATEN.map((n,k)=>`<button class="${v===k?'on':''}" data-act="${key}:${k}">${n}</button>`).join('')}</div>`;
  sheet('Penduduk',`<div class="lbl">Nama kampung</div><input type="text" id="tn" maxlength="28" value="${esc(S.name)}">
  <div class="lbl" style="margin-top:14px">Pendapatan sehari (anggaran)</div>
- <div class="bk"><span>Cukai penduduk</span><span>${rm(I.cukai)}</span><span>Sewa rumah</span><span>${rm(I.sewa)}</span><span>Bil elektrik (${cv.E.size}/${cv.n} bangunan)</span><span>${rm(I.elek)}</span><span>Bil air (${cv.A.size}/${cv.n} bangunan)</span><span>${rm(I.air)}</span><span>Kedai dan warung</span><span>${rm(I.niaga)}</span><span><b>Jumlah</b></span><span>${rm(I.tot)}</span></div>
+ <div class="bk"><span>Cukai penduduk</span><span>${rm(I.cukai)}</span><span>Sewa rumah</span><span>${rm(I.sewa)}</span><span>Bil elektrik (${cv.E.size}/${cv.n} bangunan)</span><span>${rm(I.elek)}</span><span>Bil air (${cv.A.size}/${cv.n} bangunan)</span><span>${rm(I.air)}</span><span>Kedai dan warung</span><span>${rm(I.niaga)}</span><span>Hotel dan chalet</span><span>${rm(I.hotel)}</span><span>Tiket dan belanja pelancong (semalam)</span><span>${rm(S.tIncY||0)}</span><span><b>Jumlah</b></span><span>${rm(I.tot)}</span></div>
+ <div class="lbl" style="margin-top:14px">Pelancongan</div>
+ <div class="bk"><span>Pelancong sekarang</span><span>${(S.tour||[]).length} / ${rooms()} bilik</span><span>Daya tarikan</span><span>${appeal()}</span><span>Pintu masuk</span><span>${gates().map(g=>g[0]==='plane'?'Lapangan Terbang':'Jeti').filter((v,k,a)=>a.indexOf(v)===k).join(', ')||'tiada'}</span><span>Jumlah pelawat</span><span>${S.tTot||0}</span><span>Tiket dan belanja hari ini</span><span>${rm(S.tInc||0)}</span></div>
+ <p class="note" style="margin-top:0">${tourTip()}</p>
  <div class="lbl" style="margin-top:12px">Kadar sewa rumah</div>${seg('sewa',S.sewa??1)}
  <div class="lbl">Tarif elektrik dan air</div>${seg('tarif',S.tarif??1)}
  <p class="note" style="margin-top:0">Rendah: pendapatan ×0.7, kegembiraan +5. Tinggi: pendapatan ×1.5, kegembiraan −8. Bina pencawang dan tangki air supaya lebih banyak rumah membayar bil.</p>
@@ -1494,7 +1672,7 @@ function houseSheet(i){
 }
 function infoSheet(i){
  const o=S.o[i],C=CAT[o.k];
- sheet(C.n,`<div class="talk"><img src="${objThumb(o.k)}" alt=""><div class="bubble">${esc(C.d||'')}${C.inc?`<br><b>Pendapatan hari ini: ${rm(facInc(o))}</b>`:''}${door(i)<0&&C.c==='kem'?'<br>Bina jalan di sebelahnya supaya penduduk boleh datang.':''}${C.c==='util'?(()=>{const v=cover();return `<br><b>Kampung: ${o.k==='pencawang'?v.E.size:v.A.size} daripada ${v.n} bangunan ada bekalan.</b>`})():''}</div></div><div class="btns"><button class="btn alt" data-act="move:${i}">Alih</button><button class="btn alt" data-act="demo:${i}">Roboh</button></div>`,'info');
+ sheet(C.n,`<div class="talk"><img src="${objThumb(o.k)}" alt=""><div class="bubble">${esc(C.d||'')}${C.inc?`<br><b>Pendapatan hari ini: ${rm(facInc(o))}</b>`:''}${C.room?`<br><b>Tetamu: ${guests(i)} / ${C.room}</b>`:''}${door(i)<0&&isFac(C)?'<br>Bina jalan di sebelahnya supaya penduduk boleh datang.':''}${C.c==='util'?(()=>{const v=cover();return `<br><b>Kampung: ${o.k==='pencawang'?v.E.size:v.A.size} daripada ${v.n} bangunan ada bekalan.</b>`})():''}</div></div><div class="btns"><button class="btn alt" data-act="move:${i}">Alih</button><button class="btn alt" data-act="demo:${i}">Roboh</button></div>`,'info');
 }
 function npcSheet(n){
  sel=n;const r=talk(n);
@@ -1511,7 +1689,7 @@ function nextModal(){
 function intro(){
  $('mH').style.background='#7a1f2e';
  $('mH').innerHTML=`<small>Draf permainan</small><img src="${objThumb('kampung',{wall:WALLS[0],roof:ROOFS[4]})}" alt=""><h2>Selamat datang, Tok Ketua!</h2>`;
- $('mB').innerHTML=`<p>Anda ketua ${esc(S.name)}. Bina rumah, tanam padi, bela ayam dan sambut setiap perayaan Malaysia bersama penduduk.</p><div class="eff">Seret untuk gerak peta · cubit atau roda tetikus untuk zum · ketuk penduduk untuk berbual · ketuk tanaman bertanda bintang untuk tuai · butang Ubah untuk alih atau roboh binaan · penduduk hanya bergerak di atas jalan · setiap hari ada masalah: bina Balai Bomba, Balai Polis dan Hospital supaya bantuan datang sendiri, atau ketuk ancaman sebelum masa tamat</div><div class="btns"><button class="btn" id="mOk">Mula</button></div>`;
+ $('mB').innerHTML=`<p>Anda ketua ${esc(S.name)}. Bina rumah, tanam padi, bela ayam dan sambut setiap perayaan Malaysia bersama penduduk.</p><div class="eff">Seret untuk gerak peta · cubit atau roda tetikus untuk zum · ketuk penduduk untuk berbual · ketuk tanaman bertanda bintang untuk tuai · butang Ubah untuk alih atau roboh binaan · penduduk hanya bergerak di atas jalan · bina hotel dan tempat pelancongan untuk menarik pelancong · setiap hari ada masalah: bina Balai Bomba, Balai Polis dan Hospital supaya bantuan datang sendiri, atau ketuk ancaman sebelum masa tamat</div><div class="btns"><button class="btn" id="mOk">Mula</button></div>`;
  $('modal').classList.add('on');
 }
 
@@ -1533,7 +1711,7 @@ function toWorld(sx,sy){return {x:sx/cam.z+cam.x,y:sy/cam.z+cam.y}}
 function tap(sx,sy){
  const w=toWorld(sx,sy),tx=Math.floor(w.x/T),ty=Math.floor(w.y/T);
  if(S.ev){const m=hitEv(w);if(m)return hitEnt(m)}
- if(!tool){let best=null,bd=1e9;for(const n of npcs){if(n.inside)continue;const px=n.x*T,py=n.y*T;if(w.x>px-T*.22&&w.x<px+T*.22&&w.y>py-T*.62&&w.y<py+T*.08){const d=Math.abs(w.y-(py-T*.25));if(d<bd){bd=d;best=n}}}if(best)return npcSheet(best)}
+ if(!tool){let best=null,bd=1e9;for(const n of npcs){if(n.inside)continue;const px=n.x*T,py=n.y*T;if(w.x>px-T*.22&&w.x<px+T*.22&&w.y>py-T*.62&&w.y<py+T*.08){const d=Math.abs(w.y-(py-T*.25));if(d<bd){bd=d;best=n}}}if(best)return npcSheet(best);for(const n of tours){if(n.inside)continue;const px=n.x*T,py=n.y*T;if(w.x>px-T*.22&&w.x<px+T*.22&&w.y>py-T*.62&&w.y<py+T*.08)return tourSheet(n)}}
  if(tx<0||ty<0||tx>=MW||ty>=MH)return;
  if(tool){hover={x:tx,y:ty};return place(tx,ty)}
  const i=idx(tx,ty),o=S.o[i];if(!o){sel=null;return}
@@ -1599,7 +1777,7 @@ function loop(now){
  const hr=S.time*24,night=hr<5||hr>20;
  if(night&&['tb','merdeka','cny','deepa','raya'].includes(env.th)&&Math.random()<dt*.9){const cx=VW*(.15+Math.random()*.7),cy=VH*(.1+Math.random()*.3),col=['#ff595e','#ffca3a','#8ac926','#1982c4','#ff8fd8','#ffffff'][Math.floor(Math.random()*6)];for(let k=0;k<34;k++){const a=k/34*6.28,v=40+Math.random()*40;fx.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1.2,col})}}
  if(S.speed&&S.intro&&!$('modal').classList.contains('on')){if(!S.ev&&S.evAt!=null&&S.evD===S.day&&S.time>=S.evAt){S.evAt=null;startEvent()}updEv(dt)}
- if(S.speed&&S.intro&&!$('modal').classList.contains('on'))updSvc(dt);
+ if(S.speed&&S.intro&&!$('modal').classList.contains('on')){updSvc(dt);updTourism(dt)}
  evUI();for(const f of wfx)f.l-=dt;wfx=wfx.filter(f=>f.l>0);
  for(const p of fx){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=40*dt;p.l-=dt*.8}fx=fx.filter(p=>p.l>0);
  if(sel&&shOn!=='npc')sel=null;
@@ -1614,7 +1792,7 @@ function start(data){
  if(!s){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)s=j}catch(e){}}
  if(s)S=s;else newGame();
  if(!S.rd){S.rd=1;const m=linkRoads();if(m&&s)setTimeout(()=>toast(`${m} petak jalan dibina supaya semua rumah bersambung dengan jalan.`),1500)}
- buildNPCs();resize();
+ S.tour=S.tour||[];buildNPCs();buildTours();resize();
  cam.z=Math.max(.7,Math.min(1.5,VW/(9*T)));center(8,12);
  hud(true);
  if(!S.intro)intro();else festCheck();

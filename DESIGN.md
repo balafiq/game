@@ -85,9 +85,40 @@ Jika kemudahan itu tiada, atau tempat kejadian terlalu jauh dari jalan (lebih 14
 
 Berjaya: kegembiraan +3. Gagal: kegembiraan −6 yang pulih 1 mata sehari.
 
+## Pelancongan (sumber bonus duit)
+
+Pelancong ialah NPC sementara yang datang dari luar negara (Jepun, Korea, Australia, Jerman dan lain-lain), memakai topi jerami, kamera dan beg galas.
+
+**Pintu masuk:** setiap pagi sekumpulan pelancong tiba sama ada dengan **kapal terbang**, yang mendarat di Lapangan Terbang, atau dengan **bot pelancong**, yang belayar ikut sungai ke Jeti. Kedua-duanya mesti ada jalan di sebelahnya.
+
+**Bilangan pelancong** bergantung pada:
+- daya tarikan (jumlah tarikan pelancong yang dibina);
+- kegembiraan penduduk;
+- perayaan (+50%);
+
+dan dihadkan oleh bilangan bilik yang kosong.
+
+**Penginapan:**
+- **Hotel** RM 4,000: 6 bilik, RM 45 semalam bagi setiap tetamu.
+- **Chalet Tepi Sungai** RM 2,600: mesti di tepi sungai; 3 bilik, RM 75 semalam.
+- Bayaran menginap dikutip bersama pendapatan harian. Pelancong menginap 2–3 malam, kemudian pulang ikut pintu masuk asal (kapal terbang berlepas).
+
+**Tarikan pelancong** (pelancong berjalan ikut jalan dan membayar tiket sekali sehari bagi setiap tarikan; +30% semasa perayaan):
+
+| Tarikan | Harga | Tiket | Daya tarikan |
+|---|---|---|---|
+| Muzium Warisan | RM 3,000 | RM 15 | 3 |
+| Taman Rekreasi | RM 1,500 | RM 5 | 2 |
+| Pasar Seni | RM 2,200 | RM 12 | 2 |
+| Menara Tinjau | RM 3,600 | RM 20 | 3 |
+
+Pelancong juga berbelanja RM 8–17 di kedai dan warung. Ketuk pelancong untuk berbual. Papan Penduduk menunjukkan bilangan pelancong dan bilik, daya tarikan, pintu masuk, jumlah pelawat serta kutipan tiket.
+
+Penduduk akan meminta Hotel (bila ada pintu masuk), Muzium, Taman dan Pasar Seni (bila ada hotel), Jeti atau Lapangan Terbang (bila hotel tiada pintu masuk), dan hotel tambahan bila bilik penuh.
+
 ## Lapangan Terbang
 
-Lapangan Terbang (RM 9,000) membawa pelancong: untung RM 60 sehari tambah RM 3 bagi setiap penduduk. Kapal terbang berlepas dari situ setiap 12–20 saat. Penduduk akan memintanya bila penduduk mencecah 14 orang.
+Lapangan Terbang (RM 9,000) ialah pintu masuk pelancong. Ia juga untung RM 60 sehari tambah RM 3 bagi setiap penduduk.
 
 ## Perayaan dan kesannya
 
