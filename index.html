@@ -798,6 +798,17 @@ function launch(j){const x=j%MW,y=(j/MW)|0;for(const [a,b] of N4)if(inMap(x+a,y+
 function bfs(s,ok){const prev=new Int32Array(MW*MH).fill(-2),q=[s],out=[];prev[s]=-1;for(let h=0;h<q.length;h++){const i=q[h];out.push(i);const x=i%MW,y=(i/MW)|0;for(const [a,b] of N4){if(!inMap(x+a,y+b))continue;const j=idx(x+a,y+b);if(prev[j]===-2&&ok(j)){prev[j]=i;q.push(j)}}}return {prev,out}}
 function trace(prev,g){const p=[];for(let i=g;i>=0;i=prev[i])p.unshift(i);return p}
 function homeFront(h){const d=door(h);if(d>=0)return {x:d%MW+.5,y:((d/MW)|0)+.6};const x=h%MW,y=(h/MW)|0;return {x:x+.5,y:Math.min(MH-.4,y+1.15)}}
+function linkRoads(){
+ let made=0;const need=tilesOf(o=>CAT[o.k].c==='rumah'||CAT[o.k].c==='kem').filter(h=>door(h)<0&&S.o[h].k!=='jeti');
+ for(const h of need){
+  const x=h%MW,y=(h/MW)|0,st=[];
+  for(const [a,b] of N4){if(!inMap(x+a,y+b))continue;const j=idx(x+a,y+b);if(!S.o[j]&&S.g[j]!=='w')st.push(j)}
+  let best=null;
+  for(const s0 of st){const R=bfs(s0,j=>S.g[j]!=='w'&&(!S.o[j]||isRoad(j)));const g=R.out.find(isRoad);if(g==null)continue;const p=trace(R.prev,g);if(!best||p.length<best.length)best=p}
+  if(best&&best.length<=10){for(const j of best)if(!S.o[j]){S.o[j]={k:'jalan'};made++}}
+ }
+ return made;
+}
 const noRoadHomes=()=>{const occ=new Set(S.res.map(r=>r.home));let n=0;for(const h of occ)if(S.o[h]&&door(h)<0)n++;return n};
 /* kenderaan */
 const VEH={
@@ -824,7 +835,7 @@ function goOut(n){
  const v=n.r.veh;
  if(v==='bot'&&Math.random()<.6){const js=tilesOf(o=>o.k==='jeti').map(launch).filter(i=>i>=0);if(js.length){const s=pick(js),R=bfs(s,i=>S.g[i]==='w'),g=pick(R.out);n.mode='boat';n.start=s;n.back=true;n.home=false;n.x=s%MW+.5;n.y=((s/MW)|0)+.6;n.path=trace(R.prev,g).slice(1);n.inside=false;return}}
  const d=door(n.r.home);if(d<0)return;
- n.mode=v&&v!=='bot'&&Math.random()<.75?'veh':'walk';n.home=false;n.x=d%MW+.5+n.o;n.y=((d/MW)|0)+.6+n.o*.5;n.path=[];n.wait=.2;n.inside=false;
+ n.mode=v&&v!=='bot'?(['kereta','motosikal','traktor'].includes(v)||Math.random()<.75?'veh':'walk'):'walk';n.home=false;n.x=d%MW+.5+n.o;n.y=((d/MW)|0)+.6+n.o*.5;n.path=[];n.wait=.2;n.inside=false;
 }
 function plan(n,night){
  const cur=idx(Math.max(0,Math.min(MW-1,Math.floor(n.x))),Math.max(0,Math.min(MH-1,Math.floor(n.y))));
@@ -834,18 +845,19 @@ function plan(n,night){
  }
  if(!isRoad(cur)){n.inside=true;n.home=false;return}
  const R=bfs(cur,isRoad),d=door(n.r.home);
- if(night||Math.random()<.25){
+ if(night||Math.random()<(n.mode==='veh'?.08:.25)){
   if(d>=0&&R.prev[d]!==-2){n.path=trace(R.prev,d).slice(1);n.home=true;if(!n.path.length){n.inside=true;n.home=false}}else{n.inside=true;n.home=false}
   return;
  }
  const fac=tilesOf(o=>CAT[o.k].c==='kem').map(door).filter(j=>j>=0&&R.prev[j]!==-2);
- const g=fac.length&&Math.random()<.5?pick(fac):pick(R.out);
+ let g=fac.length&&Math.random()<.5?pick(fac):pick(R.out);
+ if(n.mode==='veh'){const far=R.out.filter(j=>Math.abs(j%MW-cur%MW)+Math.abs(((j/MW)|0)-((cur/MW)|0))>=5);if(far.length)g=pick(far)}
  n.path=trace(R.prev,g).slice(1);if(!n.path.length)n.wait=1+Math.random()*3;
 }
 function updNPC(n,dt){
  const hr=S.time*24,night=hr>=20.5||hr<6.2;
  if(sickNow.has(n.r.n)){if(n.inside){const f=homeFront(n.r.home);n.inside=false;n.mode='walk';n.x=f.x;n.y=f.y}n.path=[];return}
- if(n.inside){if(!night&&Math.random()<dt*.5)goOut(n);return}
+ if(n.inside){if(!night&&Math.random()<dt*(n.r.veh?1.2:.5))goOut(n);return}
  if(!n.path.length){
   if(n.home){n.inside=true;n.home=false;n.mode='walk';return}
   n.wait-=dt;if(n.wait>0&&!night)return;
@@ -855,7 +867,7 @@ function updNPC(n,dt){
  if(n.mode!=='boat'&&!isRoad(t)){n.path=[];return}
  const tx=t%MW+.5+n.o,ty=((t/MW)|0)+.6+n.o*.5,dx=tx-n.x,dy=ty-n.y,d=Math.hypot(dx,dy);
  const sp=(n.mode==='walk'?1.1:(VEH[n.r.veh]||{sp:1.1}).sp)*dt*Math.min(S.speed,3);
- if(d<=sp){n.x=tx;n.y=ty;n.path.shift();if(!n.path.length&&!n.home)n.wait=1+Math.random()*3}
+ if(d<=sp){n.x=tx;n.y=ty;n.path.shift();if(!n.path.length&&!n.home)n.wait=n.mode==='veh'?.3+Math.random()*1.2:1+Math.random()*3}
  else{n.x+=dx/d*sp;n.y+=dy/d*sp}
  if(Math.abs(dx)>.02)n.dir=dx<0?-1:1;
  n.ph+=dt*12;n.mv=true;
@@ -1439,6 +1451,7 @@ function start(data){
  let s=data&&data.v===1?data:null;
  if(!s){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)s=j}catch(e){}}
  if(s)S=s;else newGame();
+ if(!S.rd){S.rd=1;const m=linkRoads();if(m&&s)setTimeout(()=>toast(`${m} petak jalan dibina supaya semua rumah bersambung dengan jalan.`),1500)}
  buildNPCs();resize();
  cam.z=Math.max(.7,Math.min(1.5,VW/(9*T)));center(8,12);
  hud(true);
