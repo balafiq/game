@@ -56,6 +56,10 @@ Bila permintaan ditunaikan, NPC membeli kenderaan dan pemain dapat RM 250. Jika 
 
 Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **Sederhana** atau **Tinggi** (×1.5, kegembiraan −8) dalam menu Penduduk. Setiap pagi jumlah kutipan setiap bangunan terapung di atasnya.
 
+## Notis masalah harian
+
+Notis merah masalah harian boleh dileret ke kiri atau kanan untuk disembunyikan. Selepas itu notis bertukar menjadi butang kecil di penjuru kanan atas, contohnya "! Kebakaran · 0:29", yang terus menunjukkan masa berbaki. Ketuk butang itu untuk buka notis semula. Masalah baharu akan menunjukkan notis penuh semula.
+
 ## Tanah dan pulau
 
 Peta kini 36 × 40 petak. Kampung asal (20 × 24) berada di tengah, dikelilingi tanah yang boleh dibeli (menu **Bina → Tanah**, atau ketuk papan "Dijual" di peta). Tanah yang belum dibeli kelihatan gelap, bersempadan garis putus-putus, dan tidak boleh dibina.

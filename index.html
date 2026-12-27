@@ -107,7 +107,10 @@ nav button.on{color:var(--gold);background:var(--chrome2)}
 #toast{position:fixed;left:50%;bottom:calc(132px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(40,10,18,.92);color:#fff;padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:9;pointer-events:none;opacity:0;transition:opacity .2s;max-width:calc(100% - 32px);text-align:center}
 #toast.on{opacity:1}
 #evb{position:absolute;top:8px;left:8px;right:8px;margin:auto;max-width:520px;background:#b3261e;color:#fff;border-radius:16px;padding:10px 12px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.35)}
-#evb.on{display:block}
+#evb.on{display:block}#evb{touch-action:none;user-select:none;-webkit-user-select:none}
+.evhint{margin-left:auto;align-self:center;font-size:12px;font-weight:700;opacity:.75}
+#evMini{position:absolute;top:8px;right:8px;display:none;align-items:center;gap:6px;background:#b3261e;color:#fff;border-radius:999px;padding:6px 12px 6px 6px;font-weight:800;font-size:13px;min-height:36px;box-shadow:0 4px 14px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
+#evMini.on{display:flex}#evMini i{width:24px;height:24px;border-radius:50%;background:#fff;color:#b3261e;display:grid;place-items:center;font-style:normal;font-weight:900}
 .evh{display:flex;gap:8px;align-items:baseline}.evh b{font-family:"Baloo 2",sans-serif;font-size:20px;flex:1;line-height:1.1}.evh span{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 #evD{font-size:14px;line-height:1.3;margin-top:2px}
 .evbar{height:6px;background:rgba(0,0,0,.3);border-radius:3px;margin:8px 0;overflow:hidden}.evbar i{display:block;height:100%;background:#ffd166}
@@ -144,7 +147,8 @@ input[type=text]{font:inherit;font-size:16px;width:100%;min-height:44px;border-r
 <div id="fest"></div>
 <main>
   <canvas id="cv" aria-label="Peta kampung"></canvas>
-  <div id="evb" role="status"><div class="evh"><b id="evN"></b><span id="evT"></span></div><div id="evD"></div><div class="evbar"><i id="evBar"></i></div><div class="evbt"><button id="evFind">Cari</button></div></div>
+  <div id="evb" role="status"><div class="evh"><b id="evN"></b><span id="evT"></span></div><div id="evD"></div><div class="evbar"><i id="evBar"></i></div><div class="evbt"><button id="evFind">Cari</button><span class="evhint">Leret ke tepi untuk sembunyi</span></div></div>
+  <button id="evMini" aria-label="Tunjuk masalah"></button>
   <div id="chipTool"><span id="toolTxt"></span><span id="toolModes" class="seg"></span><button id="toolOff">Selesai</button></div>
 </main>
 <nav>
@@ -1356,14 +1360,26 @@ function hitEnt(m){
  if(m.t==='mon'){m.hit=.22;if(m.g!=null){const g=tc(m.g),dx=m.x-g.x,dy=m.y-g.y,d=Math.hypot(dx,dy)||1;m.x+=dx/d*.22;m.y+=dy/d*.22}}
 }
 let evKey='';
+let evHid=null,evDrag=null;
+(()=>{const b=$('evb');
+ b.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;evDrag={x:e.clientX,id:e.pointerId,dx:0};try{b.setPointerCapture(e.pointerId)}catch(_){}b.style.transition='none'});
+ b.addEventListener('pointermove',e=>{if(!evDrag||e.pointerId!==evDrag.id)return;evDrag.dx=e.clientX-evDrag.x;b.style.transform=`translateX(${evDrag.dx}px)`;b.style.opacity=Math.max(.2,1-Math.abs(evDrag.dx)/260)});
+ const up=()=>{if(!evDrag)return;const dx=evDrag.dx;evDrag=null;b.style.transition='transform .22s ease,opacity .22s ease';
+  if(Math.abs(dx)>70){b.style.transform=`translateX(${dx>0?120:-120}%)`;b.style.opacity=0;setTimeout(()=>{evHid=S.ev;b.style.transition='none';b.style.transform='';b.style.opacity='';evUI(true)},220)}
+  else{b.style.transform='';b.style.opacity=''}};
+ b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
+ $('evMini').addEventListener('click',()=>{evHid=null;evUI(true)});
+})();
 function evUI(force){
  const E=S.ev,b=$('evb');
- if(!E){if(b.classList.contains('on'))b.classList.remove('on');evKey='';return}
+ if(!E){if(b.classList.contains('on'))b.classList.remove('on');$('evMini').classList.remove('on');evKey='';evHid=null;return}
  const D=EV[E.id],alive=E.ents.filter(m=>m.hp>0),left=Math.max(0,Math.ceil(E.left));
  const unit={anjing:'anjing',tikus:'tikus',raksasa:'nyawa',banjir:'petak',wabak:'orang sakit',api:'api',elektrik:'kerosakan'}[E.id];
  const n=E.id==='raksasa'||E.id==='api'||E.id==='elektrik'?alive.reduce((s,m)=>s+m.hp,0):alive.length;
  const key=E.id+n+left+svc.map(u=>u.state).join()+npcs.filter(q=>q.hosp===1).length;if(key===evKey&&!force)return;evKey=key;
- b.classList.add('on');$('evN').textContent=D.n;$('evT').textContent=`${n} ${unit} · 0:${String(left).padStart(2,'0')}`;
+ const tl=`${n} ${unit} · 0:${String(left).padStart(2,'0')}`;
+ if(evHid===E){b.classList.remove('on');$('evMini').classList.add('on');$('evMini').innerHTML=`<i>!</i>${esc(D.n)} · 0:${String(left).padStart(2,'0')}`;return}
+ $('evMini').classList.remove('on');b.classList.add('on');$('evN').textContent=D.n;$('evT').textContent=tl;
  const sk=SVCOF[E.id],us=svc.filter(u=>u.state!=='back'),w=us.some(u=>u.state==='work'),ho=npcs.filter(n=>n.hosp===1).length;
  let st;
  if(sk==='hospital'&&cnt('hospital'))st=ho?`${ho} pesakit dalam perjalanan ke hospital.`:'Pesakit yang tiada jalan ke hospital perlu diberi ubat: ketuk mereka.';
