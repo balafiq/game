@@ -56,6 +56,26 @@ Bila permintaan ditunaikan, NPC membeli kenderaan dan pemain dapat RM 250. Jika 
 
 Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **Sederhana** atau **Tinggi** (×1.5, kegembiraan −8) dalam menu Penduduk. Setiap pagi jumlah kutipan setiap bangunan terapung di atasnya.
 
+## Tanah dan pulau
+
+Peta kini 36 × 40 petak. Kampung asal (20 × 24) berada di tengah, dikelilingi tanah yang boleh dibeli (menu **Bina → Tanah**, atau ketuk papan "Dijual" di peta). Tanah yang belum dibeli kelihatan gelap, bersempadan garis putus-putus, dan tidak boleh dibina.
+
+| Tanah | Harga |
+|---|---|
+| Tanah Pantai Barat | RM 4,500 |
+| Tanah Utara | RM 6,000 |
+| Tanah Selatan | RM 6,000 |
+| Tanah Timur | RM 5,000 |
+| Bukit Timur Laut | RM 3,500 |
+| Dusun Tenggara | RM 3,500 |
+| Pulau Pandan | RM 8,000 |
+| Pulau Mutiara | RM 10,000 |
+
+- Tanah yang baru dibeli datang dengan beberapa pokok percuma; pulau datang dengan pokok kelapa.
+- **Jambatan** (Hiasan, RM 150) ialah jalan yang dibina di atas air. Penduduk dan kenderaan boleh menyeberang, dan bot masih boleh lalu di bawahnya. Pulau perlu Tanah Pantai Barat dan jambatan supaya boleh dihubungi dengan jalan.
+- Simpanan lama dipindahkan secara automatik ke tengah peta baru.
+- Anjing liar datang dari sempadan kawasan milik kampung; raksasa dan banjir hanya berlaku di kawasan milik kampung.
+
 ## Acara permainan (kampung berhenti)
 
 Pada hari acara, seluruh kampung berhenti: masa, penduduk, kenderaan, pelancong, masalah harian dan watak pemain semuanya beku. Satu permainan kecil muncul dan mesti diselesaikan sebelum permainan kampung boleh diteruskan. Kalau game ditutup ketika acara, acara akan muncul semula bila dibuka. Acara ditanda dalam Kalendar (bahagian "Acara permainan"), dengan butang Langkau.
