@@ -2336,9 +2336,11 @@ const BL_WIN=2000,BL_BACK=300000;
 const landPrice=L=>(S.taken||[]).includes(L.id)?BL_BACK:L.p;
 function belInit(){
  const own=(S.land||[]).map(id=>LANDS.find(L=>L.id===id)).filter(Boolean);
- Object.assign(mini,{g:Math.random()<.5?0:1,f:[{s:0},{s:1}],sw:[],k:0,st:0,swaps:6+Math.min(3,S.belW||0),dur:Math.max(.3,.46-(S.belW||0)*.04),own});
+ const lv=Math.min(3,S.belW||0),base=Math.max(.22,.34-lv*.03),seq=[];for(let k=0;k<7+2*Math.min(2,lv);k++)seq.push('S');for(let k=0;k<3+lv;k++)seq.push('F');
+ seq.sort(()=>Math.random()-.5);const fi=seq.indexOf('S');[seq[0],seq[fi]]=[seq[fi],seq[0]];
+ Object.assign(mini,{g:Math.random()<.5?0:1,f:[{s:0},{s:1}],k:0,st:0,seq:seq.map(t=>({t,up:Math.random()<.5?0:1,d:base*(t==='F'?.8:1)*(.85+Math.random()*.3)})),own});
  kPanel(`<div class="mh" style="background:#3f7a35"><img src="${bThumb()}" alt=""><h2>Teka Belalang</h2></div><div class="mb">
- <p>Seorang saudagar misteri singgah di kampung. Dia menyembunyikan seekor belalang dalam salah satu tangannya, kemudian menukar tangan beberapa kali. Semua kerja kampung berhenti sehingga anda meneka.</p>
+ <p>Seorang saudagar misteri singgah di kampung. Dia menyembunyikan seekor belalang dalam salah satu tangannya, kemudian menukar tangan berkali-kali dengan pantas. Saudagar ini licik: kadang-kadang dia hanya berpura-pura menukar tangan. Semua kerja kampung berhenti sehingga anda meneka.</p>
  <div class="eff">Perhatikan tangan yang memegang belalang. Selepas tangan berhenti bergerak, tekan <b>Tangan kiri</b> atau <b>Tangan kanan</b>.</div>
  <p style="margin-top:10px">Teka betul: ${rm(BL_WIN)}. ${own.length?`<b>Teka salah: saudagar akan mengambil satu tanah atau pulau milik anda</b> (${own.map(L=>esc(L.n)).join(', ')}), berserta binaan di atasnya. Tanah itu hanya boleh dibeli semula dengan ${rm(BL_BACK)}.`:'Anda belum memiliki tanah tambahan, jadi tiada tanah yang boleh diambil jika salah.'}</p>
  <button class="btn" style="width:100%" data-mini="go">Mula</button></div>`);
@@ -2352,7 +2354,7 @@ function belUpd(dt){
  if(m.ph!=='race')return;m.k+=dt;
  if(m.st===0&&m.k>1.6){m.st=1;m.k=0}
  else if(m.st===1&&m.k>.5){m.st=2;m.k=0;m.n=0}
- else if(m.st===2){if(m.k>=m.dur){m.k=0;m.n++;for(const f of m.f)f.s=1-f.s;if(m.n>=m.swaps){m.st=3;belBtns()}}}
+ else if(m.st===2){const mv=m.seq[m.n];if(m.k>=mv.d){m.k=0;m.n++;if(mv.t==='S')for(const f of m.f)f.s=1-f.s;if(m.n>=m.seq.length){m.st=3;belBtns()}}}
  else if(m.st===4&&m.k>1.6&&!m.shown){m.shown=1;belResult()}
 }
 function takeLand(){
@@ -2373,7 +2375,7 @@ function belResult(){
  else{m.pz=0;m.joy=0;const t=takeLand();
   txt=t?`Salah! Saudagar mengambil <b>${esc(t.L.n)}</b>${t.n?` berserta ${t.n} binaan di atasnya`:''}.${t.gone?` ${t.gone} penduduk berpindah keluar kerana tiada rumah kosong.`:''} Tanah itu boleh dibeli semula di Bina → Tanah dengan ${rm(BL_BACK)}, dan binaannya akan dipulangkan.`:'Salah! Nasib baik anda belum memiliki tanah tambahan, jadi saudagar pergi dengan tangan kosong.'}
  kPanel(`<div class="mh" style="background:${ok?'#c48c14':'#7a1f2e'}"><img src="${bThumb()}" alt=""><h2>${ok?'Teka betul!':'Teka salah'}</h2></div><div class="mb"><p>${txt}</p>
- ${ok&&(S.belW||0)<4?'<p class="note">Tahun depan saudagar akan menukar tangan dengan lebih pantas.</p>':''}
+ ${ok&&(S.belW||0)<4?'<p class="note">Lain kali saudagar akan menukar tangan dengan lebih pantas.</p>':''}
  <button class="btn" style="width:100%;margin-top:6px" data-mini="end">Teruskan</button></div>`);
 }
 function grasshopper(x,y,s,ph){c.save();c.translate(x,y);
@@ -2399,13 +2401,13 @@ function belDraw(){
  if(m.st===4){c.strokeStyle='#6b3a22';c.lineWidth=u*.08;c.beginPath();c.arc(cx,hy+u*.85,u*.3,.1*Math.PI,.9*Math.PI);c.stroke()}
  const ty=H*.66;rect(0,ty+u*.6,W,H-ty,'#6b4a2a');rect(0,ty+u*.6,W,u*.18,'#8a6a32');
  const slotX=sl=>W*(sl?.72:.28);
- const sw=m.st===2&&m.n<m.swaps,pp=sw?Math.min(1,m.k/m.dur):0,ee=pp<.5?2*pp*pp:1-Math.pow(-2*pp+2,2)/2;
- const pos=m.f.map((f,i)=>{const a=slotX(f.s),b=slotX(1-f.s);return sw?{x:a+(b-a)*ee,y:ty+Math.sin(Math.PI*ee)*u*(i===0?-.9:.9)}:{x:a,y:ty}});
+ const sw=m.st===2&&m.n<m.seq.length,mv=sw?m.seq[m.n]:null,pp=sw?Math.min(1,m.k/mv.d):0,ee=pp<.5?2*pp*pp:1-Math.pow(-2*pp+2,2)/2;
+ const pos=m.f.map((f,i)=>{const a=slotX(f.s),b=slotX(1-f.s);if(!sw)return {x:a,y:ty};const dn=i===mv.up?-1:1;return mv.t==='S'?{x:a+(b-a)*ee,y:ty+Math.sin(Math.PI*ee)*u*.9*dn}:{x:a+(b-a)*Math.sin(Math.PI*pp)*.42,y:ty+Math.sin(Math.PI*pp)*u*.55*dn}});
  const sh=[{x:cx-u*1.6,y:hy+u*2.2},{x:cx+u*1.6,y:hy+u*2.2}];
  m.f.forEach((f,i)=>{const s0=sh[i];c.strokeStyle='#4a2b6b';c.lineWidth=u*.6;c.lineCap='round';c.beginPath();c.moveTo(s0.x,s0.y);c.quadraticCurveTo((s0.x+pos[i].x)/2,(s0.y+pos[i].y)/2+u*.8,pos[i].x,pos[i].y);c.stroke()});
  m.f.forEach((f,i)=>{const open=m.st===0?i===m.g:m.st===4;fist(pos[i].x,pos[i].y,u*1.7,open,i===m.g,t*8);
   if(m.st===4&&i===m.pick){c.strokeStyle=m.pick===m.g?'#4caf50':'#e53935';c.lineWidth=4;c.beginPath();c.arc(pos[i].x,pos[i].y,u*1.15,0,7);c.stroke()}});
- const msg=m.st===0?'Lihat, belalang di sini!':m.st===1?'Saudagar menutup tangan...':m.st===2?`Menukar tangan... ${m.n+1}/${m.swaps}`:m.st===3?'Belalang dalam tangan mana?':m.pick===m.g?'Betul!':'Salah!';
+ const msg=m.st===0?'Lihat, belalang di sini!':m.st===1?'Saudagar menutup tangan...':m.st===2?'Menukar tangan...':m.st===3?'Belalang dalam tangan mana?':m.pick===m.g?'Betul!':'Salah!';
  c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.roundRect(W/2-150,H*.9-22,300,44,14);c.fill();c.fillStyle=m.st===4?(m.pick===m.g?'#9ef08a':'#ff8a80'):'#fff';c.font='800 17px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(msg,W/2,H*.9);
  c.fillStyle='rgba(255,255,255,.75)';c.font='700 12px Nunito,sans-serif';c.fillText('kiri',slotX(0),ty+u*1.3);c.fillText('kanan',slotX(1),ty+u*1.3);
  c=old;
@@ -2632,7 +2634,7 @@ const MINI=[
  {id:'ayam',n:'Sabung Ayam',col:'#c0392b',every:'setiap 28 haribulan',on:i=>dateOf(i).getUTCDate()===28,init:ayamInit,upd:ayamUpd,draw:ayamDraw,
   ctl:`<button class="mbtn sm" data-k="l" aria-label="Kiri">${SVG('M15 5l-7 7 7 7')}Kiri</button><button class="mbtn sm" data-k="r" aria-label="Kanan">${SVG('M9 5l7 7-7 7')}Kanan</button><button class="mbtn up" data-k="j" aria-label="Lompat">${SVG('M5 15l7-7 7 7')}Lompat</button><button class="mbtn dn" data-k="a" aria-label="Patuk">${SVG('M4 12h12M12 7l5 5-5 5')}Patuk</button>`,
   keymap:{ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'a',z:'a',x:'a'},press:ayamPress},
- {id:'belalang',n:'Teka Belalang',col:'#3f7a35',every:'setiap 20 Julai',on:i=>{const d=dateOf(i);return d.getUTCMonth()===6&&d.getUTCDate()===20},init:belInit,upd:belUpd,draw:belDraw,
+ {id:'belalang',n:'Teka Belalang',col:'#3f7a35',every:'setiap 20 Julai dan 20 September',on:i=>{const d=dateOf(i);return (d.getUTCMonth()===6||d.getUTCMonth()===8)&&d.getUTCDate()===20},init:belInit,upd:belUpd,draw:belDraw,
   ctl:`<button class="mbtn sm" data-k="L" aria-label="Tangan kiri">${SVG('M15 5l-7 7 7 7')}Tangan kiri</button><button class="mbtn sm" data-k="R" aria-label="Tangan kanan">${SVG('M9 5l7 7-7 7')}Tangan kanan</button>`,
   keymap:{ArrowLeft:'L',ArrowRight:'R'},press:belPress},
  {id:'merdeka',n:'Hari Merdeka',col:'#1e3a8a',every:'setiap 31 Ogos',on:i=>{const d=dateOf(i);return d.getUTCMonth()===7&&d.getUTCDate()===31},init:merInit,upd:merUpd,draw:merDraw,tap:merTap,

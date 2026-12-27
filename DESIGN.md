@@ -67,9 +67,10 @@ Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **
 
 Notis merah masalah harian boleh dileret ke kiri atau kanan untuk disembunyikan. Selepas itu notis bertukar menjadi butang kecil di penjuru kanan atas, contohnya "! Kebakaran · 0:29", yang terus menunjukkan masa berbaki. Ketuk butang itu untuk buka notis semula. Masalah baharu akan menunjukkan notis penuh semula.
 
-### Teka Belalang (20 Julai)
+### Teka Belalang (20 Julai dan 20 September)
 
-- Saudagar misteri menunjukkan belalang dalam satu tangan, menutup kedua-dua tangan, kemudian menukar tangan 6–9 kali (makin pantas setiap kali pemain menang).
+- Saudagar misteri menunjukkan belalang dalam satu tangan, menutup kedua-dua tangan, kemudian menukar tangan dengan pantas.
+- Bilangan tukar tangan sebenar sentiasa ganjil (7, 9 atau 11), jadi belalang **sentiasa berakhir di tangan bertentangan** dengan tangan permulaan. Di celah-celahnya ada 3–6 gerakan pura-pura (tangan bergerak ke tengah lalu kembali), dan tangan yang lalu di atas dipilih secara rawak setiap gerakan. Bilangan gerakan tidak ditunjuk.
 - Pemain tekan **Tangan kiri** atau **Tangan kanan**.
 - Betul: RM 2,000 dan kegembiraan +3.
 - Salah: saudagar mengambil satu tanah atau pulau milik pemain secara rawak, berserta binaan di atasnya. Penghuni rumah di tanah itu berpindah ke rumah kosong lain, atau keluar dari kampung jika tiada rumah kosong. Jika pemain belum memiliki tanah tambahan, tiada apa-apa diambil.
