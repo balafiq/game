@@ -337,24 +337,24 @@ const cropMult=()=>isOn('kaamatan')||isOn('gawai')?1.5:1;
 
 /* ---------- permintaan ---------- */
 const REQ=[
- {id:'kedai',t:'Kampung kita perlukan kedai runcit. Susah nak beli gula dan minyak!',c:()=>cnt('kedai'),a:1,r:300},
- {id:'warung',t:'Teringin nak minum teh tarik petang-petang. Bina satu lagi warung, Tok!',c:()=>cnt('warung'),a:1,r:250},
- {id:'cili',t:'Harga cili mahal sekarang. Tanamlah {n} petak cili lagi.',c:()=>crops('cili'),a:2,r:150},
- {id:'padi',t:'Beras makin mahal. Tambah {n} petak padi lagi.',c:()=>crops('padi'),a:2,r:180},
- {id:'ayam',t:'Kalau ada satu lagi reban ayam, senang dapat telur setiap hari.',c:()=>cnt('ayam'),a:1,r:200},
- {id:'kelapa',t:'Panas betul kampung ni. Tanam {n} pokok kelapa lagi.',c:()=>cnt('kelapa'),a:3,r:150},
- {id:'lampu',t:'Jalan gelap waktu malam. Pasang {n} lampu jalan lagi.',c:()=>cnt('lampu'),a:2,r:180},
- {id:'jalan',t:'Jalan tanah becak bila hujan. Turap {n} petak jalan lagi.',c:()=>cnt('jalan'),a:5,r:200},
- {id:'rumah',t:'Sepupu saya nak pindah ke sini. Boleh bina satu rumah lagi?',c:()=>houses(),a:1,r:300},
- {id:'wakaf',t:'Tak ada tempat nak berbual petang-petang. Bina sebuah wakaf.',c:()=>cnt('wakaf'),a:1,r:200},
- {id:'bunga',t:'Cantik kalau ada bunga kertas tepi jalan. Tanam {n} pokok bunga.',c:()=>cnt('bunga'),a:3,r:120},
- {id:'sekolah',t:'Anak-anak kena berjalan jauh ke sekolah. Bina sekolah di kampung kita.',c:()=>cnt('sekolah'),a:1,r:800,e:()=>pop()>=6},
- {id:'bomba',t:'Rumah kayu senang terbakar. Kampung kita perlukan Balai Bomba, Tok!',c:()=>cnt('bomba'),a:1,r:500,e:()=>pop()>=6},
- {id:'polis',t:'Saya risau malam-malam. Binalah Balai Polis supaya kampung lebih selamat.',c:()=>cnt('polis'),a:1,r:500,e:()=>pop()>=6},
- {id:'hospital',t:'Hospital paling dekat jauh di bandar. Kita perlukan hospital sendiri.',c:()=>cnt('hospital'),a:1,r:700,e:()=>pop()>=9},
- {id:'lapangan',t:'Saudara saya dari jauh susah nak datang. Kalau ada lapangan terbang, mesti ramai pelancong!',c:()=>cnt('lapangan'),a:1,r:1500,e:()=>pop()>=14},
- {id:'klinik',t:'Mak saya kena ke pekan untuk jumpa doktor. Kita perlukan klinik.',c:()=>cnt('klinik'),a:1,r:700,e:()=>pop()>=8},
- {id:'lembu',t:'Susu lembu segar mesti sedap. Bela lembu, Tok!',c:()=>cnt('lembu'),a:1,r:300,e:()=>pop()>=5},
+ {id:'kedai',t:'Kampung kita perlukan kedai runcit. Susah nak beli gula dan minyak!',c:()=>cnt('kedai'),a:1,r:300,e:()=>cnt('kedai')<1+Math.floor(pop()/12)},
+ {id:'warung',t:'Teringin nak minum teh tarik petang-petang. Bina satu lagi warung, Tok!',c:()=>cnt('warung'),a:1,r:250,e:()=>cnt('warung')<1+Math.floor(pop()/10)},
+ {id:'cili',t:'Harga cili mahal sekarang. Tanamlah {n} petak cili lagi.',c:()=>crops('cili'),a:2,r:150,e:()=>crops('cili')<2+Math.floor(pop()/4)},
+ {id:'padi',t:'Beras makin mahal. Tambah {n} petak padi lagi.',c:()=>crops('padi'),a:2,r:180,e:()=>crops('padi')<2+Math.floor(pop()/3)},
+ {id:'ayam',t:'Kalau ada satu lagi reban ayam, senang dapat telur setiap hari.',c:()=>cnt('ayam'),a:1,r:200,e:()=>cnt('ayam')<1+Math.floor(pop()/8)},
+ {id:'kelapa',t:'Panas betul kampung ni. Tanam {n} pokok kelapa lagi.',c:()=>cnt('kelapa'),a:3,r:150,e:()=>cnt('kelapa')+cnt('pokok')<pop()+3},
+ {id:'lampu',t:'Jalan gelap waktu malam. Pasang {n} lampu jalan lagi.',c:()=>cnt('lampu'),a:2,r:180,e:()=>cnt('lampu')<1+Math.floor(cnt('jalan')/8)},
+ {id:'jalan',t:'Jalan tanah becak bila hujan. Turap {n} petak jalan lagi.',c:()=>cnt('jalan'),a:5,r:200,e:()=>cnt('jalan')<houses()*4+tilesOf(o=>CAT[o.k].c==='kem').length*2},
+ {id:'rumah',t:'Sepupu saya nak pindah ke sini. Boleh bina satu rumah lagi?',c:()=>houses(),a:1,r:300,e:()=>pop()>=cap()-1},
+ {id:'wakaf',t:'Tak ada tempat nak berbual petang-petang. Bina sebuah wakaf.',c:()=>cnt('wakaf'),a:1,r:200,e:()=>cnt('wakaf')<1+Math.floor(pop()/15)},
+ {id:'bunga',t:'Cantik kalau ada bunga kertas tepi jalan. Tanam {n} pokok bunga.',c:()=>cnt('bunga'),a:3,r:120,e:()=>cnt('bunga')<2+Math.floor(pop()/3)},
+ {id:'sekolah',t:'Anak-anak kena berjalan jauh ke sekolah. Bina sekolah di kampung kita.',c:()=>cnt('sekolah'),a:1,r:800,e:()=>pop()>=6&&cnt('sekolah')<Math.ceil(pop()/25)},
+ {id:'bomba',t:'Rumah kayu senang terbakar. Kampung kita perlukan Balai Bomba, Tok!',c:()=>cnt('bomba'),a:1,r:500,e:()=>pop()>=6&&!cnt('bomba')},
+ {id:'polis',t:'Saya risau malam-malam. Binalah Balai Polis supaya kampung lebih selamat.',c:()=>cnt('polis'),a:1,r:500,e:()=>pop()>=6&&!cnt('polis')},
+ {id:'hospital',t:'Hospital paling dekat jauh di bandar. Kita perlukan hospital sendiri.',c:()=>cnt('hospital'),a:1,r:700,e:()=>pop()>=9&&!cnt('hospital')},
+ {id:'lapangan',t:'Saudara saya dari jauh susah nak datang. Kalau ada lapangan terbang, mesti ramai pelancong!',c:()=>cnt('lapangan'),a:1,r:1500,e:()=>pop()>=14&&!cnt('lapangan')},
+ {id:'klinik',t:'Mak saya kena ke pekan untuk jumpa doktor. Kita perlukan klinik.',c:()=>cnt('klinik'),a:1,r:700,e:()=>pop()>=8&&cnt('klinik')<Math.ceil(pop()/30)},
+ {id:'lembu',t:'Susu lembu segar mesti sedap. Bela lembu, Tok!',c:()=>cnt('lembu'),a:1,r:300,e:()=>pop()>=5&&cnt('lembu')<1+Math.floor(pop()/15)},
  {id:'pencawang',t:'Rumah kami gelap waktu malam. Kampung perlukan pencawang elektrik!',c:()=>cnt('pencawang'),a:1,r:350,e:()=>{const v=cover();return v.n>v.E.size}},
  {id:'jalanrumah',t:'Rumah kami tiada jalan, Tok! Kami tak boleh keluar. Sambungkan jalan ke sebelah rumah kami.',c:()=>{const occ=new Set(S.res.map(r=>r.home));let n=0;for(const h of occ)if(door(h)>=0)n++;return n},a:1,r:200,e:()=>noRoadHomes()>0},
  {id:'tangki',t:'Penat angkut air dari sungai setiap pagi. Binalah tangki air, Tok.',c:()=>cnt('tangki'),a:1,r:300,e:()=>{const v=cover();return v.n>v.A.size}}
@@ -1115,12 +1115,14 @@ function newDay(){
   const free=S.res.filter(r=>!S.req.some(q=>q.by===r.n));
   const up=INST.find(f=>f.s>S.day&&f.s-S.day<=10&&FD[f.id].f&&!cnt(FD[f.id].f));
   if(up&&free.length&&!S.req.some(q=>q.kind===FD[up.id].f)){const F=FD[up.id],r=free[Math.floor(Math.random()*free.length)];S.req.push({id:'f-'+up.id,kind:F.f,by:r.n,t:`${F.n} lagi ${up.s-S.day} hari! Kita perlukan ${CAT[F.f].n} untuk meraikannya.`,target:1,r:400})}
-  else if(free.length){const opts=REQ.filter(q=>!S.req.some(a=>a.id===q.id)&&(!q.e||q.e()));if(opts.length){const q=opts[Math.floor(Math.random()*opts.length)],r=free[Math.floor(Math.random()*free.length)];S.req.push({id:q.id,by:r.n,t:q.t.replace('{n}',q.a),target:q.c()+q.a,r:q.r})}}
+  else if(free.length){const opts=REQ.filter(q=>!S.req.some(a=>a.id===q.id||(a.kind&&a.kind===q.id))&&!((S.reqCd||{})[q.id]>S.day)&&(!q.e||q.e()));if(opts.length){const q=opts[Math.floor(Math.random()*opts.length)],r=free[Math.floor(Math.random()*free.length)];S.req.push({id:q.id,by:r.n,t:q.t.replace('{n}',q.a),target:q.c()+q.a,r:q.r})}}
  }
  festCheck();
 }
 function checkReq(){
- S.req=S.req.filter(q=>{if(reqCount(q)>=q.target){S.money+=q.r;S.boost+=4;const r=q.veh&&S.res.find(x=>x.n===q.by);if(r){r.veh=q.veh;toast(`${q.by} membeli ${VEH[q.veh].n.toLowerCase()} baharu! +${rm(q.r)}`)}else toast(`Permintaan ${q.by} selesai! +${rm(q.r)}`);return false}return true});
+ S.reqCd=S.reqCd||{};
+ S.req=S.req.filter(q=>{if(reqCount(q)>=q.target){S.reqCd[q.id]=S.day+6;if(q.kind)S.reqCd[q.kind]=S.day+6;S.money+=q.r;S.boost+=4;const r=q.veh&&S.res.find(x=>x.n===q.by);if(r){r.veh=q.veh;toast(`${q.by} membeli ${VEH[q.veh].n.toLowerCase()} baharu! +${rm(q.r)}`)}else toast(`Permintaan ${q.by} selesai! +${rm(q.r)}`);return false}return true});
+ S.req=S.req.filter(q=>{if(q.at==null)q.at=S.day;if(S.day-q.at>12){S.reqCd[q.id]=S.day+8;return false}const t=REQ.find(r=>r.id===q.id);if(t&&t.e&&!t.e())return false;if(q.kind&&String(q.id).startsWith('s-')&&cnt(q.kind))return false;if(q.veh){const r=S.res.find(x=>x.n===q.by);if(!r||r.veh)return false}if(!S.res.some(r=>r.n===q.by))return false;return true});
 }
 function festCheck(){
  for(const f of INST){const key=f.id+'@'+f.s;if(f.s<=S.day&&S.day<f.s+f.len&&!S.seen.includes(key)){S.seen.push(key);startFest(f)}}

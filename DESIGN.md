@@ -55,6 +55,12 @@ Bila permintaan ditunaikan, NPC membeli kenderaan dan pemain dapat RM 250. Jika 
 
 Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **Sederhana** atau **Tinggi** (×1.5, kegembiraan −8) dalam menu Penduduk. Setiap pagi jumlah kutipan setiap bangunan terapung di atasnya.
 
+## Logik permintaan penduduk
+
+- Penduduk hanya meminta sesuatu yang memang kurang ikut saiz kampung. Contohnya: sekolah 1 bagi setiap 25 penduduk, klinik 1 bagi setiap 30, kedai 1 + 1 bagi setiap 12, warung 1 + 1 bagi setiap 10, dan rumah hanya bila rumah hampir penuh. Balai Bomba, Balai Polis, Hospital dan Lapangan Terbang cukup satu.
+- Permintaan yang tak lagi perlu (contohnya bangunan dah cukup, atau peminta dah berpindah) dibuang sendiri.
+- Permintaan yang tak ditunaikan dalam 12 hari luput. Selepas permintaan selesai atau luput, perkara yang sama tidak diminta lagi selama 6 hingga 8 hari.
+
 ## Masalah harian
 
 Setiap hari, pada waktu rawak antara pagi dan petang, satu masalah berlaku. Kad merah muncul di atas peta dengan kiraan masa (30–45 saat sebenar), bilangan ancaman dan butang **Cari**. **Tiada bonus duit**: ganjaran untuk pemain akan direka semula kemudian.
