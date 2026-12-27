@@ -56,6 +56,18 @@ Bila permintaan ditunaikan, NPC membeli kenderaan dan pemain dapat RM 250. Jika 
 
 Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **Sederhana** atau **Tinggi** (×1.5, kegembiraan −8) dalam menu Penduduk. Setiap pagi jumlah kutipan setiap bangunan terapung di atasnya.
 
+## Acara permainan (kampung berhenti)
+
+Pada hari acara, seluruh kampung berhenti: masa, penduduk, kenderaan, pelancong, masalah harian dan watak pemain semuanya beku. Satu permainan kecil muncul dan mesti diselesaikan sebelum permainan kampung boleh diteruskan. Kalau game ditutup ketika acara, acara akan muncul semula bila dibuka. Acara ditanda dalam Kalendar (bahagian "Acara permainan"), dengan butang Langkau.
+
+### Hari Kuda (setiap 15 haribulan)
+
+- Lumba kuda 600 m menentang tiga kuda: Kilat (laju di awal, kemudian letih), Bayu (sekata) dan Mawar (memecut di hujung).
+- Butang **Laju** dan **Perlahan** (atau anak panah papan kekunci) menukar kelajuan sasaran antara 6 dan 20 m/s. Tekan lama untuk ubah berterusan.
+- **Tenaga:** pulih bila perlahan, kekal hampir sama sekitar 15 m/s, dan habis dengan cepat dalam zon merah (lebih 17 m/s). Bila tenaga habis, kuda letih dan dihadkan pada 8 m/s sehingga tenaga pulih ke 40.
+- Strategi terbaik: kekal sekitar 15–16 m/s, kemudian pecut pada 40–100 m terakhir.
+- Hadiah: johan RM 1,000 dan kegembiraan +5, naib johan RM 500 dan kegembiraan +2, ketiga RM 200.
+
 ## Muzik latar
 
 Lagu tema (19 saat, `assets/muzik-latar.mp3`) dimainkan berulang tanpa henti. Lagu ini dibenamkan dalam `index.html` supaya game kekal satu fail. Pelayar tidak membenarkan bunyi sebelum pengguna menyentuh skrin, jadi muzik bermula pada sentuhan pertama. Muzik berhenti bila aplikasi atau tab ditutup ke latar, dan boleh disenyapkan di **Penduduk → Muzik latar**.

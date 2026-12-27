@@ -114,6 +114,17 @@ nav button.on{color:var(--gold);background:var(--chrome2)}
 .evbt{display:flex;gap:8px;flex-wrap:wrap}.evbt button{min-height:40px;border-radius:10px;padding:0 14px;font-weight:800;background:rgba(255,255,255,.2);color:#fff}
 body.sh #toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 16px)}
 input[type=text]{font:inherit;font-size:16px;width:100%;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}
+#mini{position:fixed;inset:0;z-index:8;display:none;flex-direction:column;background:#2a1a1d;color:#fff;touch-action:none}
+#mini.on{display:flex}
+#mini .mhd{padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:var(--chrome);display:flex;align-items:baseline;gap:10px}
+#mini .mhd b{font-family:"Baloo 2",sans-serif;font-size:22px}#mini .mhd span{font-weight:700;opacity:.85;font-size:13px}
+#mcv{flex:1;width:100%;min-height:0;display:block}
+#mini .mctl{display:flex;gap:12px;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.mbtn{flex:1;min-height:88px;border-radius:20px;color:#fff;font-weight:800;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.mbtn.up{background:#2e8b57}.mbtn.dn{background:#b5452f}.mbtn.on{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35);filter:brightness(1.15)}
+.mbtn svg{width:36px;height:36px}
+#mpan{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(20,6,10,.55)}
+#mpan.on{display:flex}#mpan .mc{max-height:100%;overflow:auto}
 @media(prefers-reduced-motion:reduce){.sheet{transition:none}}
 </style>
 </head>
@@ -147,6 +158,9 @@ input[type=text]{font:inherit;font-size:16px;width:100%;min-height:44px;border-r
 </nav>
 <div class="veil" id="veil"></div>
 <section class="sheet" id="sheet" aria-modal="true" role="dialog"><div class="sh"><h2 id="shT"></h2><button class="x" id="shX" aria-label="Tutup">×</button></div><div class="sb" id="shB"></div></section>
+<div id="mini"><div class="mhd"><b>Hari Kuda</b><span>Kampung berhenti sementara</span></div><canvas id="mcv"></canvas>
+<div class="mctl"><button class="mbtn dn" id="mDn" aria-label="Perlahan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>Perlahan</button><button class="mbtn up" id="mUp" aria-label="Laju"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg>Laju</button></div>
+<div id="mpan"><div class="mc" id="mpB"></div></div></div>
 <div class="modal" id="modal"><div class="mc"><div class="mh" id="mH"></div><div class="mb" id="mB"></div></div></div>
 <div id="toast"></div>
 
@@ -1178,7 +1192,7 @@ function collect(i,auto){
  if(!auto)toast(msg.trim());addXP(4,'tani');
 }
 function newDay(){
- S.day++;S.boost=Math.max(0,S.boost-1);S.pen=Math.max(0,(S.pen||0)-1);S.evAt=.28+Math.random()*.3;S.evD=S.day;
+ S.day++;if(!quiet){const m=miniOn(S.day)[0];if(m&&S.miniD!==S.day)S.pendMini={id:m.id,d:S.day}}S.boost=Math.max(0,S.boost-1);S.pen=Math.max(0,(S.pen||0)-1);S.evAt=.28+Math.random()*.3;S.evD=S.day;
  const haji=isOn('haji');
  for(const i in S.o){const o=S.o[i],C=CAT[o.k];
   if(o.crop)o.age++;
@@ -1805,11 +1819,12 @@ function calSheet(){
  const first=new Date(Date.UTC(Yr,M,1)).getUTCDay(),nd=new Date(Date.UTC(Yr,M+1,0)).getUTCDate();
  let cells=HARI.map(h=>`<div class="h">${h.slice(0,2)}</div>`).join('')+'<div class="d e"></div>'.repeat(first);
  const inMonth=[];
- for(let k=1;k<=nd;k++){const i=di(Yr,M+1,k),fs=festOn(i);cells+=`<div class="d${i===S.day?' today':''}">${k}${fs.map(f=>`<i style="background:${FD[f.id].col}"></i>`).slice(0,2).join('')}</div>`;for(const f of fs)if(!inMonth.includes(f))inMonth.push(f)}
+ for(let k=1;k<=nd;k++){const i=di(Yr,M+1,k),fs=festOn(i);cells+=`<div class="d${i===S.day?' today':''}">${k}${fs.map(f=>`<i style="background:${FD[f.id].col}"></i>`).slice(0,2).join('')}${miniOn(i).map(q=>`<i style="background:${q.col}"></i>`).join('')}</div>`;for(const f of fs)if(!inMonth.includes(f))inMonth.push(f)}
  const up=INST.filter(f=>f.s+f.len>S.day).slice(0,8);
  const fd=f=>{const a=dateOf(f.s);return `${a.getUTCDate()} ${BULAN[a.getUTCMonth()]} ${a.getUTCFullYear()}`};
  sheet('Kalendar',`<div class="calnav"><button class="x" data-act="cal:-1" aria-label="Bulan sebelum">‹</button><b>${BULAN[M]} ${Yr}</b><button class="x" data-act="cal:1" aria-label="Bulan seterusnya">›</button></div><div class="cal">${cells}</div>
  ${inMonth.length?`<div class="lbl" style="margin-top:12px">Bulan ini</div>${inMonth.map(f=>`<div class="row"><span class="dot" style="background:${FD[f.id].col}"></span><div class="t"><b>${FD[f.id].n}</b><small>${fd(f)}${f.ap?' (anggaran)':''}</small></div></div>`).join('')}`:''}
+ ${(()=>{const q=nextMini();if(!q)return '';const a=dateOf(q.i),dl=q.i-S.day;return `<div class="lbl" style="margin-top:14px">Acara permainan</div><div class="row"><span class="dot" style="background:${q.m.col}"></span><div class="t"><b>${q.m.n}</b><small>${a.getUTCDate()} ${BULAN[a.getUTCMonth()]} ${a.getUTCFullYear()} · ${dl<=0?'hari ini':'lagi '+dl+' hari'} · setiap 15 haribulan</small></div>${dl>0?`<button class="btn alt" data-act="skip:${q.i}">Langkau</button>`:''}</div>`})()}
  <div class="lbl" style="margin-top:14px">Akan datang</div>${up.map((f,k)=>{const dl=f.s-S.day;return `<div class="row"><span class="dot" style="background:${FD[f.id].col}"></span><div class="t"><b>${FD[f.id].n}</b><small>${fd(f)}${f.ap?' (anggaran)':''} · ${dl<=0?'sedang berlangsung':'lagi '+dl+' hari'}</small></div>${dl>0&&k<3?`<button class="btn alt" data-act="skip:${f.s}">Langkau</button>`:''}</div>`}).join('')}
  <p class="note">Tarikh Hari Raya, Ramadan, Thaipusam, Wesak dan Deepavali bergantung pada kalendar bulan, jadi ditanda anggaran. Langkau mempercepat masa; tanaman dan ternakan terus berjalan.</p>`,'cal');
 }
@@ -1949,6 +1964,134 @@ function musStop(){if(mSrc){try{mSrc.stop()}catch(e){}mSrc.disconnect();mSrc=nul
 for(const ev of['pointerdown','touchend','click','keydown'])addEventListener(ev,musStart,{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(!actx)return;if(document.hidden)actx.suspend();else if(S.mus!==0)actx.resume()});
 
+/* ---------- acara permainan: Hari Kuda ---------- */
+const MINI=[{id:'kuda',n:'Hari Kuda',col:'#8a5a2b',on:i=>dateOf(i).getUTCDate()===15}];
+const miniOn=i=>MINI.filter(m=>m.on(i));
+const nextMini=()=>{for(let i=S.day;i<S.day+40;i++){const m=miniOn(i)[0];if(m&&!(i===S.day&&S.miniD===i))return {m,i}}return null};
+let mini=null,mHold=null;
+const simOn=()=>S.speed&&S.intro&&!$('modal').classList.contains('on')&&!mini&&!S.pendMini;
+const KL=600,KPRIZE=[1000,500,200,0],KJOY=[5,2,0,0];
+const KAI=[
+ {n:'Kilat',silk:'#2f6db5',coat:'#5a3a22',ai:(x,s)=>KL-x<100&&s>30?19:(s>25?17:13.5)},
+ {n:'Bayu',silk:'#3aa05a',coat:'#c8a070',ai:x=>KL-x<90?19:14.7},
+ {n:'Mawar',silk:'#e86fa5',coat:'#2b211c',ai:x=>KL-x<220?18.5:14.6}
+];
+const kStam=v=>8-.18*(v-8)**2;
+function startMini(){
+ closeSheet();setTool(null);sel=null;
+ const youN=S.me&&S.me.made&&S.me.n?S.me.n:'Anda';
+ const hs=KAI.map((a,k)=>({...a,lane:k,x:0,v:0,st:100,tired:false,fin:null,gp:Math.random()*6,rnd:.975+Math.random()*.03,num:k+1}));
+ hs.push({n:youN,silk:'#f4b73b',coat:'#8b4a1e',lane:3,x:0,v:0,st:100,tired:false,fin:null,gp:0,me:true,num:4});
+ mini={id:S.pendMini.id,ph:'intro',t:0,cd:0,tg:12,hs,you:hs[3]};
+ $('mini').classList.add('on');miniResize();
+ kPanel(`<div class="mh" style="background:#8a5a2b"><img src="${kThumb()}" alt=""><h2>Hari Kuda</h2></div><div class="mb">
+ <p>Hari ini kampung mengadakan perlumbaan kuda. Semua kerja kampung berhenti sehingga perlumbaan tamat.</p>
+ <div class="eff">Tekan <b>Laju</b> dan <b>Perlahan</b> untuk kawal kelajuan kuda. Zon merah menghabiskan tenaga dengan cepat. Bila tenaga habis, kuda letih dan jadi perlahan. Simpan tenaga untuk memecut di hujung!</div>
+ <p style="margin-top:10px">Hadiah: tempat pertama ${rm(KPRIZE[0])}, kedua ${rm(KPRIZE[1])}, ketiga ${rm(KPRIZE[2])}.</p>
+ <button class="btn" style="width:100%" data-mini="go">Mula lumba</button></div>`);
+}
+function kPanel(h){$('mpB').innerHTML=h;$('mpan').classList.add('on')}
+function kThumb(){return thumb('kudaT',()=>{c.fillStyle='rgba(0,0,0,0)';kHorse(46,82,92,'#8b4a1e','#f4b73b',1.2,false,4)},96,96)}
+function miniResize(){const k=$('mcv'),r=k.getBoundingClientRect(),d=devicePixelRatio||1;k.width=Math.max(1,r.width*d);k.height=Math.max(1,r.height*d);if(mini){mini.W=r.width;mini.H=r.height;mini.d=d}}
+function kSpeed(dl){if(!mini||mini.ph!=='race')return;mini.tg=Math.max(6,Math.min(20,mini.tg+dl))}
+function kUpd(dt){
+ const m=mini;if(!m)return;
+ if(m.ph==='count'){m.cd-=dt;if(m.cd<=0){m.ph='race';m.t=0}return}
+ if(m.ph!=='race'&&m.ph!=='end')return;
+ m.t+=dt;
+ for(const h of m.hs){
+  let tg=h.me?m.tg:h.ai(h.x,h.st)*h.rnd;
+  if(h.fin!=null)tg=Math.min(tg,7);if(h.tired)tg=Math.min(tg,8);
+  h.v=tg>h.v?Math.min(tg,h.v+6*dt):Math.max(tg,h.v-8*dt);
+  h.st=Math.min(100,h.st+kStam(h.v)*dt);
+  if(h.st<=0){h.st=0;if(!h.tired&&h.me&&h.fin==null)toast('Kuda anda letih! Perlahankan untuk pulih.');h.tired=true}
+  if(h.tired&&h.st>=40)h.tired=false;
+  h.x+=h.v*dt;h.gp+=h.v*dt*.85;
+  if(h.fin==null&&h.x>=KL)h.fin=m.t-(h.x-KL)/Math.max(h.v,1);
+ }
+ if(m.ph==='race'&&m.you.fin!=null){m.ph='end';m.et=0}
+ if(m.ph==='end'){m.et+=dt;if(m.et>1.5&&!m.shown){m.shown=1;kResult()}}
+}
+function kRank(){const m=mini;return [...m.hs].map(h=>({h,t:h.fin!=null?h.fin:m.t+(KL-h.x)/Math.max(h.v,8)})).sort((a,b)=>a.t-b.t)}
+function kResult(){
+ const R=kRank(),pl=R.findIndex(r=>r.h.me),pz=KPRIZE[pl];mini.place=pl;
+ const ttl=['Johan!','Naib johan!','Tempat ketiga','Tempat keempat'][pl];
+ kPanel(`<div class="mh" style="background:${pl===0?'#c48c14':'#8a5a2b'}"><img src="${kThumb()}" alt=""><h2>${ttl}</h2></div><div class="mb">
+ <div class="bk">${R.map((r,k)=>`<span>${k+1}. ${esc(r.h.n)}${r.h.me?' (anda)':''}</span><span>${r.t.toFixed(2)} s</span>`).join('')}</div>
+ <div class="eff" style="margin-top:10px">${pz?`Hadiah ${rm(pz)}${KJOY[pl]?` dan kegembiraan +${KJOY[pl]}`:''}.`:'Tiada hadiah kali ini. Cuba lagi pada Hari Kuda akan datang!'}</div>
+ <button class="btn" style="width:100%;margin-top:12px" data-mini="end">Teruskan</button></div>`);
+}
+function endMini(){
+ const pl=mini.place??3,pz=KPRIZE[pl];
+ if(pz){S.money+=pz;flashMoney()}S.boost+=KJOY[pl];
+ S.miniD=S.pendMini?S.pendMini.d:S.day;S.pendMini=null;mini=null;
+ $('mini').classList.remove('on');$('mpan').classList.remove('on');
+ toast(pz?`Hadiah lumba kuda ${rm(pz)}!`:'Kampung kembali seperti biasa.');hud(true);save();
+}
+function kHorse(x,y,s,coat,silk,ph,mv,num){
+ const b=mv?-Math.abs(Math.sin(ph))*s*.04:0,dk='rgba(0,0,0,.28)';
+ ell(x,y,s*.34,s*.05,'rgba(0,0,0,.22)');
+ const leg=(hx,o,front)=>{const a=mv?Math.sin(ph+o)*.7:0,L=s*.3,kx=hx+Math.sin(a)*L*.5,ky=y-s*.3+b+Math.cos(a)*L*.5;
+  c.strokeStyle=coat;c.lineWidth=s*.045;c.lineCap='round';c.beginPath();c.moveTo(hx,y-s*.36+b);c.lineTo(kx,ky);const fx=kx+Math.sin(a+(front?-.6:.6)*(mv?1:0))*L*.5,fy=Math.min(y,ky+L*.5);c.lineTo(fx,fy);c.stroke();rect(fx-s*.025,fy-s*.025,s*.05,s*.03,'#1b1b1b')};
+ c.save();c.globalAlpha=.75;leg(x-s*.2,Math.PI,false);leg(x+s*.17,0,true);c.restore();
+ c.strokeStyle='#2a1a12';c.lineWidth=s*.05;c.lineCap='round';c.beginPath();c.moveTo(x-s*.28,y-s*.47+b);c.quadraticCurveTo(x-s*.42,y-s*.46+b,x-s*.44,y-s*.3+b+(mv?Math.sin(ph*2)*s*.03:0));c.stroke();
+ ell(x,y-s*.44+b,s*.3,s*.12,coat);
+ c.fillStyle=coat;c.beginPath();c.moveTo(x+s*.16,y-s*.5+b);c.lineTo(x+s*.33,y-s*.74+b);c.lineTo(x+s*.4,y-s*.66+b);c.lineTo(x+s*.27,y-s*.4+b);c.fill();
+ ell(x+s*.42,y-s*.7+b,s*.1,s*.05,coat,.55);
+ c.fillStyle=coat;c.beginPath();c.moveTo(x+s*.33,y-s*.76+b);c.lineTo(x+s*.35,y-s*.84+b);c.lineTo(x+s*.38,y-s*.75+b);c.fill();
+ line(x+s*.18,y-s*.53+b,x+s*.33,y-s*.77+b,'#2a1a12',s*.03);circ(x+s*.41,y-s*.72+b,s*.012,'#111');
+ leg(x-s*.16,Math.PI+1.4,false);leg(x+s*.21,1.4,true);
+ rect(x-s*.12,y-s*.55+b,s*.2,s*.08,'#f4f1ea');rect(x-s*.12,y-s*.55+b,s*.2,s*.015,silk);
+ if(num){c.fillStyle='#1b1b1b';c.font=`800 ${Math.round(s*.07)}px Nunito,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(num,x-s*.02,y-s*.505+b)}
+ const jy=y-s*.62+b;line(x-s*.02,jy+s*.06,x+s*.06,jy+s*.1,'#2b2b2b',s*.05);
+ ell(x+s*.04,jy-s*.02,s*.1,s*.055,silk,-.35);
+ line(x+s*.1,jy-s*.03,x+s*.3,jy-s*.08,silk,s*.03);line(x+s*.3,jy-s*.08,x+s*.4,y-s*.7+b,'#2a1a12',1.2);
+ circ(x+s*.14,jy-s*.1,s*.05,'#d9a47c');c.fillStyle=silk;c.beginPath();c.arc(x+s*.14,jy-s*.115,s*.055,Math.PI,0);c.fill();rect(x+s*.14,jy-s*.12,s*.08,s*.015,silk);
+}
+function kDraw(){
+ const m=mini;if(!m||!m.W)return;const k=$('mcv'),old=c;c=k.getContext('2d');c.setTransform(m.d,0,0,m.d,0,0);
+ const W=m.W,H=m.H,you=m.you,ppm=W/34,cam=you.x-W*.3/ppm,t=env.t;
+ const g=c.createLinearGradient(0,0,0,H*.32);g.addColorStop(0,'#8fd3ff');g.addColorStop(1,'#d8f1ff');c.fillStyle=g;c.fillRect(0,0,W,H*.32);
+ for(let k=0;k<3;k++){const px=((-cam*ppm*.15+k*W*.5)%(W*1.5)+W*1.5)%(W*1.5)-W*.25;ell(px,H*.31,W*.35,H*.09,'#7fb069')}
+ const gy=H*.2,gw=W*.9;for(let k=-1;k<3;k++){const px=((-cam*ppm*.45+k*gw)%gw+gw)%gw-gw*.5+k*0;
+  rect(px,gy,gw*.8,H*.11,'#e9dcc4');c.fillStyle='#7a1f2e';c.beginPath();c.moveTo(px-6,gy);c.lineTo(px+gw*.4,gy-H*.05);c.lineTo(px+gw*.8+6,gy);c.fill();
+  for(let r=0;r<3;r++)for(let q=0;q<22;q++){const cx=px+8+q*(gw*.8-16)/21,cy=gy+H*.025+r*H*.028+Math.sin(t*6+q+r)*(m.ph==='race'?1.5:0);circ(cx,cy,3.2,['#d64545','#2f8fce','#f2b134','#3aa05a','#8e5bd0','#f1c9a5'][(q*7+r*3)%6])}}
+ const t0=H*.32,t1=H*.82,lh=(t1-t0-H*.04)/4;
+ rect(0,t0,W,t1-t0,'#c4935a');rect(0,t1,W,H-t1,'#5c9e4a');
+ for(let l=0;l<=4;l++)rect(0,t0+H*.02+l*lh,W,1.5,'rgba(255,255,255,.35)');
+ for(let p=Math.floor(cam/4)*4;p<cam+W/ppm+4;p+=4){const sx=(p-cam)*ppm;rect(sx-2,t0-H*.035,4,H*.045,'#fff');rect(sx-2,t1-H*.005,4,H*.03,'#fff')}
+ rect(0,t0-H*.03,W,4,'#fff');rect(0,t1+H*.008,W,4,'#fff');
+ for(let p=100;p<KL;p+=100){const sx=(p-cam)*ppm;if(sx<-60||sx>W+60)continue;rect(sx-1.5,t0-H*.09,3,H*.06,'#5a3a22');c.fillStyle='#fff';c.beginPath();c.roundRect(sx-22,t0-H*.12,44,22,6);c.fill();c.fillStyle='#7a1f2e';c.font='800 12px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText((KL-p)+' m',sx,t0-H*.12+11)}
+ const fx=(KL-cam)*ppm;if(fx>-40&&fx<W+40){const sq=10;for(let yy=t0;yy<t1;yy+=sq)for(let q=0;q<2;q++)rect(fx+q*sq-sq,yy,sq,sq,((yy-t0)/sq+q)%2<1?'#fff':'#1b1b1b');rect(fx-sq-4,t0-H*.14,4,H*.14,'#7a1f2e');rect(fx+sq,t0-H*.14,4,H*.14,'#7a1f2e');rect(fx-sq-4,t0-H*.15,2*sq+8,H*.03,'#7a1f2e');c.fillStyle='#fff';c.font='800 11px Nunito,sans-serif';c.textAlign='center';c.fillText('TAMAT',fx,t0-H*.135)}
+ const sx0=(0-cam)*ppm;if(sx0>-20&&sx0<W+20)rect(sx0-2,t0,4,t1-t0,'#fff');
+ const hs=[...m.hs].sort((a,b)=>a.lane-b.lane),s=lh*1.05;
+ for(const h of hs){const ly=t0+H*.02+(h.lane+1)*lh-lh*.12,sx=(h.x-cam)*ppm;
+  if(sx>W+s*.3||sx<-s*.5){const right=sx>0,dm=Math.round(h.x-you.x);c.fillStyle=h.silk;c.beginPath();c.roundRect(right?W-86:6,ly-lh*.55,80,24,12);c.fill();c.fillStyle='#fff';c.font='800 12px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(`${right?'':'‹ '}${h.n} ${dm>0?'+':''}${dm}m${right?' ›':''}`,right?W-46:46,ly-lh*.55+12);continue}
+  kHorse(sx,ly,s,h.coat,h.silk,h.gp,h.v>.3,h.num);
+  if(h.me){c.fillStyle='rgba(196,140,20,.95)';c.font='800 11px Nunito,sans-serif';const w=c.measureText(h.n).width+14;c.beginPath();c.roundRect(sx-w/2,ly-s*.98,w,18,9);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(h.n,sx,ly-s*.98+9);if(h.tired&&Math.sin(t*10)>0){c.fillStyle='#b3261e';c.font='800 13px Nunito,sans-serif';c.fillText('Letih!',sx,ly-s*1.1)}}
+ }
+ const px=14,pw=W-28;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.roundRect(8,8,W-16,46,12);c.fill();
+ rect(px,22,pw,4,'rgba(255,255,255,.5)');rect(px+pw-2,14,4,20,'#fff');
+ for(const h of [...m.hs].sort((a,b)=>a.me-b.me)){const q=px+Math.min(1,h.x/KL)*pw;circ(q,24,h.me?7:5,h.silk);if(h.me){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(q,24,7,0,7);c.stroke()}}
+ const R=kRank(),pl=R.findIndex(r=>r.h.me)+1;c.fillStyle='#fff';c.font='800 13px Nunito,sans-serif';c.textBaseline='middle';c.textAlign='left';c.fillText(`Kedudukan ${pl}/4`,px,44);c.textAlign='right';c.fillText(`Baki ${Math.max(0,Math.round(KL-you.x))} m · ${m.t.toFixed(1)} s`,px+pw,44);
+ const by=t1+H*.05,bw=W-28,bh=12,mx=20;
+ c.textAlign='left';c.fillStyle='#fff';c.font='800 12px Nunito,sans-serif';c.fillText(`Kelajuan ${you.v.toFixed(1)} m/s`,14,by-8);
+ const z=(a,b2,col)=>rect(14+a/mx*bw,by,(b2-a)/mx*bw,bh,col);z(0,15,'#2e8b57');z(15,17,'#e0a800');z(17,20,'#b3261e');
+ rect(14,by,you.v/mx*bw,bh,'rgba(255,255,255,.55)');const tx=14+m.tg/mx*bw;c.fillStyle='#fff';c.beginPath();c.moveTo(tx,by-1);c.lineTo(tx-6,by-9);c.lineTo(tx+6,by-9);c.fill();rect(tx-1.5,by,3,bh,'#fff');
+ const sy=by+bh+22;c.fillStyle='#fff';c.fillText('Tenaga',14,sy-8);rect(14,sy,bw,bh,'rgba(0,0,0,.35)');rect(14,sy,bw*you.st/100,bh,you.tired?'#b3261e':you.st<30?'#e0a800':'#4fc3f7');
+ if(m.ph==='count'||(m.ph==='race'&&m.t<.8)){const n=m.ph==='count'?Math.ceil(m.cd):0;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.arc(W/2,(t0+t1)/2,48,0,7);c.fill();c.fillStyle=n?'#fff':'#ffe08a';c.font=`800 ${n?54:34}px "Baloo 2",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(n||'Mula!',W/2,(t0+t1)/2+3)}
+ c=old;
+}
+function miniBtn(id,dl){const b=$(id);const stop=()=>{clearInterval(mHold);mHold=null;b.classList.remove('on')};
+ b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');kSpeed(dl);clearInterval(mHold);mHold=setInterval(()=>kSpeed(dl),170)});
+ for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,stop)}
+miniBtn('mUp',1);miniBtn('mDn',-1);
+$('mini').addEventListener('click',e=>{const b=e.target.closest('[data-mini]');if(!b||!mini)return;
+ if(b.dataset.mini==='go'){$('mpan').classList.remove('on');mini.ph='count';mini.cd=3}
+ else if(b.dataset.mini==='end')endMini()});
+addEventListener('keydown',e=>{if(!mini)return;if(e.key==='ArrowUp'||e.key==='ArrowRight'){kSpeed(1);e.preventDefault()}else if(e.key==='ArrowDown'||e.key==='ArrowLeft'){kSpeed(-1);e.preventDefault()}});
+addEventListener('resize',()=>{if(mini)miniResize()});
+
 /* ---------- HUD & gelung ---------- */
 let lastH='';
 function hud(force){
@@ -1966,18 +2109,20 @@ function newGame(){S=fresh();for(const h of[idx(8,10),idx(8,10),idx(8,10),idx(12
 let last=performance.now(),saveT=0;
 function loop(now){
  const dt=Math.min(.1,(now-last)/1000);last=now;env.t=now/1000;
- if(S.speed&&S.intro&&!$('modal').classList.contains('on')){S.time+=dt*S.speed/DAY_SEC;while(S.time>=1){S.time-=1;newDay();hud(true)}}
- for(const n of npcs){n.mv=false;if(S.speed&&S.intro)updNPC(n,dt)}
+ if(simOn()){S.time+=dt*S.speed/DAY_SEC;while(S.time>=1){S.time-=1;newDay();hud(true)}}
+ for(const n of npcs){n.mv=false;if(simOn())updNPC(n,dt)}
+ if(S.pendMini&&!mini&&S.intro&&!$('modal').classList.contains('on'))startMini();
+ if(mini)kUpd(dt);
  for(const f of floats){f.y-=dt*28;f.l-=dt}floats=floats.filter(f=>f.l>0);
  const hr=S.time*24,night=hr<5||hr>20;
  if(night&&['tb','merdeka','cny','deepa','raya'].includes(env.th)&&Math.random()<dt*.9){const cx=VW*(.15+Math.random()*.7),cy=VH*(.1+Math.random()*.3),col=['#ff595e','#ffca3a','#8ac926','#1982c4','#ff8fd8','#ffffff'][Math.floor(Math.random()*6)];for(let k=0;k<34;k++){const a=k/34*6.28,v=40+Math.random()*40;fx.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1.2,col})}}
- if(S.speed&&S.intro&&!$('modal').classList.contains('on')){if(!S.ev&&S.evAt!=null&&S.evD===S.day&&S.time>=S.evAt){S.evAt=null;startEvent()}updEv(dt)}
- if(S.speed&&S.intro&&!$('modal').classList.contains('on')){updSvc(dt);updTourism(dt);updMe(dt)}
- if(S.intro&&!meAsk&&!(S.me&&S.me.made)&&!$('modal').classList.contains('on')&&!shOn){meAsk=true;setTimeout(()=>{if(!shOn&&!(S.me&&S.me.made))meSheet('profil')},700)}
+ if(simOn()){if(!S.ev&&S.evAt!=null&&S.evD===S.day&&S.time>=S.evAt){S.evAt=null;startEvent()}updEv(dt)}
+ if(simOn()){updSvc(dt);updTourism(dt);updMe(dt)}
+ if(S.intro&&!mini&&!S.pendMini&&!meAsk&&!(S.me&&S.me.made)&&!$('modal').classList.contains('on')&&!shOn){meAsk=true;setTimeout(()=>{if(!shOn&&!(S.me&&S.me.made))meSheet('profil')},700)}
  evUI();for(const f of wfx)f.l-=dt;wfx=wfx.filter(f=>f.l>0);
  for(const p of fx){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=40*dt;p.l-=dt*.8}fx=fx.filter(p=>p.l>0);
  if(sel&&shOn!=='npc')sel=null;
- draw();hud();
+ if(mini)kDraw();else draw();hud();
  saveT+=dt;if(saveT>3){saveT=0;save()}
  requestAnimationFrame(loop);
 }
