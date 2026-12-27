@@ -56,6 +56,10 @@ Bila permintaan ditunaikan, NPC membeli kenderaan dan pemain dapat RM 250. Jika 
 
 Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **Sederhana** atau **Tinggi** (×1.5, kegembiraan −8) dalam menu Penduduk. Setiap pagi jumlah kutipan setiap bangunan terapung di atasnya.
 
+## Muzik latar
+
+Lagu tema (19 saat, `assets/muzik-latar.mp3`) dimainkan berulang tanpa henti. Lagu ini dibenamkan dalam `index.html` supaya game kekal satu fail. Pelayar tidak membenarkan bunyi sebelum pengguna menyentuh skrin, jadi muzik bermula pada sentuhan pertama. Muzik berhenti bila aplikasi atau tab ditutup ke latar, dan boleh disenyapkan di **Penduduk → Muzik latar**.
+
 ## Watak pemain
 
 Pemain ada watak sendiri yang mewakili dirinya di kampung. Tetingkap cipta watak muncul secara automatik, atau ketuk butang wajah di atas sebelah kanan.
