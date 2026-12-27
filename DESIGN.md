@@ -19,6 +19,8 @@ Satu hari dalam permainan ialah 45 saat pada kelajuan 1× (boleh 2×, 4× atau j
 | Sistem | Isi |
 |---|---|
 | Rumah | Rumah Kampung, Rumah Teres, Banglo, Rumah Panjang · 8 warna dinding × 6 warna bumbung · naik taraf · roboh |
+| Ubah | Butang **Ubah**: mod Alih (ketuk binaan, ketuk tempat baharu; ketuk binaan lain untuk tukar tempat, percuma, penghuni ikut pindah) dan mod Roboh (pulangan 40%) |
+| Utiliti | Pencawang Elektrik dan Tangki Air, setiap satu menampung 8 bangunan; bangunan tanpa bekalan gelap waktu malam dan menurunkan kegembiraan |
 | Kemudahan | Kedai Runcit, Warung Kopi, Balai Raya, Masjid, Tokong, Kuil, Gereja, Sekolah, Klinik |
 | Tanaman | Padi, Jagung, Cili, Pisang, Durian (tempoh tumbesaran dan harga jual berbeza, tanam semula automatik) |
 | Ternakan | Ayam, Itik, Kambing, Lembu, Kolam Ikan (ketuk untuk jual hasil dan beri makan; lapar jika diabaikan) |
@@ -27,6 +29,18 @@ Satu hari dalam permainan ialah 45 saat pada kelajuan 1× (boleh 2×, 4× atau j
 | Permintaan | NPC minta kedai, jalan, lampu, tanaman dan lain-lain; menjelang perayaan mereka minta rumah ibadat atau balai |
 | Siang dan malam | Langit senja, tingkap dan lampu menyala waktu malam |
 | Kalendar | Paparan bulan, senarai perayaan akan datang, butang langkau masa |
+
+## Pendapatan harian
+
+| Sumber | Kiraan (kadar sederhana) |
+|---|---|
+| Cukai penduduk | RM 4 seorang × faktor kegembiraan |
+| Sewa rumah | Kampung RM 30, Teres RM 50, Banglo RM 90, Rumah Panjang RM 120 sehari, ikut kadar penghunian |
+| Bil elektrik | RM 4 seorang (kedai/warung RM 10) bagi bangunan yang ada bekalan |
+| Bil air | RM 3 seorang (kedai/warung RM 5) bagi bangunan yang ada bekalan |
+| Kedai dan warung | RM 40 + RM 2 seorang penduduk / RM 25 + RM 1.50 seorang |
+
+Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **Sederhana** atau **Tinggi** (×1.5, kegembiraan −8) dalam menu Penduduk. Setiap pagi jumlah kutipan setiap bangunan terapung di atasnya.
 
 ## Perayaan dan kesannya
 

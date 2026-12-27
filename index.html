@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kampungku</title>
-<meta name="claude:search" content="Kampungku ialah permainan membina kampung untuk telefon. Pemain menjadi ketua kampung yang memilih tempat dan rupa rumah, menanam padi dan cili, membela ayam dan lembu, serta menyambut perayaan mengikut kalendar Malaysia bersama penduduk NPC. Gaya kartun berwarna dengan peta jubin yang boleh diseret, mirip permainan simulasi bandar dan pertanian.">
+<meta name="claude:search" content="Kampungku ialah permainan membina kampung untuk telefon. Pemain menjadi ketua kampung yang memilih dan mengalih tempat rumah, mengutip sewa serta bil elektrik dan air, menanam padi, membela ayam dan lembu, serta menyambut perayaan mengikut kalendar Malaysia bersama penduduk NPC. Gaya kartun berwarna dengan peta jubin yang boleh diseret, mirip permainan simulasi bandar dan pertanian.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -37,6 +37,9 @@ main{flex:1;position:relative;overflow:hidden}
 #chipTool.on{display:flex}
 #chipTool span{overflow:hidden;text-overflow:ellipsis}
 #chipTool button{background:var(--chrome);color:#fff;border-radius:999px;min-height:40px;padding:0 16px;font-weight:800}
+#chipTool .seg{display:flex;gap:4px;flex:none}
+#chipTool .seg button{background:var(--card);color:var(--ink);padding:0 12px}
+#chipTool .seg button.on{background:var(--gold);color:#3b0d15}
 nav{background:var(--chrome);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px);z-index:7;position:relative}
 nav button{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#f8d9c6;font-size:12px;font-weight:700}
 nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -102,6 +105,7 @@ nav button.on{color:var(--gold);background:var(--chrome2)}
 .eff{background:var(--card);border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px}
 #toast{position:fixed;left:50%;bottom:calc(132px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(40,10,18,.92);color:#fff;padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:9;pointer-events:none;opacity:0;transition:opacity .2s;max-width:calc(100% - 32px);text-align:center}
 #toast.on{opacity:1}
+body.sh #toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 16px)}
 input[type=text]{font:inherit;font-size:16px;width:100%;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}
 @media(prefers-reduced-motion:reduce){.sheet{transition:none}}
 </style>
@@ -121,7 +125,7 @@ input[type=text]{font:inherit;font-size:16px;width:100%;min-height:44px;border-r
 <div id="fest"></div>
 <main>
   <canvas id="cv" aria-label="Peta kampung"></canvas>
-  <div id="chipTool"><span id="toolTxt"></span><button id="toolOff">Selesai</button></div>
+  <div id="chipTool"><span id="toolTxt"></span><span id="toolModes" class="seg"></span><button id="toolOff">Selesai</button></div>
 </main>
 <nav>
   <button data-nav="bina"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3zM9.5 20v-6h5v6"/></svg>Bina</button>
@@ -130,7 +134,7 @@ input[type=text]{font:inherit;font-size:16px;width:100%;min-height:44px;border-r
   <button data-nav="hias"><svg viewBox="0 0 24 24"><path d="M12 21v-5M12 3l6 8H6zM12 7l7.5 9h-15z"/></svg>Hiasan</button>
   <button data-nav="cal"><svg viewBox="0 0 24 24"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/></svg>Kalendar</button>
   <button data-nav="pen"><svg viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6M16 4.5a3.5 3.5 0 010 6.5M18 14c2 .7 3.5 2.8 3.5 6"/></svg>Penduduk</button>
-  <button data-nav="roboh"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Roboh</button>
+  <button data-nav="ubah"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Ubah</button>
 </nav>
 <div class="veil" id="veil"></div>
 <section class="sheet" id="sheet" aria-modal="true" role="dialog"><div class="sh"><h2 id="shT"></h2><button class="x" id="shX" aria-label="Tutup">×</button></div><div class="sb" id="shB"></div></section>
@@ -155,12 +159,14 @@ function shade(h,p){const n=parseInt(h.slice(1),16),t=p<0?0:255,a=Math.abs(p);co
 
 /* ---------- katalog ---------- */
 const CAT={
- kampung:{c:'rumah',n:'Rumah Kampung',p:600,cap:3,d:'Rumah kayu bertiang dengan tebar layar.'},
- teres:{c:'rumah',n:'Rumah Teres',p:1000,cap:4,d:'Rumah batu moden setingkat.'},
- banglo:{c:'rumah',n:'Banglo',p:2000,cap:5,d:'Dua tingkat untuk keluarga besar.'},
- panjang:{c:'rumah',n:'Rumah Panjang',p:2600,cap:8,d:'Rumah komuniti tradisi Sarawak. Bina bersebelahan supaya bersambung.'},
- kedai:{c:'kem',n:'Kedai Runcit',p:1200,inc:40,d:'Untung RM 40 sehari.'},
- warung:{c:'kem',n:'Warung Kopi',p:800,inc:25,d:'Teh tarik dan nasi lemak. Untung RM 25 sehari.'},
+ kampung:{c:'rumah',n:'Rumah Kampung',p:600,cap:3,rent:30,d:'Rumah kayu bertiang dengan tebar layar.'},
+ teres:{c:'rumah',n:'Rumah Teres',p:1000,cap:4,rent:50,d:'Rumah batu moden setingkat.'},
+ banglo:{c:'rumah',n:'Banglo',p:2000,cap:5,rent:90,d:'Dua tingkat untuk keluarga besar.'},
+ panjang:{c:'rumah',n:'Rumah Panjang',p:2600,cap:8,rent:120,d:'Rumah komuniti tradisi Sarawak. Bina bersebelahan supaya bersambung.'},
+ kedai:{c:'kem',n:'Kedai Runcit',p:1200,inc:40,pp:2,d:'Untung RM 40 sehari, tambah RM 2 bagi setiap penduduk.'},
+ warung:{c:'kem',n:'Warung Kopi',p:800,inc:25,pp:1.5,d:'Teh tarik dan nasi lemak. Untung RM 25 sehari, tambah RM 1.50 bagi setiap penduduk.'},
+ pencawang:{c:'util',n:'Pencawang Elektrik',p:1200,d:'Membekalkan elektrik kepada 8 bangunan (rumah, kedai, warung). Penghuni membayar bil elektrik setiap hari.'},
+ tangki:{c:'util',n:'Tangki Air',p:900,d:'Membekalkan air kepada 8 bangunan (rumah, kedai, warung). Penghuni membayar bil air setiap hari.'},
  balai:{c:'kem',n:'Balai Raya',p:1800,d:'Sambutan Merdeka, Hari Malaysia dan pesta menuai lebih meriah.'},
  masjid:{c:'kem',n:'Masjid',p:3000,d:'Ramadan, Hari Raya, Maulidur Rasul dan Awal Muharram lebih meriah.'},
  tokong:{c:'kem',n:'Tokong',p:2500,d:'Tahun Baru Cina dan Wesak lebih meriah.'},
@@ -240,7 +246,23 @@ const festOn=d=>INST.filter(f=>d>=f.s&&d<f.s+f.len);
 
 /* ---------- keadaan ---------- */
 let quiet=false,S,tool=null,hover=null,npcs=[],fx=[],floats=[],lights=[],sel=null,modalQ=[];
-const env={night:0,th:null,t:0,ram:false};
+const env={night:0,th:null,t:0,ram:false,lit:true};
+const RATE=[.7,1,1.5],RATEH=[5,0,-8],RATEN=['Rendah','Sederhana','Tinggi'];
+const PWR=k=>CAT[k].c==='rumah'||k==='kedai'||k==='warung';
+function cover(){const need=[];for(const k in S.o)if(PWR(S.o[k].k))need.push(+k);need.sort((a,b)=>a-b);const e=cnt('pencawang')*8,a=cnt('tangki')*8;return {E:new Set(need.slice(0,e)),A:new Set(need.slice(0,a)),n:need.length,anyE:e>0}}
+function income(){
+ const cv=cover(),H=happy(),occ={},per={},rs=RATE[S.sewa??1],ts=RATE[S.tarif??1],P=pop();
+ for(const r of S.res)occ[r.home]=(occ[r.home]||0)+1;
+ let sewa=0,elek=0,air=0,niaga=0;
+ for(const k in S.o){const i=+k,o=S.o[k],C=CAT[o.k],n=occ[i]||0;let v=0;
+  if(C.rent&&n){const a=Math.round(C.rent*n/C.cap*rs);sewa+=a;v+=a}
+  if(C.cap?n:C.inc){const e=cv.E.has(i)?Math.round((C.cap?n*4:10)*ts):0,w=cv.A.has(i)?Math.round((C.cap?n*3:5)*ts):0;elek+=e;air+=w;v+=e+w}
+  if(C.inc){const a=Math.round((C.inc+C.pp*P)*((o.k==='kedai'&&isOn('cny'))||(o.k==='warung'&&isOn('ramadan'))?2:1));niaga+=a;v+=a}
+  if(v)per[i]=v;
+ }
+ const cukai=Math.round(P*4*(.5+H/100));
+ return {cukai,sewa,elek,air,niaga,per,tot:cukai+sewa+elek+air+niaga};
+}
 function genGround(){
  let g='';
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
@@ -286,6 +308,10 @@ function happy(parts){
  if(S.boost)P.push(['Kenangan perayaan',Math.round(S.boost)]);
  if(S.req.length)P.push(['Permintaan belum ditunaikan',-S.req.length*3]);
  if(hungry)P.push(['Haiwan lapar',-hungry*3]);
+ const cv=cover(),noE=cv.n-cv.E.size,noA=cv.n-cv.A.size;
+ if(noE)P.push([`Tiada elektrik (${noE} bangunan)`,-Math.min(8,noE*2)]);
+ if(noA)P.push([`Tiada bekalan air (${noA} bangunan)`,-Math.min(8,noA*2)]);
+ const rh=RATEH[S.sewa??1]+RATEH[S.tarif??1];if(rh)P.push(['Kadar sewa dan bil',rh]);
  if(parts)parts.push(...P);
  return Math.max(0,Math.min(100,Math.round(P.reduce((s,p)=>s+p[1],0))));
 }
@@ -306,7 +332,9 @@ const REQ=[
  {id:'bunga',t:'Cantik kalau ada bunga kertas tepi jalan. Tanam {n} pokok bunga.',c:()=>cnt('bunga'),a:3,r:120},
  {id:'sekolah',t:'Anak-anak kena berjalan jauh ke sekolah. Bina sekolah di kampung kita.',c:()=>cnt('sekolah'),a:1,r:800,e:()=>pop()>=6},
  {id:'klinik',t:'Mak saya kena ke pekan untuk jumpa doktor. Kita perlukan klinik.',c:()=>cnt('klinik'),a:1,r:700,e:()=>pop()>=8},
- {id:'lembu',t:'Susu lembu segar mesti sedap. Bela lembu, Tok!',c:()=>cnt('lembu'),a:1,r:300,e:()=>pop()>=5}
+ {id:'lembu',t:'Susu lembu segar mesti sedap. Bela lembu, Tok!',c:()=>cnt('lembu'),a:1,r:300,e:()=>pop()>=5},
+ {id:'pencawang',t:'Rumah kami gelap waktu malam. Kampung perlukan pencawang elektrik!',c:()=>cnt('pencawang'),a:1,r:350,e:()=>{const v=cover();return v.n>v.E.size}},
+ {id:'tangki',t:'Penat angkut air dari sungai setiap pagi. Binalah tangki air, Tok.',c:()=>cnt('tangki'),a:1,r:300,e:()=>{const v=cover();return v.n>v.A.size}}
 ];
 const reqCount=q=>q.kind?cnt(q.kind):REQ.find(r=>r.id===q.id).c();
 
@@ -319,7 +347,7 @@ function line(x1,y1,x2,y2,col,w){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c
 function shadow(x,y,s,w=.9,h=.16){ell(x+s*.56,y+s*.9,s*w/2,s*h,'rgba(20,40,10,.22)')}
 function light(x,y,r,col='255,206,110'){lights.push([x,y,r,col])}
 function win(x,y,w,h){
- if(env.night>.3){rect(x,y,w,h,'#ffd36b');light(x+w/2,y+h/2,w*2.2)}else rect(x,y,w,h,'#34485c');
+ if(env.night>.3&&env.lit){rect(x,y,w,h,'#ffd36b');light(x+w/2,y+h/2,w*2.2)}else rect(x,y,w,h,'#34485c');
  rect(x+w/2-.5,y,1,h,'rgba(255,255,255,.5)');
  c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.2;c.strokeRect(x,y,w,h);
 }
@@ -445,7 +473,7 @@ const SP={
   rect(x+s*.02,y+s*.3,s*.96,s*.27,W);
   for(let k=0;k<12;k++)rect(x+s*(.02+k*.08),y+s*.3,1,s*.27,shade(W,-.18));
   for(const px of[.12,.44,.76])rect(x+s*px,y+s*.36,s*.11,s*.21,'#4a2f1c');
-  if(env.night>.3)for(const px of[.12,.44,.76])light(x+s*(px+.05),y+s*.46,s*.3);
+  if(env.night>.3&&env.lit)for(const px of[.12,.44,.76])light(x+s*(px+.05),y+s*.46,s*.3);
   rect(x-s*.02,y+s*.56,s*1.04,s*.05,'#9a6a3c');
   rect(x-s*.02,y+s*.68,s*1.04,s*.02,'#7a4f2c');for(let k=0;k<6;k++)rect(x+s*(k*.2),y+s*.61,1.5,s*.08,'#7a4f2c');
   poly(R,x-s*.04,y+s*.33,x+s*.08,y+s*.05,x+s*.92,y+s*.05,x+s*1.04,y+s*.33);
@@ -457,7 +485,7 @@ const SP={
   shadow(x,y,s,1,.16);
   poly(shade('#f5f1e6',-.22),x+s*.78,y+s*.42,x+s*.84,y+s*.38,x+s*.84,y+s*.86,x+s*.78,y+s*.9);
   rect(x+s*.08,y+s*.42,s*.7,s*.48,Wl);rect(x+s*.08,y+s*.42,s*.7,s*.04,'#d9a521');
-  for(let i=0;i<3;i++){const ax=x+s*(.15+i*.2);c.fillStyle='#2f5d50';c.beginPath();c.moveTo(ax,y+s*.9);c.lineTo(ax,y+s*.66);c.arc(ax+s*.06,y+s*.66,s*.06,Math.PI,0);c.lineTo(ax+s*.12,y+s*.9);c.fill();if(env.night>.3)light(ax+s*.06,y+s*.75,s*.3)}
+  for(let i=0;i<3;i++){const ax=x+s*(.15+i*.2);c.fillStyle='#2f5d50';c.beginPath();c.moveTo(ax,y+s*.9);c.lineTo(ax,y+s*.66);c.arc(ax+s*.06,y+s*.66,s*.06,Math.PI,0);c.lineTo(ax+s*.12,y+s*.9);c.fill();if(env.night>.3&&env.lit)light(ax+s*.06,y+s*.75,s*.3)}
   rect(x+s*.25,y+s*.3,s*.36,s*.12,Wl);
   c.fillStyle=D;c.beginPath();c.ellipse(x+s*.43,y+s*.31,s*.2,s*.24,0,Math.PI,0);c.fill();
   c.fillStyle=shade('#ffffff',-.0);c.globalAlpha=.25;c.beginPath();c.ellipse(x+s*.37,y+s*.22,s*.05,s*.1,-.4,0,7);c.fill();c.globalAlpha=1;
@@ -511,7 +539,7 @@ const SP={
   for(let i=0;i<8;i++){c.fillStyle=i%2?'#ffffff':'#d0312d';c.beginPath();c.arc(x+s*(.06+i*.1075+.054),y+s*.5,s*.054,0,Math.PI);c.fill()}
   rect(x+s*.7,y+s*.56,s*.16,s*.34,'#8ec5de');c.strokeStyle='#fff';c.lineWidth=1.5;c.strokeRect(x+s*.7,y+s*.56,s*.16,s*.34);
   rect(x+s*.64,y+s*.8,s*.26,s*.12,'#b07a3a');for(let k=0;k<4;k++)circ(x+s*(.68+k*.06),y+s*.8,s*.03,k%2?'#f28c28':'#7cbf3c');
-  if(env.night>.3)light(x+s*.37,y+s*.7,s*.6);
+  if(env.night>.3&&env.lit)light(x+s*.37,y+s*.7,s*.6);
  },
  warung(o,x,y,s){
   shadow(x,y,s,1,.15);
@@ -524,7 +552,7 @@ const SP={
   for(let k=1;k<9;k++){const xx=x+s*(.05+k*.105);line(xx,y+s*.26,xx-s*.02,y+s*.41,'#a9b4bb',1.2)}
   sign(x+s*.26,y+s*.27,s*.46,s*.09,'#d0312d','WARUNG');
   if(env.ram){for(let k=0;k<6;k++)poly(k%2?'#f4b73b':'#15803d',x+s*(.05+k*.15),y+s*.42,x+s*(.2+k*.15),y+s*.42,x+s*(.125+k*.15),y+s*.5);for(let k=0;k<3;k++)ell(x+s*(.75+k*.06),y+s*.69,s*.025,s*.015,['#e85d75','#f2b134','#6ccf8e'][k])}
-  if(env.night>.3)light(x+s*.4,y+s*.5,s*.55);
+  if(env.night>.3&&env.lit)light(x+s*.4,y+s*.5,s*.55);
  },
  sekolah(o,x,y,s){
   shadow(x,y,s,1.05,.16);
@@ -552,7 +580,7 @@ const SP={
   poly(shade(R,-.25),x+s*.86,y+s*.08,x+s*.93,y+s*.04,x+s*1.08,y+s*.36,x+s*1.04,y+s*.42);
   poly(R,x-s*.06,y+s*.42,x+s*.14,y+s*.08,x+s*.86,y+s*.08,x+s*1.04,y+s*.42);
   sign(x+s*.27,y+s*.22,s*.46,s*.09,'#f4b73b','BALAI RAYA','#5a1420');
-  if(env.night>.3)light(x+s*.5,y+s*.6,s*.6);
+  if(env.night>.3&&env.lit)light(x+s*.5,y+s*.6,s*.6);
  },
  kelapa(o,x,y,s,i){
   ell(x+s*.62,y+s*.9,s*.3,s*.08,'rgba(20,40,10,.2)');
@@ -581,7 +609,7 @@ const SP={
   ell(x+s*.5,y+s*.9,s*.1,s*.04,'rgba(0,0,0,.25)');
   rect(x+s*.47,y-s*.12,s*.06,s*1.02,'#3b3f44');rect(x+s*.5,y-s*.12,s*.22,s*.04,'#3b3f44');
   poly('#3b3f44',x+s*.62,y-s*.09,x+s*.82,y-s*.09,x+s*.78,y-s*.02,x+s*.66,y-s*.02);
-  if(env.night>.2){ell(x+s*.72,y-s*.01,s*.06,s*.025,'#fff2b0');light(x+s*.72,y+s*.3,s*1.3,'255,230,150')}else ell(x+s*.72,y-s*.01,s*.05,s*.02,'#d8dde0');
+  if(env.night>.2&&env.lit){ell(x+s*.72,y-s*.01,s*.06,s*.025,'#fff2b0');light(x+s*.72,y+s*.3,s*1.3,'255,230,150')}else ell(x+s*.72,y-s*.01,s*.05,s*.02,'#d8dde0');
  },
  wakaf(o,x,y,s){
   shadow(x,y,s,.95,.16);
@@ -632,6 +660,38 @@ const SP={
   for(let k=0;k<4;k++){const a=env.t*.6+k*1.6+i,fx2=x+s*(.5+Math.cos(a)*.26),fy=y+s*(.55+Math.sin(a*1.3)*.18);ell(fx2,fy,s*.045,s*.02,'#c99a6a',a+1.57);}
   ell(x+s*.3,y+s*.35,s*.1,s*.03,'rgba(255,255,255,.25)');
   circ(x+s*.8,y+s*.75,s*.06,'#3f9a45');circ(x+s*.84,y+s*.72,s*.02,'#f28cb1');
+ },
+ pencawang(o,x,y,s){
+  rect(x+s*.06,y+s*.3,s*.88,s*.62,'#bdb8ac');
+  for(let k=0;k<6;k++)rect(x+s*.06,y+s*(.36+k*.1),s*.88,1,'#a9a397');
+  for(const px of[.12,.5]){
+   ell(x+s*(px+.17),y+s*.8,s*.18,s*.04,'rgba(0,0,0,.2)');
+   rect(x+s*px,y+s*.44,s*.34,s*.34,'#5f7f6a');rect(x+s*px,y+s*.44,s*.34,s*.05,'#86a891');rect(x+s*(px+.28),y+s*.44,s*.06,s*.34,'#4a6655');
+   for(let k=0;k<4;k++)rect(x+s*(px+.04+k*.06),y+s*.52,s*.03,s*.22,'#4a6655');
+   for(const q of[.07,.16,.25]){rect(x+s*(px+q),y+s*.33,s*.03,s*.11,'#d7d2c6');for(let r=0;r<3;r++)rect(x+s*(px+q-.008),y+s*(.34+r*.03),s*.046,s*.012,'#9a8f7c')}
+  }
+  line(x+s*.2,y+s*.33,x+s*.58,y+s*.33,'#2b2b2b',1);line(x+s*.29,y+s*.33,x+s*.67,y+s*.33,'#2b2b2b',1);
+  rect(x+s*.9,y-s*.3,s*.035,s*1.2,'#6b6f73');rect(x+s*.8,y-s*.26,s*.2,s*.025,'#6b6f73');
+  line(x+s*.81,y-s*.25,x+s*.25,y+s*.33,'#2b2b2b',1);line(x+s*.99,y-s*.25,x+s*.38,y+s*.33,'#2b2b2b',1);
+  c.strokeStyle='#8a9096';c.lineWidth=1.3;c.strokeRect(x+s*.06,y+s*.3,s*.88,s*.62);
+  for(let k=0;k<9;k++)line(x+s*(.06+k*.11),y+s*.24,x+s*(.06+k*.11),y+s*.92,'#8a9096',1);
+  line(x+s*.06,y+s*.24,x+s*.94,y+s*.24,'#8a9096',1.4);
+  poly('#f4c21b',x+s*.5,y+s*.74,x+s*.6,y+s*.9,x+s*.4,y+s*.9);poly('#1b1b1b',x+s*.51,y+s*.78,x+s*.47,y+s*.84,x+s*.51,y+s*.84,x+s*.49,y+s*.88,x+s*.54,y+s*.82,x+s*.5,y+s*.82);
+ },
+ tangki(o,x,y,s){
+  ell(x+s*.55,y+s*.9,s*.4,s*.1,'rgba(20,40,10,.22)');
+  for(const px of[.22,.76])rect(x+s*px,y+s*.2,s*.04,s*.72,'#8a9096');
+  for(const px of[.36,.62])rect(x+s*px,y+s*.24,s*.03,s*.62,'#6f757a');
+  line(x+s*.24,y+s*.3,x+s*.78,y+s*.6,'#8a9096',1.4);line(x+s*.78,y+s*.3,x+s*.24,y+s*.6,'#8a9096',1.4);
+  line(x+s*.24,y+s*.6,x+s*.78,y+s*.88,'#8a9096',1.4);line(x+s*.78,y+s*.6,x+s*.24,y+s*.88,'#8a9096',1.4);
+  rect(x+s*.16,y+s*.2,s*.68,s*.04,'#6f757a');
+  for(let k=0;k<7;k++)rect(x+s*.82,y+s*(.26+k*.09),s*.07,s*.012,'#5a5f63');rect(x+s*.82,y+s*.24,s*.012,s*.66,'#5a5f63');rect(x+s*.88,y+s*.24,s*.012,s*.66,'#5a5f63');
+  const g=c.createLinearGradient(x+s*.14,0,x+s*.86,0);g.addColorStop(0,'#5aa0dc');g.addColorStop(.55,'#2f78c0');g.addColorStop(1,'#245f9c');
+  c.fillStyle=g;c.fillRect(x+s*.14,y-s*.32,s*.72,s*.52);
+  ell(x+s*.5,y+s*.2,s*.36,s*.06,'#245f9c');ell(x+s*.5,y-s*.32,s*.36,s*.07,'#8cc4ee');ell(x+s*.5,y-s*.33,s*.08,s*.02,'#5a8fbd');
+  for(const yy of[-.18,.05])rect(x+s*.14,y+s*yy,s*.72,s*.015,'rgba(255,255,255,.35)');
+  sign(x+s*.3,y-s*.12,s*.4,s*.12,'#ffffff','AIR','#245f9c');
+  rect(x+s*.48,y+s*.2,s*.04,s*.72,'#9aa0a5');
  },
  petak(o,x,y,s){
   if(!o.crop)return;
@@ -730,15 +790,17 @@ function draw(){
  const x0=Math.max(0,Math.floor(cam.x/T)-1),x1=Math.min(MW,Math.ceil((cam.x+VW/cam.z)/T)+1),y0=Math.max(0,Math.floor(cam.y/T)-1),y1=Math.min(MH,Math.ceil((cam.y+VH/cam.z)/T)+2);
  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=idx(x,y);ground(x*T,y*T,i,S.g[i],T);const o=S.o[i];if(o&&CAT[o.k].flat)flat(o,x*T,y*T,T,i)}
  if(hover&&tool){const ok=canPlace(hover.x,hover.y);c.fillStyle=ok?'rgba(255,255,255,.35)':'rgba(220,40,40,.35)';c.fillRect(hover.x*T,hover.y*T,T,T);c.strokeStyle=ok?'#fff':'#d62828';c.lineWidth=2;c.strokeRect(hover.x*T+1,hover.y*T+1,T-2,T-2)}
- const L=[];
+ const COV=cover(),L=[];
  for(let y=y0;y<Math.min(MH,y1+2);y++)for(let x=x0;x<x1;x++){const i=idx(x,y),o=S.o[i];if(o&&SP[o.k])L.push([y+.95,0,o,x,y,i])}
  for(const n of npcs)if(!n.inside&&n.x>x0-1&&n.x<x1+1)L.push([n.y,1,n]);
  L.sort((a,b)=>a[0]-b[0]);
  for(const it of L){
   if(it[1]){const n=it[2];person(n.x*T,n.y*T,T,n.L,n.ph,n.mv);if(sel===n){c.font='800 11px Nunito,sans-serif';c.textAlign='center';const w=c.measureText(n.r.n).width+12;c.fillStyle='rgba(40,10,18,.85)';c.beginPath();c.roundRect(n.x*T-w/2,n.y*T-T*.82,w,16,8);c.fill();c.fillStyle='#fff';c.textBaseline='middle';c.fillText(n.r.n,n.x*T,n.y*T-T*.82+8.5)}continue}
-  const [,,o,x,y,i]=it;SP[o.k](o,x*T,y*T,T,i);
+  const [,,o,x,y,i]=it;env.lit=PWR(o.k)?COV.E.has(i):COV.anyE;SP[o.k](o,x*T,y*T,T,i);
   const cc=CAT[o.k].c;if(env.th&&(cc==='rumah'||cc==='kem'))deco(x*T,y*T,T,env.th);
  }
+ env.lit=true;
+ if(tool&&tool.k==='alih'&&tool.pick!=null){const px=tool.pick%MW*T,py=((tool.pick/MW)|0)*T;c.strokeStyle='#f4b73b';c.lineWidth=3;c.setLineDash([6,4]);c.lineDashOffset=-env.t*20;c.strokeRect(px+2,py+2,T-4,T-4);c.setLineDash([])}
  /* penunjuk */
  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const o=S.o[idx(x,y)];if(!o)continue;let k=null;
   if(o.crop&&o.age>=CROPS[o.crop].d)k='ready';else if(CAT[o.k].c==='ternak'){if((o.fd||0)>2)k='hungry';else if(o.st>0)k='coin'}
@@ -768,6 +830,7 @@ function bubble(x,y,k){
 function canPlace(x,y){
  if(!tool)return false;const i=idx(x,y),o=S.o[i];
  if(tool.k==='roboh')return !!o;
+ if(tool.k==='alih')return tool.pick==null?!!o:S.g[i]!=='w';
  if(S.g[i]==='w')return false;
  if(tool.crop)return !o||(o.k==='petak'&&!o.crop);
  return !o;
@@ -782,6 +845,14 @@ function addResident(home){
 function freeHome(){for(const [i,o] of objs()){const C=CAT[o.k];if(C.cap&&S.res.filter(r=>r.home===i).length<C.cap)return i}return null}
 function place(x,y){
  const i=idx(x,y),o=S.o[i];
+ if(tool.k==='alih'){
+  if(tool.pick==null){if(!o)return;tool.pick=i;setTool(tool);return}
+  if(i===tool.pick){tool.pick=null;setTool(tool);return}
+  if(S.g[i]==='w')return toast('Tak boleh alih ke atas air.');
+  const a=tool.pick,A=S.o[a];if(o)S.o[a]=o;else delete S.o[a];S.o[i]=A;
+  for(const r of S.res){if(r.home===a)r.home=i;else if(o&&r.home===i)r.home=a}
+  for(const n of npcs)if(n.r.home===i||n.r.home===a){const f=homeFront(n.r.home);if(n.inside){n.x=f.x;n.y=f.y}n.tx=null}
+  tool.pick=null;setTool(tool);toast(o?'Kedudukan ditukar.':`${CAT[A.k].n} dialihkan.`);return}
  if(tool.k==='roboh'){if(!o)return;const C=CAT[o.k];delete S.o[i];S.money+=Math.round(C.p*.4);floatAt(x,y,'+'+rm(C.p*.4));
   if(C.cap){const out=S.res.filter(r=>r.home===i);S.res=S.res.filter(r=>r.home!==i);let gone=0;for(const r of out){const h=freeHome();if(h!=null){r.home=h;S.res.push(r)}else gone++}if(gone)toast(`${gone} penduduk berpindah keluar.`);buildNPCs()}
   return}
@@ -820,9 +891,8 @@ function newDay(){
   if(C.c==='ternak'){o.fd=(o.fd||0)+1;if(o.fd<=2){const m=haji&&(o.k==='lembu'||o.k==='kambing')?2:1;o.st=Math.min((o.st||0)+C.v*m,C.v*3*m)}}
  }
  const H=happy(),P=pop();
- let inc=Math.round(P*4*(.5+H/100));
- inc+=cnt('kedai')*CAT.kedai.inc*(isOn('cny')?2:1)+cnt('warung')*CAT.warung.inc*(isOn('ramadan')?2:1);
- S.money+=inc;flashMoney();
+ const I=income();S.money+=I.tot;S.last={...I,per:undefined};flashMoney();
+ if(!quiet)for(const k in I.per)floatAt(k%MW,(k/MW)|0,'+'+rm(I.per[k]),'#c8f5b0');
  if(H>=45&&P<cap()&&Math.random()<.7){const h=freeHome();if(h!=null){toast(`${addResident(h)} pindah ke ${S.name}!`);buildNPCs()}}
  else if(H<25&&P>2&&Math.random()<.3){const r=S.res.pop();toast(`${r.n} berpindah keluar kerana kurang gembira.`);buildNPCs()}
  checkReq();
@@ -864,6 +934,9 @@ function talk(n){
  const fs=active();for(const f of fs)if(GREET[f.id])return {t:GREET[f.id]};
  const up=INST.find(f=>f.s>S.day&&f.s-S.day<=7);
  if(up&&Math.random()<.6)return {t:`Lagi ${up.s-S.day} hari nak ${FD[up.id].n}. Tak sabar rasanya!`};
+ const cw=cover();
+ if(cw.n>cw.E.size&&Math.random()<.4)return {t:'Malam-malam rumah gelap, Tok. Bila kampung kita nak ada elektrik?'};
+ if(cw.n>cw.A.size&&Math.random()<.4)return {t:'Air paip belum sampai ke rumah kami. Kena tadah air hujan.'};
  const hungry=objs().some(([,o])=>CAT[o.k].c==='ternak'&&o.fd>2);
  if(hungry&&Math.random()<.5)return {t:'Haiwan ternakan kita nampak lapar, Tok. Ketuk kandang untuk beri makan.'};
  if(happy()<40)return {t:'Kampung ni makin sunyi. Kita perlukan lebih banyak kemudahan.'};
@@ -888,17 +961,17 @@ function festThumb(th){return thumb('f'+th,()=>{const s=70;const o=env.th,ot=env
 let tT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2600)}
 let fT;function flashMoney(){const e=$('cMoney');e.classList.add('flash');clearTimeout(fT);fT=setTimeout(()=>e.classList.remove('flash'),600)}
 let shOn=null;
-function sheet(title,html,key){$('shT').textContent=title;$('shB').innerHTML=html;$('sheet').classList.add('on');$('veil').classList.add('on');shOn=key||title;$('shB').scrollTop=0;navMark()}
-function closeSheet(){$('sheet').classList.remove('on');$('veil').classList.remove('on');shOn=null;navMark()}
-function navMark(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===shOn||(b.dataset.nav==='roboh'&&tool&&tool.k==='roboh')))}
-function setTool(t){tool=t;const ch=$('chipTool');if(t){let s;if(t.k==='roboh')s='Roboh: ketuk binaan (pulangan 40%)';else if(t.crop)s=`Tanam ${CROPS[t.crop].n} · ${rm(t.crop?30+CROPS[t.crop].p:0)}`;else s=`Bina ${CAT[t.k].n} · ${rm(CAT[t.k].p)}`;$('toolTxt').textContent=s;ch.classList.add('on')}else{ch.classList.remove('on');hover=null}navMark()}
+function sheet(title,html,key){$('shT').textContent=title;$('shB').innerHTML=html;$('sheet').classList.add('on');$('veil').classList.add('on');document.body.classList.add('sh');shOn=key||title;$('shB').scrollTop=0;navMark()}
+function closeSheet(){document.body.classList.remove('sh');$('sheet').classList.remove('on');$('veil').classList.remove('on');shOn=null;navMark()}
+function navMark(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===shOn||(b.dataset.nav==='ubah'&&tool&&(tool.k==='roboh'||tool.k==='alih'))))}
+function setTool(t){tool=t;const ch=$('chipTool'),ed=t&&(t.k==='alih'||t.k==='roboh');$('toolModes').innerHTML=ed?`<button data-act="mode:alih" class="${t.k==='alih'?'on':''}">Alih</button><button data-act="mode:roboh" class="${t.k==='roboh'?'on':''}">Roboh</button>`:'';if(t){let s;if(t.k==='alih')s=t.pick==null?'Ketuk binaan':'Ketuk tempat baharu';else if(t.k==='roboh')s='Pulangan 40%';else if(t.crop)s=`Tanam ${CROPS[t.crop].n} · ${rm(t.crop?30+CROPS[t.crop].p:0)}`;else s=`Bina ${CAT[t.k].n} · ${rm(CAT[t.k].p)}`;$('toolTxt').textContent=s;ch.classList.add('on')}else{ch.classList.remove('on');hover=null}navMark()}
 let binaTab='rumah';
 function card(act,img,name,price,sub,can){return `<button class="card${can?'':' no'}" data-act="${act}"><img src="${img}" alt=""><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}<span class="pr">${esc(price)}</span></button>`}
 function swatches(){return `<div class="lbl">Warna dinding</div><div class="sw">${WALLS.map(w=>`<button style="background:${w}" class="${S.wall===w?'on':''}" data-act="wall:${w}" aria-label="Dinding ${w}"></button>`).join('')}</div><div class="lbl">Warna bumbung</div><div class="sw">${ROOFS.map(w=>`<button style="background:${w}" class="${S.roof===w?'on':''}" data-act="roof:${w}" aria-label="Bumbung ${w}"></button>`).join('')}</div>`}
 function binaSheet(){
- const tabs=[['rumah','Rumah'],['kem','Kemudahan']];
+ const tabs=[['rumah','Rumah'],['kem','Kemudahan'],['util','Utiliti']];
  const items=Object.entries(CAT).filter(([,C])=>C.c===binaTab);
- sheet('Bina',`<div class="tabs">${tabs.map(([k,n])=>`<button class="${k===binaTab?'on':''}" data-act="tab:${k}">${n}</button>`).join('')}</div>${binaTab==='rumah'?swatches():''}<div class="grid">${items.map(([k,C])=>card('tool:'+k,objThumb(k,C.c==='rumah'?{wall:S.wall,roof:S.roof}:{}),C.n,rm(C.p),C.cap?C.cap+' penghuni':C.inc?'+RM '+C.inc+'/hari':'',S.money>=C.p)).join('')}</div><p class="note">${binaTab==='rumah'?'Pilih warna dahulu, kemudian ketuk rumah dan ketuk tanah di peta. Ketuk rumah yang sudah siap untuk tukar warna atau naik taraf.':'Rumah ibadat menjadikan perayaan berkaitan lebih meriah dan memberi bonus kegembiraan.'}</p>`,'bina');
+ sheet('Bina',`<div class="tabs">${tabs.map(([k,n])=>`<button class="${k===binaTab?'on':''}" data-act="tab:${k}">${n}</button>`).join('')}</div>${binaTab==='rumah'?swatches():''}<div class="grid">${items.map(([k,C])=>card('tool:'+k,objThumb(k,C.c==='rumah'?{wall:S.wall,roof:S.roof}:{}),C.n,rm(C.p),C.cap?C.cap+' orang · sewa RM '+C.rent:C.inc?'+RM '+C.inc+'/hari':C.c==='util'?'8 bangunan':'',S.money>=C.p)).join('')}</div><p class="note">${{rumah:'Pilih warna dahulu, kemudian ketuk rumah dan ketuk tanah di peta. Rumah berpenghuni membayar sewa setiap hari. Ketuk rumah yang sudah siap untuk tukar warna, naik taraf atau alih.',kem:'Rumah ibadat menjadikan perayaan berkaitan lebih meriah dan memberi bonus kegembiraan.',util:'Setiap pencawang dan tangki menampung 8 bangunan. Bangunan yang ada bekalan membayar bil elektrik dan air setiap hari; yang tiada bekalan menurunkan kegembiraan dan gelap waktu malam.'}[binaTab]}</p>`,'bina');
 }
 function taniSheet(){sheet('Tani',`<div class="grid">${Object.entries(CROPS).map(([k,C])=>card('crop:'+k,cropThumb(k),C.n,rm(C.p+30),`${C.d} hari · jual ${rm(C.v)}`,S.money>=C.p+30)).join('')}</div><p class="note">Harga termasuk petak tanah RM 30. Ketuk tanaman bertanda bintang hijau untuk tuai; benih ditanam semula secara automatik. Pesta Kaamatan dan Gawai menaikkan harga jualan.</p>`,'tani')}
 function ternakSheet(){sheet('Ternak',`<div class="grid">${Object.entries(CAT).filter(([,C])=>C.c==='ternak').map(([k,C])=>card('tool:'+k,objThumb(k),C.n,rm(C.p),`${rm(C.v)} ${C.pr} sehari`,S.money>=C.p)).join('')}</div><p class="note">Ketuk kandang untuk jual hasil dan beri makan. Haiwan yang tidak diberi makan lebih dua hari berhenti mengeluarkan hasil. Hari Raya Haji menggandakan hasil lembu dan kambing.</p>`,'ternak')}
@@ -918,8 +991,14 @@ function calSheet(){
  <p class="note">Tarikh Hari Raya, Ramadan, Thaipusam, Wesak dan Deepavali bergantung pada kalendar bulan, jadi ditanda anggaran. Langkau mempercepat masa; tanaman dan ternakan terus berjalan.</p>`,'cal');
 }
 function penSheet(){
- const parts=[],H=happy(parts),ns=npcs;
+ const parts=[],H=happy(parts),ns=npcs,I=income(),cv=cover();
+ const seg=(key,v)=>`<div class="tabs">${RATEN.map((n,k)=>`<button class="${v===k?'on':''}" data-act="${key}:${k}">${n}</button>`).join('')}</div>`;
  sheet('Penduduk',`<div class="lbl">Nama kampung</div><input type="text" id="tn" maxlength="28" value="${esc(S.name)}">
+ <div class="lbl" style="margin-top:14px">Pendapatan sehari (anggaran)</div>
+ <div class="bk"><span>Cukai penduduk</span><span>${rm(I.cukai)}</span><span>Sewa rumah</span><span>${rm(I.sewa)}</span><span>Bil elektrik (${cv.E.size}/${cv.n} bangunan)</span><span>${rm(I.elek)}</span><span>Bil air (${cv.A.size}/${cv.n} bangunan)</span><span>${rm(I.air)}</span><span>Kedai dan warung</span><span>${rm(I.niaga)}</span><span><b>Jumlah</b></span><span>${rm(I.tot)}</span></div>
+ <div class="lbl" style="margin-top:12px">Kadar sewa rumah</div>${seg('sewa',S.sewa??1)}
+ <div class="lbl">Tarif elektrik dan air</div>${seg('tarif',S.tarif??1)}
+ <p class="note" style="margin-top:0">Rendah: pendapatan ×0.7, kegembiraan +5. Tinggi: pendapatan ×1.5, kegembiraan −8. Bina pencawang dan tangki air supaya lebih banyak rumah membayar bil.</p>
  <div class="lbl" style="margin-top:14px">Kegembiraan ${H}%</div><div class="bar"><i style="width:${H}%"></i></div>
  <div class="bk">${parts.map(([a,b])=>`<span>${esc(a)}</span><span>${b>0?'+':''}${b}</span>`).join('')}</div>
  <div class="lbl" style="margin-top:14px">Permintaan (${S.req.length})</div>${S.req.length?S.req.map(q=>{const n=reqCount(q),base=q.target-(q.kind?1:(REQ.find(r=>r.id===q.id)||{a:1}).a);return `<div class="row"><div class="t"><b>${esc(q.by)}</b><small>${esc(q.t)}</small><div class="bar"><i style="width:${Math.min(100,Math.max(0,(n-base)/(q.target-base)*100))}%"></i></div></div><span class="pr" style="font-weight:800">+${rm(q.r)}</span></div>`}).join(''):'<p class="note">Tiada permintaan buat masa ini. Penduduk akan datang meminta sesuatu dari semasa ke semasa.</p>'}
@@ -929,15 +1008,15 @@ function penSheet(){
 }
 function houseSheet(i){
  const o=S.o[i],C=CAT[o.k],rs=S.res.filter(r=>r.home===i),up={kampung:'teres',teres:'banglo'}[o.k];
- const fam=rs[0]?'Keluarga '+rs[0].n:'Rumah kosong';
- sheet(C.n,`<div class="talk"><img src="${objThumb(o.k,{wall:o.wall,roof:o.roof})}" alt=""><div class="t"><b>${esc(fam)}</b><p class="note" style="margin-top:4px">${rs.length} / ${C.cap} penghuni${rs.length?': '+rs.map(r=>esc(r.n)).join(', '):''}</p></div></div>
+ const fam=rs[0]?'Keluarga '+rs[0].n:'Rumah kosong',cv=cover(),I=income();
+ sheet(C.n,`<div class="talk"><img src="${objThumb(o.k,{wall:o.wall,roof:o.roof})}" alt=""><div class="t"><b>${esc(fam)}</b><p class="note" style="margin-top:4px">${rs.length} / ${C.cap} penghuni${rs.length?': '+rs.map(r=>esc(r.n)).join(', '):''}</p><p class="note" style="margin-top:4px">Sewa ${rm(rs.length?Math.round(C.rent*rs.length/C.cap*RATE[S.sewa??1]):0)} sehari · elektrik: ${cv.E.has(i)?'ada':'tiada'} · air: ${cv.A.has(i)?'ada':'tiada'} · kutipan ${rm(I.per[i]||0)} sehari</p></div></div>
  <div class="lbl" style="margin-top:12px">Warna dinding</div><div class="sw">${WALLS.map(w=>`<button style="background:${w}" class="${o.wall===w?'on':''}" data-act="hw:${i}:${w}" aria-label="Dinding"></button>`).join('')}</div>
  <div class="lbl">Warna bumbung</div><div class="sw">${ROOFS.map(w=>`<button style="background:${w}" class="${o.roof===w?'on':''}" data-act="hr:${i}:${w}" aria-label="Bumbung"></button>`).join('')}</div>
- <div class="btns">${up?`<button class="btn gold" data-act="up:${i}">Naik taraf ke ${CAT[up].n} · ${rm(CAT[up].p-C.p)}</button>`:''}<button class="btn alt" data-act="demo:${i}">Roboh</button></div>`,'house');
+ <div class="btns">${up?`<button class="btn gold" data-act="up:${i}">Naik taraf ke ${CAT[up].n} · ${rm(CAT[up].p-C.p)}</button>`:''}<button class="btn alt" data-act="move:${i}">Alih</button><button class="btn alt" data-act="demo:${i}">Roboh</button></div>`,'house');
 }
 function infoSheet(i){
  const o=S.o[i],C=CAT[o.k];
- sheet(C.n,`<div class="talk"><img src="${objThumb(o.k)}" alt=""><div class="bubble">${esc(C.d||'')}${C.inc?`<br><b>Pendapatan: ${rm(C.inc)} sehari</b>`:''}</div></div><div class="btns"><button class="btn alt" data-act="demo:${i}">Roboh</button></div>`,'info');
+ sheet(C.n,`<div class="talk"><img src="${objThumb(o.k)}" alt=""><div class="bubble">${esc(C.d||'')}${C.inc?`<br><b>Pendapatan hari ini: ${rm(C.inc+C.pp*pop())}</b>`:''}${C.c==='util'?(()=>{const v=cover();return `<br><b>Kampung: ${o.k==='pencawang'?v.E.size:v.A.size} daripada ${v.n} bangunan ada bekalan.</b>`})():''}</div></div><div class="btns"><button class="btn alt" data-act="move:${i}">Alih</button><button class="btn alt" data-act="demo:${i}">Roboh</button></div>`,'info');
 }
 function npcSheet(n){
  sel=n;const r=talk(n);
@@ -954,7 +1033,7 @@ function nextModal(){
 function intro(){
  $('mH').style.background='#7a1f2e';
  $('mH').innerHTML=`<small>Draf permainan</small><img src="${objThumb('kampung',{wall:WALLS[0],roof:ROOFS[4]})}" alt=""><h2>Selamat datang, Tok Ketua!</h2>`;
- $('mB').innerHTML=`<p>Anda ketua ${esc(S.name)}. Bina rumah, tanam padi, bela ayam dan sambut setiap perayaan Malaysia bersama penduduk.</p><div class="eff">Seret untuk gerak peta · cubit atau roda tetikus untuk zum · ketuk penduduk untuk berbual · ketuk tanaman bertanda bintang untuk tuai</div><div class="btns"><button class="btn" id="mOk">Mula</button></div>`;
+ $('mB').innerHTML=`<p>Anda ketua ${esc(S.name)}. Bina rumah, tanam padi, bela ayam dan sambut setiap perayaan Malaysia bersama penduduk.</p><div class="eff">Seret untuk gerak peta · cubit atau roda tetikus untuk zum · ketuk penduduk untuk berbual · ketuk tanaman bertanda bintang untuk tuai · butang Ubah untuk alih atau roboh binaan</div><div class="btns"><button class="btn" id="mOk">Mula</button></div>`;
  $('modal').classList.add('on');
 }
 
@@ -991,7 +1070,7 @@ function tap(sx,sy){
 let resetArm=0;
 document.addEventListener('click',e=>{
  const nb=e.target.closest('[data-nav]');
- if(nb){const k=nb.dataset.nav;if(k==='roboh'){closeSheet();setTool(tool&&tool.k==='roboh'?null:{k:'roboh'});return}if(shOn===k)return closeSheet();({bina:binaSheet,tani:taniSheet,ternak:ternakSheet,hias:hiasSheet,cal:()=>{calOff=0;calSheet()},pen:penSheet})[k]();return}
+ if(nb){const k=nb.dataset.nav;if(k==='ubah'){closeSheet();setTool(tool&&(tool.k==='roboh'||tool.k==='alih')?null:{k:'alih',pick:null});return}if(shOn===k)return closeSheet();({bina:binaSheet,tani:taniSheet,ternak:ternakSheet,hias:hiasSheet,cal:()=>{calOff=0;calSheet()},pen:penSheet})[k]();return}
  const b=e.target.closest('[data-act]');if(!b)return;
  const [a,p,q]=b.dataset.act.split(':');
  if(a==='tab'){binaTab=p;binaSheet()}
@@ -1005,6 +1084,9 @@ document.addEventListener('click',e=>{
  else if(a==='hw'){S.o[+p].wall=q;houseSheet(+p)}
  else if(a==='hr'){S.o[+p].roof=q;houseSheet(+p)}
  else if(a==='up'){const i=+p,o=S.o[i],nk={kampung:'teres',teres:'banglo'}[o.k];if(nk&&pay(CAT[nk].p-CAT[o.k].p)){o.k=nk;houseSheet(i);toast(`Rumah dinaik taraf ke ${CAT[nk].n}!`)}}
+ else if(a==='mode'){setTool(p==='alih'?{k:'alih',pick:null}:{k:'roboh'})}
+ else if(a==='move'){closeSheet();setTool({k:'alih',pick:+p});toast('Ketuk tempat baharu. Ketuk binaan lain untuk tukar tempat.')}
+ else if(a==='sewa'||a==='tarif'){S[a]=+p;penSheet();hud(true)}
  else if(a==='demo'){const i=+p,old=tool;tool={k:'roboh'};place(i%MW,(i/MW)|0);tool=old;closeSheet()}
  else if(a==='reset'){if(Date.now()-resetArm<4000){S=newGame();S.intro=1;npcs=[];buildNPCs();closeSheet();hud(true);festCheck();toast('Kampung baharu dimulakan.')}else{resetArm=Date.now();b.textContent='Ketuk sekali lagi untuk sahkan'}}
 });
@@ -1019,7 +1101,8 @@ let lastH='';
 function hud(force){
  const d=dateOf(S.day),hr=S.time*24,hh=Math.floor(hr),mm=Math.floor((hr-hh)*6)*10;
  const w=`${HARI[d.getUTCDay()]}, ${d.getUTCDate()} ${BULAN[d.getUTCMonth()]} ${d.getUTCFullYear()} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
- if(w===lastH&&!force)return;lastH=w;
+ const key=w+'|'+Math.round(S.money)+'|'+pop()+'|'+Object.keys(S.o).length+'|'+S.req.length+'|'+S.speed+'|'+(S.sewa??1)+(S.tarif??1);
+ if(key===lastH&&!force)return;lastH=key;
  $('when').textContent=w;$('tname').textContent=S.name;$('money').textContent=Math.round(S.money).toLocaleString('ms-MY');
  $('pop').textContent=pop()+'/'+cap();const H=happy();$('hap').style.width=H+'%';$('hapN').textContent=H+'%';
  $('spd').textContent=S.speed?S.speed+'×':'Jeda';
