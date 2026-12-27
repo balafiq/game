@@ -75,12 +75,11 @@ Ketuk baris permintaan dalam papan Penduduk: kamera bergerak dan mengikut pendud
 - Jika tiada tanah perkuburan yang sesuai, jenazah dibawa ke luar kampung, dan penduduk seagama akan meminta tanah perkuburan.
 - Kematian mengurangkan kegembiraan sedikit untuk beberapa hari. Rumah yang kosong akan diisi penduduk baharu.
 
-## Cukai Tahunan (20 Disember)
+## Cukai Tanah Tahunan (20 Disember)
 
-- Kampung beku. Pegawai Cukai Claude datang memungut cukai **RM 1,000,000**.
-- Wang cukup: ditolak terus.
-- Wang tidak cukup: satu tanah atau pulau diambil (beli semula RM 300,000), wang tidak ditolak.
-- Tiada tanah tambahan: semua wang yang ada diambil.
+- Kampung beku. Pegawai Cukai Claude datang memungut **RM 2,000,000 bagi setiap tanah yang dibeli** (kampung asal tidak dikenakan cukai).
+- Cukai dibayar tanah demi tanah, bermula dengan tanah yang paling mahal. Tanah yang tidak mampu dibayar cukainya diambil (beli semula RM 300,000 setiap satu, binaan dipulangkan).
+- Tiada tanah tambahan: tiada cukai.
 
 ## Notis masalah harian
 

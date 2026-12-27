@@ -2409,9 +2409,9 @@ function belUpd(dt){
  else if(m.st===2){const mv=m.seq[m.n];if(m.k>=mv.d){m.k=0;m.n++;if(mv.t==='S')for(const f of m.f)f.s=1-f.s;if(m.n>=m.seq.length){m.st=3;belBtns()}}}
  else if(m.st===4&&m.k>1.6&&!m.shown){m.shown=1;belResult()}
 }
-function takeLand(){
+function takeLand(want){
  const own=S.land||[];if(!own.length)return null;
- const id=pick(own),L=LANDS.find(q=>q.id===id);S.land=own.filter(x=>x!==id);S.taken=S.taken||[];S.taken.push(id);
+ const id=want&&own.includes(want)?want:pick(own),L=LANDS.find(q=>q.id===id);S.land=own.filter(x=>x!==id);S.taken=S.taken||[];S.taken.push(id);
  const keep={};let gone=0;
  for(let y=L.y0;y<=L.y1;y++)for(let x=L.x0;x<=L.x1;x++){const i=idx(x,y);if(S.o[i]){keep[i]=S.o[i];delete S.o[i]}}
  const lost=new Set(Object.keys(keep).map(Number));
@@ -2679,22 +2679,26 @@ function kcDraw(){
 }
 
 /* ---------- acara: Cukai Tahunan (20 Disember) ---------- */
-const TAX=1000000;
+const TAX=2000000;
 function cukaiInit(){
- const own=(S.land||[]).map(id=>LANDS.find(L=>L.id===id)).filter(Boolean);mini.own=own;mini.st=0;
- kPanel(`<div class="mh" style="background:#37474f"><img src="${ckThumb()}" alt=""><h2>Cukai Tahunan</h2></div><div class="mb">
+ const own=(S.land||[]).map(id=>LANDS.find(L=>L.id===id)).filter(Boolean),tot=TAX*own.length,canN=Math.min(own.length,Math.floor(S.money/TAX));mini.own=own;mini.st=0;
+ kPanel(`<div class="mh" style="background:#37474f"><img src="${ckThumb()}" alt=""><h2>Cukai Tanah Tahunan</h2></div><div class="mb">
  <p><b>Pegawai Cukai Claude</b> tiba di kampung membawa surat rasmi. Semua kerja kampung berhenti sehingga cukai tahunan diselesaikan.</p>
- <div class="eff">Cukai tahunan: <b>${rm(TAX)}</b>. Wang anda sekarang: <b>${rm(S.money)}</b>.<br>${S.money>=TAX?'Wang anda cukup. Cukai akan ditolak terus.':own.length?`Wang anda tidak cukup. Pegawai cukai akan <b>mengambil satu tanah atau pulau</b> (${own.map(L=>esc(L.n)).join(', ')}) sebagai ganti. Tanah itu hanya boleh dibeli semula dengan ${rm(BL_BACK)}.`:'Wang anda tidak cukup dan anda tiada tanah tambahan. Pegawai cukai akan mengambil semua wang yang ada.'}</div>
- <button class="btn" style="width:100%;margin-top:10px" data-mini="go">${S.money>=TAX?'Bayar '+rm(TAX):'Serahkan kepada pegawai cukai'}</button></div>`);
+ <div class="eff">${own.length?`Cukai: <b>${rm(TAX)} bagi setiap tanah</b> yang anda beli.<br>Tanah anda: ${own.map(L=>esc(L.n)).join(', ')} (${own.length} tanah) = <b>${rm(tot)}</b>.<br>Wang anda sekarang: <b>${rm(S.money)}</b>.<br>${canN>=own.length?'Wang anda cukup untuk semua tanah.':`Wang anda cukup untuk ${canN} tanah sahaja. <b>${own.length-canN} tanah yang tidak dibayar cukainya akan diambil</b>, dan hanya boleh dibeli semula dengan ${rm(BL_BACK)} setiap satu.`}`:'Anda belum membeli tanah tambahan, jadi tiada cukai tanah tahun ini. Kampung asal tidak dikenakan cukai.'}</div>
+ <button class="btn" style="width:100%;margin-top:10px" data-mini="go">${!own.length?'Terima kasih, Encik Claude':canN>=own.length?'Bayar '+rm(tot):'Serahkan kepada pegawai cukai'}</button></div>`);
 }
 function cukaiUpd(dt){
- const m=mini;if(!m)return;if(m.ph==='count'){m.ph='end';m.pz=0;m.joy=0;let txt;
-  if(S.money>=TAX){S.money-=TAX;flashMoney();m.st=1;txt=`Cukai ${rm(TAX)} telah dibayar. Pegawai Cukai Claude mengucapkan terima kasih dan memberi resit rasmi.`}
-  else{const t=takeLand();if(t){m.st=2;txt=`Wang tidak cukup. Pegawai Cukai Claude mengambil <b>${esc(t.L.n)}</b>${t.n?` berserta ${t.n} binaan`:''} sebagai ganti cukai.${t.gone?` ${t.gone} penduduk berpindah keluar kerana tiada rumah kosong.`:''} Tanah itu boleh dibeli semula di Bina → Tanah dengan ${rm(BL_BACK)}.`}
-   else{const g=S.money;S.money=0;flashMoney();m.st=3;txt=`Wang tidak cukup dan tiada tanah tambahan. Pegawai Cukai Claude mengambil semua wang yang ada (${rm(g)}).`}}
-  S.pen=(S.pen||0)+(m.st===1?0:4);
-  kPanel(`<div class="mh" style="background:${m.st===1?'#2e7d32':'#7a1f2e'}"><img src="${ckThumb()}" alt=""><h2>${m.st===1?'Cukai dibayar':'Cukai dipungut'}</h2></div><div class="mb"><p>${txt}</p>
-  <button class="btn" style="width:100%;margin-top:6px" data-mini="end">Teruskan</button></div>`)}
+ const m=mini;if(!m)return;if(m.ph!=='count')return;m.ph='end';m.pz=0;m.joy=0;
+ const ids=[...(S.land||[])].sort((a,b)=>(LANDS.find(L=>L.id===b).p)-(LANDS.find(L=>L.id===a).p)),paid=[],lost=[];let gone=0,bld=0;
+ for(const id of ids){if(S.money>=TAX){S.money-=TAX;paid.push(id)}else{const t=takeLand(id);if(t){lost.push(t.L.n);gone+=t.gone;bld+=t.n}}}
+ if(paid.length)flashMoney();
+ const nm=id=>esc(LANDS.find(L=>L.id===id).n);
+ m.st=!ids.length?4:lost.length?2:1;
+ const txt=!ids.length?'Tiada cukai tanah tahun ini kerana anda belum membeli tanah tambahan. Pegawai Cukai Claude mengucapkan Selamat Hari Natal dan Tahun Baru.'
+  :`${paid.length?`Cukai dibayar untuk ${paid.map(nm).join(', ')}: <b>${rm(TAX*paid.length)}</b>.`:''}${lost.length?` ${paid.length?'Wang tidak cukup untuk tanah selebihnya. ':'Wang tidak cukup. '}Pegawai Cukai Claude mengambil <b>${lost.map(esc).join(', ')}</b>${bld?` berserta ${bld} binaan`:''}.${gone?` ${gone} penduduk berpindah keluar kerana tiada rumah kosong.`:''} Tanah itu boleh dibeli semula di Bina → Tanah dengan ${rm(BL_BACK)} setiap satu.`:''}`;
+ S.pen=(S.pen||0)+(lost.length?4:0);
+ kPanel(`<div class="mh" style="background:${m.st===2?'#7a1f2e':'#2e7d32'}"><img src="${ckThumb()}" alt=""><h2>${m.st===4?'Tiada cukai':m.st===1?'Cukai dibayar':'Cukai dipungut'}</h2></div><div class="mb"><p>${txt}</p>
+ <button class="btn" style="width:100%;margin-top:6px" data-mini="end">Teruskan</button></div>`);
 }
 function ckOfficer(x,y,s,ph){
  person(x,y,s,{skin:'#d9a47c',shirt:'#f4f4f4',pants:'#263238',hcol:'#3a2a1a',g:'m'},ph,false);
@@ -2712,7 +2716,7 @@ function cukaiDraw(){
  c.fillStyle='#ffe082';c.font=`800 ${Math.round(u*.28)}px Nunito,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('Selamat Datang ke '+S.name,gx,gy-u*3.15);
  ckOfficer(gx,gy+u*.1,u*3.2,t);
  c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.roundRect(gx-90,gy+u*.35,180,24,12);c.fill();c.fillStyle='#fff';c.font='800 13px Nunito,sans-serif';c.fillText('Pegawai Cukai Claude',gx,gy+u*.35+12);
- const bx=gx+u*1.1,by=gy-u*2.6,txt=m.st===1?'Terima kasih!':m.st===2?'Tanah ini saya ambil.':m.st===3?'Semua wang saya ambil.':`Cukai ${rm(TAX)}, ya.`;
+ const bx=gx+u*1.1,by=gy-u*2.6,txt=m.st===1?'Terima kasih!':m.st===2?'Tanah ini saya ambil.':m.st===4?'Selamat bercuti!':`Cukai ${rm(TAX)} setiap tanah.`;
  c.font='800 14px Nunito,sans-serif';const w=c.measureText(txt).width+24;c.fillStyle='#fff';c.beginPath();c.roundRect(bx-w/2,by-18,w,36,14);c.fill();poly('#fff',bx-w/2+14,by+14,bx-w/2+30,by+14,bx-w/2+8,by+30);c.fillStyle='#263238';c.fillText(txt,bx,by);
  c=old;
 }
@@ -2734,7 +2738,7 @@ const MINI=[
  {id:'kucing',n:'Kucing Frisbee',col:'#2f7d9a',every:'setiap 1 haribulan',on:i=>dateOf(i).getUTCDate()===1,init:kcInit,upd:kcUpd,draw:kcDraw,
   ctl:`<button class="mbtn sm" data-k="l" aria-label="Kiri">${SVG('M15 5l-7 7 7 7')}Kiri</button><button class="mbtn sm" data-k="r" aria-label="Kanan">${SVG('M9 5l7 7-7 7')}Kanan</button><button class="mbtn up" data-k="j" aria-label="Lompat">${SVG('M5 15l7-7 7 7')}Lompat</button>`,
   keymap:{ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'j'},press:kcPress},
- {id:'cukai',n:'Cukai Tahunan',col:'#37474f',every:'setiap 20 Disember',on:i=>{const d=dateOf(i);return d.getUTCMonth()===11&&d.getUTCDate()===20},init:cukaiInit,upd:cukaiUpd,draw:cukaiDraw,ctl:'',keymap:{}}
+ {id:'cukai',n:'Cukai Tanah',col:'#37474f',every:'setiap 20 Disember',on:i=>{const d=dateOf(i);return d.getUTCMonth()===11&&d.getUTCDate()===20},init:cukaiInit,upd:cukaiUpd,draw:cukaiDraw,ctl:'',keymap:{}}
 ];
 const mctl=$('mctl');
 mctl.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-k]');if(!b||!mini)return;e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');mini.keys[b.dataset.k]=1;mini.G.press&&mini.G.press(b.dataset.k)});
