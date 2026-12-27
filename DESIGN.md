@@ -83,6 +83,13 @@ Notis merah masalah harian boleh dileret ke kiri atau kanan untuk disembunyikan.
 - 6 butir peluru; butang **Isi peluru** mengambil kira-kira 1 saat.
 - Matlamat: 20 pengganas menyerah dalam 60 saat. Menang: RM 1,957 dan kegembiraan +5, dengan bunga api.
 
+### Kucing Frisbee (1 haribulan setiap bulan)
+
+- Pertandingan kucing tangkap frisbee. Pelontar di kiri melontar 10 frisbee ke arah rawak di padang; lontaran makin laju dan bergoyang ditiup angin.
+- Pemain gerakkan kucing dengan **Kiri**/**Kanan** dan **Lompat**. Tangkap di udara: 3 mata; tangkap di tanah: 1 mata.
+- Lawan: Oyen, Tompok dan Belang dengan markah tetap (lebih tinggi setiap kali pemain menjadi johan, sehingga 3 tahap).
+- Hadiah: RM 500 / RM 250 / RM 100 untuk tempat pertama hingga ketiga; kegembiraan +3 untuk johan.
+
 ## Tanah dan pulau
 
 Peta kini 36 × 40 petak. Kampung asal (20 × 24) berada di tengah, dikelilingi tanah yang boleh dibeli (menu **Bina → Tanah**, atau ketuk papan "Dijual" di peta). Tanah yang belum dibeli kelihatan gelap, bersempadan garis putus-putus, dan tidak boleh dibina.
