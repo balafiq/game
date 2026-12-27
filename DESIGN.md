@@ -78,7 +78,7 @@ Ketuk baris permintaan dalam papan Penduduk: kamera bergerak dan mengikut pendud
 ## Cukai Tanah Tahunan (20 Disember)
 
 - Kampung beku. Pegawai Cukai Claude datang memungut **RM 2,000,000 bagi setiap tanah yang dibeli** (kampung asal tidak dikenakan cukai).
-- Cukai dibayar tanah demi tanah, bermula dengan tanah yang paling mahal. Tanah yang tidak mampu dibayar cukainya diambil (beli semula RM 300,000 setiap satu, binaan dipulangkan).
+- Cukai dibayar tanah demi tanah, bermula dengan tanah yang paling mahal. Tanah yang tidak mampu dibayar cukainya diambil (beli semula RM 2,000,000 setiap satu, binaan dipulangkan).
 - Tiada tanah tambahan: tiada cukai.
 
 ## Notis masalah harian
@@ -92,7 +92,7 @@ Notis merah masalah harian boleh dileret ke kiri atau kanan untuk disembunyikan.
 - Pemain tekan **Tangan kiri** atau **Tangan kanan**.
 - Betul: RM 2,000 dan kegembiraan +3.
 - Salah: saudagar mengambil satu tanah atau pulau milik pemain secara rawak, berserta binaan di atasnya. Penghuni rumah di tanah itu berpindah ke rumah kosong lain, atau keluar dari kampung jika tiada rumah kosong. Jika pemain belum memiliki tanah tambahan, tiada apa-apa diambil.
-- Tanah yang diambil berlabel "DIAMBIL SAUDAGAR" dan hanya boleh dibeli semula dengan RM 300,000. Binaan asal dipulangkan bila dibeli semula.
+- Tanah yang diambil berlabel "DIAMBIL SAUDAGAR" dan hanya boleh dibeli semula dengan RM 2,000,000. Binaan asal dipulangkan bila dibeli semula.
 
 ### Hari Merdeka (31 Ogos)
 

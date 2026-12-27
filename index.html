@@ -2384,7 +2384,7 @@ function ayamDraw(){
  c=old;
 }
 /* ---------- acara permainan: Teka Belalang ---------- */
-const BL_WIN=2000,BL_BACK=300000;
+const BL_WIN=2000,BL_BACK=2000000;
 const landPrice=L=>(S.taken||[]).includes(L.id)?BL_BACK:L.p;
 function belInit(){
  const own=(S.land||[]).map(id=>LANDS.find(L=>L.id===id)).filter(Boolean);
