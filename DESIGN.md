@@ -63,6 +63,12 @@ Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **
 - Penduduk yang rumahnya di tanah lain akan terbang pulang pada waktu petang jika tiada jalan atau jambatan ke rumah.
 - Penduduk akan meminta Lapangan Terbang Kecil jika ada rumah yang terputus daripada kampung utama tanpa lapangan terbang di kedua-dua belah.
 
+## Simpanan kemajuan
+
+- Kemajuan disimpan dalam pelayar (localStorage) setiap 3 saat, dan juga dalam **akaun Claude** pemain (db artifact, dokumen peribadi `data/users/<id>/save`) setiap kira-kira 20 saat dan setiap kali halaman ditutup atau ditukar.
+- Semasa dibuka, game membaca simpanan akaun. Jika tiada simpanan dalam pelayar (telefon baharu atau storan dikosongkan), simpanan akaun dimuat terus. Jika kedua-duanya ada, yang lebih baharu digunakan.
+- Pemain yang tidak log masuk, atau yang tidak dibenarkan menyimpan, hanya menggunakan simpanan pelayar.
+
 ## Permintaan penduduk: terus ke NPC
 
 Ketuk baris permintaan dalam papan Penduduk: kamera bergerak dan mengikut penduduk yang meminta, dan lembaran penduduk itu dibuka (nama bertanda merah di peta). Jika penduduk berada di dalam rumah, dia keluar ke hadapan rumah sebentar.

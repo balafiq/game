@@ -2785,22 +2785,53 @@ function loop(now){
  if(sel&&shOn!=='npc')sel=null;
  if(mini)mini.G.draw();else draw();hud();
  saveT+=dt;if(saveT>3){saveT=0;save()}
+ cloudTick(dt);
  requestAnimationFrame(loop);
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-addEventListener('visibilitychange',()=>{if(document.hidden)save()});
-function start(data){
- let s=data&&data.v===1?data:null;
- if(!s){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)s=j}catch(e){}}
+function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudDirty=true}
+/* ---------- simpanan awan (akaun Claude) ---------- */
+let cloudDoc=null,cloudOn=false,cloudDirty=false,cloudBusy=false,cloudT=0,cloudPend=null,hadLocal=false;
+async function cloudInit(){
+ try{
+  const C=window.claude;if(!C||typeof C.use!=='function')return;
+  const [db,user]=await Promise.all([C.use('db'),C.use('user')]);if(!db||!user)return;
+  const id=await user.id();if(!id)return;
+  cloudDoc=db.doc('data/users/'+id+'/save');
+  const snap=await cloudDoc.get();
+  if(snap.exists&&!(snap.metadata&&snap.metadata.fromCache&&!hadLocal)){
+   const d=snap.data();let r=null;try{r=JSON.parse(d.json)}catch(e){}
+   if(r&&r.v===1&&(!hadLocal||(d.ts||0)>(S.ts||0)+2000)){cloudOn=true;cloudPend=r;return}
+  }
+  cloudOn=true;cloudDirty=true;cloudPush();
+ }catch(e){cloudOn=false}
+}
+async function cloudPush(){
+ if(!cloudOn||!cloudDoc||cloudBusy||!cloudDirty||cloudPend)return;cloudBusy=true;cloudDirty=false;
+ try{await cloudDoc.set({ts:S.ts||Date.now(),json:JSON.stringify(S)})}catch(e){cloudOn=false}
+ cloudBusy=false;
+}
+function cloudTick(dt){
+ if(cloudPend&&!hadLocal&&!mini){closeSheet();modalQ.length=0;$('modal').classList.remove('on')}
+ if(cloudPend&&!mini&&!shOn&&!$('modal').classList.contains('on')){const r=cloudPend;cloudPend=null;boot(r);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}toast('Kemajuan anda dimuat semula daripada akaun Claude.')}
+ cloudT+=dt;if(cloudT>20){cloudT=0;cloudPush()}
+}
+addEventListener('visibilitychange',()=>{if(document.hidden){save();cloudPush()}});
+function boot(s){
  if(s)S=s;else newGame();
  if(S.g.length!==MW*MH)migrateMap(S);S.land=S.land||[];lifeFix();
  if(!S.rd){S.rd=1;const m=linkRoads();if(m&&s)setTimeout(()=>toast(`${m} petak jalan dibina supaya semua rumah bersambung dengan jalan.`),1500)}
- S.tour=S.tour||[];buildNPCs();buildTours();meHead();resize();
+ S.tour=S.tour||[];me=null;mini=null;buildNPCs();buildTours();meHead();resize();
  cam.z=Math.max(.7,Math.min(1.5,VW/(9*T)));center(8+OX,12+OY);
  hud(true);
  if(!S.intro)intro();else festCheck();
+}
+function start(data){
+ let s=data&&data.v===1?data:null;
+ if(!s){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)s=j}catch(e){}}
+ hadLocal=!!s;boot(s);
  window.claude?.hot?.snapshot?.(()=>S);
  requestAnimationFrame(loop);
+ cloudInit();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
