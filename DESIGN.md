@@ -76,6 +76,14 @@ Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **
 - Kampung berhenti pada hari acara permainan seterusnya (contohnya 1 haribulan, Hari Kuda) kerana acara mesti diselesaikan dahulu. Jika sudah ada acara tertunda, kampung tidak bergerak.
 - Lembaran "Selamat kembali!" menunjukkan tempoh, hari berlalu, pendapatan bersih, penduduk pindah masuk/keluar, perkahwinan, kelahiran dan kematian.
 
+## Hiasan rumah
+
+- Dalam lembaran rumah, bahagian "Hiasan rumah": 10 hiasan untuk setiap rumah: Pasu Bunga (RM 60), Bunga Kertas (RM 100), Kucing Peliharaan (RM 150), Kolam Ikan (RM 220), Pagar Kayu (RM 120), Jalur Gemilang (RM 70), Lampu Lip-lap (RM 90), Tanglung Merah (RM 90), Hiasan Ketupat (RM 40), Piring Satelit (RM 130).
+- Beli sekali; ketuk lagi untuk tanggal atau pasang semula tanpa bayar.
+- Hiasan dilukis pada rumah di peta (Rumah Kampung, Teres, Banglo), sebahagian beranimasi (kucing, ikan, bendera, tanglung). Lampu lip-lap dan tanglung bercahaya pada waktu malam.
+- Setiap hiasan yang dipasang: sewa rumah +5%. Jumlah hiasan di kampung menambah kegembiraan (+0.5 setiap satu, hingga +8).
+- Hiasan kekal bila rumah dialih atau dinaik taraf; hilang bila rumah dirobohkan.
+
 ## Rumah dan keluarga
 
 - Ketuk rumah: tajuk "Rumah <pemilik>", senarai penghuni dengan umur, kerja dan hubungan (Pemilik, Pasangan, Anak, Ibu bapa, Penyewa). Ketuk penghuni untuk terus ke NPC. Nama pemilik juga terapung di atas rumah.
