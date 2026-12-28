@@ -3209,13 +3209,17 @@ function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}
 /* ---------- simpanan awan (akaun Claude) ---------- */
 let localTs=0,cloudCol=null,cloudReady=false,cloudDirty=false,cloudBusy=false,cloudT=0,cloudPend=null,hadLocal=false,cloudSt='wait',cloudAt=0,cloudErr=0,cloudTry=0;
 const CLOUD_CH=100000;
+let cloudWhy='',cloudId='';
 async function cloudInit(){
  try{
-  const C=window.claude;if(!C||typeof C.use!=='function'){cloudSt='off';return}
-  const [db,user]=await Promise.all([C.use('db'),C.use('user')]);if(!db||!user){cloudSt='off';return}
-  const id=await user.id();if(!id){cloudSt='off';return}
+  let C=window.claude;for(let k=0;k<20&&!(C&&typeof C.use==='function');k++){await new Promise(r=>setTimeout(r,1000));C=window.claude}
+  if(!C||typeof C.use!=='function'){cloudSt='off';cloudWhy='luar';return}
+  const [db,user]=await Promise.all([C.use('db'),C.use('user')]);
+  if(!user){cloudSt='off';cloudWhy='user';return}
+  const id=await user.id();if(!id){cloudSt='off';cloudWhy='login';return}
+  cloudId=String(id);if(!db){cloudSt='off';cloudWhy='db';return}
   cloudCol=db.collection('data/users/'+id);cloudRead();
- }catch(e){cloudSt='off'}
+ }catch(e){cloudSt='off';cloudWhy='ralat'}
 }
 /* baca simpanan awan sehingga dapat jawapan pasti; jangan tulis apa-apa sebelum itu */
 async function cloudRead(){
@@ -3242,11 +3246,17 @@ async function cloudPush(force){
  cloudBusy=false;return ok;
 }
 function cloudLabel(){
- if(cloudSt==='off')return 'Tidak tersambung ke akaun Claude: kemajuan hanya disimpan dalam peranti ini. Log masuk ke Claude supaya kemajuan disimpan ke akaun.';
- if(!cloudReady)return 'Sedang menyambung ke akaun Claude...';
- if(cloudSt==='err')return 'Gagal menyimpan ke akaun Claude. Game akan cuba lagi sendiri.';
- if(!cloudAt)return 'Tersambung ke akaun Claude. Kemajuan akan disimpan sebentar lagi.';
- const m=Math.round((Date.now()-cloudAt)/60000);return 'Disimpan ke akaun Claude '+(m<1?'baru sahaja':m+' minit lalu')+'.';
+ const acc=cloudId?' Kod akaun: '+cloudId.slice(-5)+'.':'';
+ if(cloudSt==='off')return 'Tidak tersambung ke akaun Claude, jadi kemajuan hanya disimpan dalam peranti ini. '+({
+  luar:'Sebab: game ini dibuka di luar Claude. Buka melalui app Claude atau claude.ai.',
+  login:'Sebab: paparan ini tidak log masuk ke Claude. Kalau dibuka dalam pelayar (Chrome/Safari), log masuk ke claude.ai dalam pelayar itu juga, atau buka melalui app Claude.',
+  user:'Sebab: paparan ini tidak memberi akses akaun. Buka game melalui link penuh dalam app Claude atau claude.ai.',
+  db:'Sebab: paparan ini tidak membenarkan simpanan. Buka game melalui link penuh dalam app Claude atau claude.ai.',
+  ralat:'Sebab: ralat semasa menyambung. Tutup dan buka semula game.'}[cloudWhy]||'')+acc;
+ if(!cloudReady)return 'Sedang menyambung ke akaun Claude...'+acc;
+ if(cloudSt==='err')return 'Gagal menyimpan ke akaun Claude. Game akan cuba lagi sendiri.'+acc;
+ if(!cloudAt)return 'Tersambung ke akaun Claude. Kemajuan akan disimpan sebentar lagi.'+acc;
+ const m=Math.round((Date.now()-cloudAt)/60000);return 'Disimpan ke akaun Claude '+(m<1?'baru sahaja':m+' minit lalu')+'.'+acc;
 }
 function cloudTick(dt){
  if(cloudPend&&(!S.intro||!hadLocal)&&!mini){closeSheet();modalQ.length=0;$('modal').classList.remove('on')}
