@@ -3241,7 +3241,7 @@ async function cloudPush(force){
   if(n>1){for(let k=0;k<n;k++)await cloudCol.doc('save_'+k).set({ts,p:j.slice(k*CLOUD_CH,(k+1)*CLOUD_CH)});await cloudCol.doc('save').set({ts,n,day:S.day})}
   else await cloudCol.doc('save').set({ts,json:j,day:S.day});
   cloudAt=Date.now();cloudSt='ok';cloudErr=0;
- }catch(e){ok=false;cloudDirty=true;cloudSt='err';cloudErr++;cloudT=10;if(cloudErr===3)toast('Kemajuan belum dapat disimpan ke akaun Claude. Game akan terus mencuba.')}
+ }catch(e){ok=false;const c=e&&e.code;if(c==='invalid_argument'||c==='not_granted'){cloudSt='off';cloudWhy='izin';cloudReady=false;cloudBusy=false;return false}cloudDirty=true;cloudSt='err';cloudErr++;cloudT=10;if(cloudErr===3)toast('Kemajuan belum dapat disimpan ke akaun Claude. Game akan terus mencuba.')}
  cloudBusy=false;return ok;
 }
 function cloudLabel(){
@@ -3251,6 +3251,7 @@ function cloudLabel(){
   login:'Sebab: paparan ini tidak log masuk ke Claude. Kalau dibuka dalam pelayar (Chrome/Safari), log masuk ke claude.ai dalam pelayar itu juga, atau buka melalui app Claude.',
   user:'Sebab: paparan ini tidak memberi akses akaun. Buka game melalui link penuh dalam app Claude atau claude.ai.',
   db:'Sebab: paparan ini tidak membenarkan simpanan. Buka game melalui link penuh dalam app Claude atau claude.ai.',
+  izin:'Sebab: hanya pemilik game (dan orang yang dijemput sebagai Editor) boleh menyimpan ke akaun Claude. Akaun lain boleh main seperti biasa, dan kemajuan disimpan dalam pelayar ini. Guna pelayar yang sama (contohnya Chrome) setiap kali main, dan jangan padam data pelayar.',
   ralat:'Sebab: ralat semasa menyambung. Tutup dan buka semula game.'}[cloudWhy]||'')+acc;
  if(!cloudReady)return 'Sedang menyambung ke akaun Claude...'+acc;
  if(cloudSt==='err')return 'Gagal menyimpan ke akaun Claude. Game akan cuba lagi sendiri.'+acc;

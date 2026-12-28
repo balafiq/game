@@ -72,6 +72,7 @@ Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **
 - Bila peranti tiada simpanan, atau simpanan awan lebih baharu, kemajuan dimuat dari akaun.
 - Kegagalan menulis tidak lagi mematikan simpanan awan: game cuba semula setiap 5 saat dan memaparkan notis selepas 3 kegagalan.
 - Papan Penduduk menunjukkan status simpanan dan butang **Simpan sekarang**.
+- Hanya pemilik artifact (dan Editor yang dijemput) boleh menulis ke pangkalan data. Akaun lain yang membuka link awam mendapat tahap "view", yang tidak boleh menulis walaupun ke `data/users/<id>/` sendiri. Bila tulisan ditolak (`invalid_argument`), game berhenti mencuba, menyimpan dalam pelayar sahaja, dan menerangkan sebabnya.
 - Game menunggu sehingga 20 saat untuk sambungan Claude sebelum menganggap ia tiada.
 - Bila tidak tersambung, status menyatakan sebabnya: dibuka di luar Claude, tidak log masuk dalam paparan itu, atau paparan tidak membenarkan simpanan. Status juga menunjukkan 5 aksara terakhir kod akaun supaya pemain boleh pastikan semua peranti guna akaun yang sama.
 
