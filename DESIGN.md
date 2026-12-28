@@ -65,9 +65,13 @@ Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **
 
 ## Simpanan kemajuan
 
-- Kemajuan disimpan dalam pelayar (localStorage) setiap 3 saat, dan juga dalam **akaun Claude** pemain (db artifact, dokumen peribadi `data/users/<id>/save`) setiap kira-kira 20 saat dan setiap kali halaman ditutup atau ditukar.
-- Semasa dibuka, game membaca simpanan akaun. Jika tiada simpanan dalam pelayar (telefon baharu atau storan dikosongkan), simpanan akaun dimuat terus. Jika kedua-duanya ada, yang lebih baharu digunakan.
-- Pemain yang tidak log masuk, atau yang tidak dibenarkan menyimpan, hanya menggunakan simpanan pelayar.
+- Kemajuan disimpan ke peranti setiap 3 saat, dan ke akaun Claude pemain (`data/users/<id>/save`) setiap 15 saat serta bila game ditutup atau disembunyikan.
+- Simpanan awan yang melebihi had dokumen (256 KB) dipecah kepada beberapa dokumen `save_0`, `save_1`, ...; dokumen `save` (ditulis terakhir) menyimpan `ts` dan bilangan bahagian. Bahagian yang `ts`-nya tidak sepadan diabaikan.
+- Game tidak menulis ke awan sehingga bacaan pasti (bukan cache) berjaya. Bacaan yang gagal dicuba semula. Ini menghalang permainan baharu menimpa kemajuan di akaun.
+- Simpanan awan tanpa `intro` (permainan belum bermula) tidak dimuatkan dan tidak pernah ditulis.
+- Bila peranti tiada simpanan, atau simpanan awan lebih baharu, kemajuan dimuat dari akaun.
+- Kegagalan menulis tidak lagi mematikan simpanan awan: game cuba semula setiap 5 saat dan memaparkan notis selepas 3 kegagalan.
+- Papan Penduduk menunjukkan status simpanan dan butang **Simpan sekarang**.
 
 ## Kampung berjalan semasa game ditutup
 

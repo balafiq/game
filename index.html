@@ -2177,7 +2177,8 @@ function penSheet(){
  ${(S.news||[]).length?`<div class="lbl" style="margin-top:14px">Berita kampung</div>${S.news.slice(0,6).map(a=>{const d=dateOf(a.d);return `<p class="note" style="margin:4px 0"><b>${esc(a.t)}</b> · ${d.getUTCDate()} ${BULAN[d.getUTCMonth()]} ${d.getUTCFullYear()}</p>`}).join('')}`:''}
  <div class="lbl" style="margin-top:14px">Permintaan (${S.req.length})</div>${S.req.length?S.req.map(q=>{const n=reqCount(q),base=q.veh?0:q.target-(q.kind?1:(REQ.find(r=>r.id===q.id)||{a:1}).a);return `<div class="row" data-act="seenpc:${esc(q.by)}" style="cursor:pointer"><div class="t"><b>${esc(q.by)} <span style="font-weight:700;color:var(--chrome);font-size:12px">· Lihat</span></b><small>${esc(q.t)}</small><div class="bar"><i style="width:${Math.min(100,Math.max(0,(n-base)/(q.target-base)*100))}%"></i></div></div><span class="pr" style="font-weight:800">+${rm(q.r)}</span></div>`}).join(''):'<p class="note">Tiada permintaan buat masa ini. Penduduk akan datang meminta sesuatu dari semasa ke semasa.</p>'}
  <div class="lbl" style="margin-top:14px">Penduduk ${pop()} / ${cap()}</div>${ns.map((n,k)=>`<div class="row" data-act="npc:${k}"><img src="${faceThumb(n)}" alt=""><div class="t"><b>${esc(n.r.n)}</b><small>${esc(n.r.role)} · ${esc(CAT[S.o[n.r.home]?.k]?.n||'')}${n.r.veh?' · '+VEH[n.r.veh].n:''}${door(n.r.home)<0?' · rumah tiada jalan':''}</small></div></div>`).join('')}
- <div class="btns"><button class="btn alt" data-act="reset">Mula semula</button></div>`,'pen');
+ <div class="lbl" style="margin-top:14px">Simpanan</div><p class="note" id="cloudNote" style="margin-top:0">${esc(cloudLabel())}</p>
+ <div class="btns"><button class="btn" data-act="cloudsave">Simpan sekarang</button><button class="btn alt" data-act="reset">Mula semula</button></div>`,'pen');
  $('tn').addEventListener('input',e=>{S.name=e.target.value.trim()||'Kampung Damai'});
 }
 function houseSheet(i){
@@ -2292,6 +2293,7 @@ document.addEventListener('click',e=>{
  else if(a==='mus'){S.mus=+p;if(S.mus)musStart();else musStop();const sc=$('shB').scrollTop;penSheet();$('shB').scrollTop=sc;toast(S.mus?'Muzik latar dihidupkan.':'Muzik latar disenyapkan.')}
  else if(a==='lbl'){S.lbl=+p;const sc=document.querySelector('.sheet .bd')?.scrollTop;penSheet();const b=document.querySelector('.sheet .bd');if(b&&sc!=null)b.scrollTop=sc;toast(S.lbl?'Nama penduduk ditunjukkan.':'Nama penduduk disembunyikan.')}
  else if(a==='demo'){const i=+p,old=tool;tool={k:'roboh'};place(i%MW,(i/MW)|0);tool=old;closeSheet()}
+ else if(a==='cloudsave'){save();const n=$('cloudNote');if(n)n.textContent='Sedang menyimpan...';cloudPush(true).then(ok=>{const n=$('cloudNote');if(n)n.textContent=cloudLabel();toast(ok?'Kemajuan disimpan ke akaun Claude.':cloudReady?'Gagal menyimpan. Cuba sebentar lagi.':'Belum tersambung ke akaun Claude. Kemajuan disimpan dalam peranti ini.')})}
  else if(a==='reset'){if(Date.now()-resetArm<4000){S=newGame();S.intro=1;npcs=[];me=null;meAsk=false;meHead();buildNPCs();closeSheet();hud(true);festCheck();toast('Kampung baharu dimulakan.')}else{resetArm=Date.now();b.textContent='Ketuk sekali lagi untuk sahkan'}}
 });
 $('shX').onclick=closeSheet;$('veil').onclick=closeSheet;
@@ -3205,30 +3207,51 @@ function loop(now){
 }
 function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudDirty=true}
 /* ---------- simpanan awan (akaun Claude) ---------- */
-let localTs=0,cloudDoc=null,cloudOn=false,cloudDirty=false,cloudBusy=false,cloudT=0,cloudPend=null,hadLocal=false;
+let localTs=0,cloudCol=null,cloudReady=false,cloudDirty=false,cloudBusy=false,cloudT=0,cloudPend=null,hadLocal=false,cloudSt='wait',cloudAt=0,cloudErr=0,cloudTry=0;
+const CLOUD_CH=100000;
 async function cloudInit(){
  try{
-  const C=window.claude;if(!C||typeof C.use!=='function')return;
-  const [db,user]=await Promise.all([C.use('db'),C.use('user')]);if(!db||!user)return;
-  const id=await user.id();if(!id)return;
-  cloudDoc=db.doc('data/users/'+id+'/save');
-  const snap=await cloudDoc.get();
-  if(snap.exists&&!(snap.metadata&&snap.metadata.fromCache&&!hadLocal)){
-   const d=snap.data();let r=null;try{r=JSON.parse(d.json)}catch(e){}
-   if(r&&r.v===1&&(!hadLocal||(d.ts||0)>localTs+2000)){cloudOn=true;cloudPend=r;return}
-  }
-  cloudOn=true;cloudDirty=true;cloudPush();
- }catch(e){cloudOn=false}
+  const C=window.claude;if(!C||typeof C.use!=='function'){cloudSt='off';return}
+  const [db,user]=await Promise.all([C.use('db'),C.use('user')]);if(!db||!user){cloudSt='off';return}
+  const id=await user.id();if(!id){cloudSt='off';return}
+  cloudCol=db.collection('data/users/'+id);cloudRead();
+ }catch(e){cloudSt='off'}
 }
-async function cloudPush(){
- if(!cloudOn||!cloudDoc||cloudBusy||!cloudDirty||cloudPend)return;cloudBusy=true;cloudDirty=false;
- try{await cloudDoc.set({ts:S.ts||Date.now(),json:JSON.stringify(S)})}catch(e){cloudOn=false}
- cloudBusy=false;
+/* baca simpanan awan sehingga dapat jawapan pasti; jangan tulis apa-apa sebelum itu */
+async function cloudRead(){
+ try{
+  const h=await cloudCol.doc('save').get();
+  if(h.metadata&&h.metadata.fromCache)throw 0;
+  const d=h.exists?h.data():null;let r=null;
+  if(d&&d.n>0){let j='';for(let k=0;k<d.n;k++){const q=await cloudCol.doc('save_'+k).get();if(q.metadata&&q.metadata.fromCache)throw 0;const qd=q.exists?q.data():null;if(!qd||qd.ts!==d.ts){j=null;break}j+=qd.p}if(j)try{r=JSON.parse(j)}catch(e){}}
+  else if(d&&d.json){try{r=JSON.parse(d.json)}catch(e){}}
+  cloudReady=true;cloudSt='ok';
+  if(r&&r.v===1&&r.intro&&(!hadLocal||!S.intro||(d.ts||0)>localTs+2000)){cloudPend=r;return}
+  cloudDirty=true;cloudPush();
+ }catch(e){cloudSt='err';cloudTry++;setTimeout(cloudRead,Math.min(30000,3000*cloudTry))}
+}
+async function cloudPush(force){
+ if(!cloudReady||!cloudCol||cloudBusy||cloudPend||!S.intro||(!cloudDirty&&!force))return false;
+ cloudBusy=true;cloudDirty=false;let ok=true;
+ try{
+  const ts=S.ts||Date.now(),j=JSON.stringify(S),n=Math.ceil(j.length/CLOUD_CH);
+  if(n>1){for(let k=0;k<n;k++)await cloudCol.doc('save_'+k).set({ts,p:j.slice(k*CLOUD_CH,(k+1)*CLOUD_CH)});await cloudCol.doc('save').set({ts,n,day:S.day})}
+  else await cloudCol.doc('save').set({ts,json:j,day:S.day});
+  cloudAt=Date.now();cloudSt='ok';cloudErr=0;
+ }catch(e){ok=false;cloudDirty=true;cloudSt='err';cloudErr++;cloudT=10;if(cloudErr===3)toast('Kemajuan belum dapat disimpan ke akaun Claude. Game akan terus mencuba.')}
+ cloudBusy=false;return ok;
+}
+function cloudLabel(){
+ if(cloudSt==='off')return 'Tidak tersambung ke akaun Claude: kemajuan hanya disimpan dalam peranti ini. Log masuk ke Claude supaya kemajuan disimpan ke akaun.';
+ if(!cloudReady)return 'Sedang menyambung ke akaun Claude...';
+ if(cloudSt==='err')return 'Gagal menyimpan ke akaun Claude. Game akan cuba lagi sendiri.';
+ if(!cloudAt)return 'Tersambung ke akaun Claude. Kemajuan akan disimpan sebentar lagi.';
+ const m=Math.round((Date.now()-cloudAt)/60000);return 'Disimpan ke akaun Claude '+(m<1?'baru sahaja':m+' minit lalu')+'.';
 }
 function cloudTick(dt){
- if(cloudPend&&!hadLocal&&!mini){closeSheet();modalQ.length=0;$('modal').classList.remove('on')}
- if(cloudPend&&!mini&&!shOn&&!$('modal').classList.contains('on')){const r=cloudPend;cloudPend=null;boot(r);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}toast('Kemajuan anda dimuat semula daripada akaun Claude.')}
- cloudT+=dt;if(cloudT>20){cloudT=0;cloudPush()}
+ if(cloudPend&&(!S.intro||!hadLocal)&&!mini){closeSheet();modalQ.length=0;$('modal').classList.remove('on')}
+ if(cloudPend&&!mini&&!shOn&&!$('modal').classList.contains('on')){const r=cloudPend;cloudPend=null;hadLocal=true;boot(r);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}toast('Kemajuan anda dimuat semula daripada akaun Claude.')}
+ cloudT+=dt;if(cloudT>15){cloudT=0;cloudPush()}
 }
 addEventListener('visibilitychange',()=>{if(document.hidden){save();cloudPush()}});
 function boot(s){
