@@ -69,6 +69,21 @@ Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **
 - Semasa dibuka, game membaca simpanan akaun. Jika tiada simpanan dalam pelayar (telefon baharu atau storan dikosongkan), simpanan akaun dimuat terus. Jika kedua-duanya ada, yang lebih baharu digunakan.
 - Pemain yang tidak log masuk, atau yang tidak dibenarkan menyimpan, hanya menggunakan simpanan pelayar.
 
+## Kampung berjalan semasa game ditutup
+
+- Game tidak boleh berjalan di pelayan, jadi bila dibuka semula game mengira masa yang berlalu sejak simpanan terakhir dan menjalankan hari-hari itu dengan pantas (1 hari = 45 saat masa sebenar, kelajuan 1×).
+- Pendapatan, sewa, pelancong, penduduk pindah, perkahwinan, kelahiran dan kematian berlaku seperti biasa. Masalah harian dan acara mini tidak berlaku semasa ditutup.
+- Kampung berhenti pada hari acara permainan seterusnya (contohnya 1 haribulan, Hari Kuda) kerana acara mesti diselesaikan dahulu. Jika sudah ada acara tertunda, kampung tidak bergerak.
+- Lembaran "Selamat kembali!" menunjukkan tempoh, hari berlalu, pendapatan bersih, penduduk pindah masuk/keluar, perkahwinan, kelahiran dan kematian.
+
+## Rumah dan keluarga
+
+- Ketuk rumah: tajuk "Rumah <pemilik>", senarai penghuni dengan umur, kerja dan hubungan (Pemilik, Pasangan, Anak, Ibu bapa, Penyewa). Ketuk penghuni untuk terus ke NPC. Nama pemilik juga terapung di atas rumah.
+- Perkahwinan: penduduk bujang (21-50 tahun, agama sama, beza umur hingga 12 tahun) boleh berkahwin; pasangan tinggal serumah (bertukar dengan penyewa jika rumah penuh).
+- Kelahiran: pasangan serumah (ibu 20-42 tahun) boleh mendapat anak, sekurang-kurangnya 300 hari antara anak. Keluarga boleh melebihi kapasiti rumah hingga 2 orang (rumah "sesak"); sewa dikira hingga kapasiti sahaja.
+- Membesar (setiap 1 Januari): bayi (0-2) tinggal di rumah; kanak-kanak (3-6) dan pelajar (7-20) dilukis lebih kecil sehingga 12 tahun; umur 21 mula bekerja. Kanak-kanak tidak membuat permintaan atau membeli kenderaan.
+- Pengumuman "Berita kampung" muncul di atas peta untuk perkahwinan, kelahiran, kematian dan anak mula bekerja (ketuk untuk tutup, menunggu jika lembaran sedang dibuka). Senarai berita terkini juga dalam papan Penduduk.
+
 ## Permintaan penduduk: terus ke NPC
 
 Ketuk baris permintaan dalam papan Penduduk: kamera bergerak dan mengikut penduduk yang meminta, dan lembaran penduduk itu dibuka (nama bertanda merah di peta). Jika penduduk berada di dalam rumah, dia keluar ke hadapan rumah sebentar.
