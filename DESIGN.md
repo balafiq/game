@@ -87,8 +87,12 @@ Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **
 ## Rumah dan keluarga
 
 - Ketuk rumah: tajuk "Rumah <pemilik>", senarai penghuni dengan umur, kerja dan hubungan (Pemilik, Pasangan, Anak, Ibu bapa, Penyewa). Ketuk penghuni untuk terus ke NPC. Nama pemilik juga terapung di atas rumah.
-- Perkahwinan: penduduk bujang (21-50 tahun, agama sama, beza umur hingga 12 tahun) boleh berkahwin; pasangan tinggal serumah (bertukar dengan penyewa jika rumah penuh).
-- Kelahiran: pasangan serumah (ibu 20-42 tahun) boleh mendapat anak, sekurang-kurangnya 300 hari antara anak. Keluarga boleh melebihi kapasiti rumah hingga 2 orang (rumah "sesak"); sewa dikira hingga kapasiti sahaja.
+- **Setiap 2 hari dalam game (kira-kira 90 saat masa sebenar), pasti berlaku satu kelahiran atau satu kematian.**
+  - Kelahiran dipilih jika ada pasangan suami isteri yang layak (ibu 19-44 tahun, sekurang-kurangnya 14 hari sejak anak terakhir, rumah tidak melebihi kapasiti + 4). Peluang kematian lebih tinggi bila kampung penuh (25% hingga 65%), lebih rendah dengan Hospital (×0.6) atau Klinik (×0.8).
+  - Jika tiada pasangan layak, kampung cuba mengadakan perkahwinan dahulu; jika masih tiada, berlaku kematian.
+  - Kematian kebanyakannya warga emas (pemberat mengikut umur); kanak-kanak sangat jarang. Tok Ketua tidak meninggal.
+- Perkahwinan: penduduk bujang (20-55 tahun, agama sama, beza umur hingga 12 tahun) boleh berkahwin (peluang 15% sehari); pasangan tinggal serumah (bertukar dengan penyewa jika rumah penuh). Hanya suami isteri boleh mendapat anak.
+- Kanak-kanak bawah 13 tahun tidak dikira dalam kapasiti rumah untuk penduduk baharu pindah masuk, jadi orang dewasa baharu terus datang menggantikan yang meninggal.
 - Membesar (setiap 1 Januari): bayi (0-2) tinggal di rumah; kanak-kanak (3-6) dan pelajar (7-20) dilukis lebih kecil sehingga 12 tahun; umur 21 mula bekerja. Kanak-kanak tidak membuat permintaan atau membeli kenderaan.
 - Pengumuman "Berita kampung" muncul di atas peta untuk perkahwinan, kelahiran, kematian dan anak mula bekerja (ketuk untuk tutup, menunggu jika lembaran sedang dibuka). Senarai berita terkini juga dalam papan Penduduk.
 

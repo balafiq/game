@@ -1209,7 +1209,8 @@ function addResident(home){
  if(!p){const b=PEOPLE[Math.floor(Math.random()*PEOPLE.length)];let k=2;while(used.has(b[0]+' '+k))k++;p=[b[0]+' '+k,b[1],b[2],b[3]]}
  const nr={n:p[0],g:p[1],hw:p[2],role:p[3],home};nr.age=ageFor(nr.role);relOf(nr);S.res.push(nr);return p[0];
 }
-function freeHome(){for(const [i,o] of objs()){const C=CAT[o.k];if(C.cap&&S.res.filter(r=>r.home===i).length<C.cap)return i}return null}
+const grown=r=>(r.age??20)>=13;
+function freeHome(){for(const [i,o] of objs()){const C=CAT[o.k];if(C.cap&&S.res.filter(r=>r.home===i&&grown(r)).length<C.cap)return i}return null}
 function place(x,y){
  const i=idx(x,y),o=S.o[i];
  if(tool.k==='alih'){
@@ -1265,7 +1266,7 @@ function newDay(){
  const H=happy(),P=pop();
  const I=income();S.money+=I.tot;tourDay();S.last={...I,per:undefined};flashMoney();
  if(!quiet)for(const k in I.per)floatAt(k%MW,(k/MW)|0,'+'+rm(I.per[k]),'#c8f5b0');
- if(H>=45&&P<cap()&&Math.random()<.7){const h=freeHome();if(h!=null){toast(`${addResident(h)} pindah ke ${S.name}!`);buildNPCs()}}
+ if(H>=45&&S.res.filter(grown).length<cap()&&Math.random()<.7){const h=freeHome();if(h!=null){toast(`${addResident(h)} pindah ke ${S.name}!`);buildNPCs()}}
  else if(H<25&&P>2&&Math.random()<.3){const r=S.res.pop();toast(`${r.n} berpindah keluar kerana kurang gembira.`);buildNPCs()}
  checkReq();
  const noVeh=S.res.filter(r=>(r.age??20)>=17&&!r.veh&&!S.req.some(q=>q.by===r.n));
@@ -1766,44 +1767,59 @@ function lifeDay(){
  lifeFix();const d=dateOf(S.day);if(d.getUTCMonth()===0&&d.getUTCDate()===1)for(const r of S.res)r.age++;
  const hosp=cnt('hospital')?.6:cnt('klinik')?.8:1;
  if(d.getUTCMonth()===0&&d.getUTCDate()===1)growUp();
- for(const r of [...S.res]){if(r.role==='ketua kampung')continue;const p=(r.age<3?.00002:.00008*Math.exp((r.age-40)/7))*hosp;if(Math.random()<p){die(r);break}}
- marryDay();birthDay();
+ marryDay();
+ if(S.day%2===0)lifeEvent(hosp);
+}
+/* setiap 2 hari: satu kelahiran atau satu kematian */
+function lifeEvent(hosp){
+ let cp=couples();if(!cp.length){marryDay(true);cp=couples()}
+ const dc=S.res.filter(r=>r.role!=='ketua kampung');
+ const full=Math.min(1,S.res.filter(grown).length/Math.max(1,cap())),pd=(S.res.length<=4?.15:.25+.4*full)*hosp;
+ const birth=cp.length&&(!dc.length||Math.random()>pd);
+ if(birth){const [mo,fa,i]=pick(cp);giveBirth(mo,fa,i);return}
+ if(!dc.length)return;
+ const w=dc.map(r=>r.age<13?.02:Math.exp((r.age-45)/6));let x=Math.random()*w.reduce((a,b)=>a+b,0);
+ for(let k=0;k<dc.length;k++){x-=w[k];if(x<=0){die(dc[k]);return}}
+ die(dc[dc.length-1]);
 }
 const BABY={I:{m:['Adam','Danish','Haikal','Irfan','Rayyan','Umar','Arif','Harith','Iskandar','Luqman'],f:['Aisyah','Damia','Hana','Iman','Alya','Sofea','Qaisara','Medina','Zahra','Humaira']},C:{m:['Jun Hao','Kai Wen','Zi Xuan','Wei Ming','Jia Le','Yi Xiang'],f:['Xin Yi','Hui Min','Jia Xin','Mei Ling','Yu Xuan','Pei Shan']},H:{m:['Arjun','Karthik','Vikram','Ravi','Surya','Dinesh'],f:['Divya','Kavya','Anjali','Meena','Shalini','Lakshmi']},K:{m:['Daniel','Ethan','Joshua','Nathan','Samuel','Caleb'],f:['Grace','Sarah','Chloe','Esther','Ruth','Hannah']}};
 const ADULTJOB=['petani','nelayan','guru','kerani','peniaga','mekanik','jururawat','penjahit','tukang masak','penternak','pemandu lori','jurujual'];
 function babyName(rel,g){const used=new Set([...S.res.map(r=>r.n),...(S.dead||[]).map(r=>r.n)]),L=(BABY[rel]||BABY.I)[g];const f=L.filter(x=>!used.has(x));if(f.length)return pick(f);const b=pick(L);let k=2;while(used.has(b+' '+k))k++;return b+' '+k}
 function couples(){
- const out=[];
- for(const [i,o] of objs()){const C=CAT[o.k];if(!C.cap)continue;const rs=S.res.filter(r=>r.home===i);if(rs.length>=C.cap+2)continue;
-  for(const mo of rs){if(mo.g!=='f'||mo.age<20||mo.age>42||(mo.lastKid!=null&&S.day-mo.lastKid<300))continue;
-   const fa=(mo.sp&&rs.find(r=>r.n===mo.sp))||rs.find(r=>r.g==='m'&&r.age>=21&&r.age<=62&&relOf(r)===relOf(mo)&&(!r.sp||r.sp===mo.n));
-   if(fa&&relOf(fa)===relOf(mo)){out.push([mo,fa,i]);break}}}
+ const out=[],by=new Map(S.res.map(r=>[r.n,r]));
+ for(const mo of S.res){
+  if(mo.g!=='f'||mo.age<19||mo.age>44||!mo.sp||(mo.lastKid!=null&&S.day-mo.lastKid<14))continue;
+  const fa=by.get(mo.sp);if(!fa||fa.sp!==mo.n)continue;
+  const o=S.o[mo.home],C=o&&CAT[o.k];if(!C||!C.cap||S.res.filter(r=>r.home===mo.home).length>=C.cap+4)continue;
+  out.push([mo,fa,mo.home]);
+ }
  return out;
 }
-function marryDay(){
- if(Math.random()>.03)return;
- const alive=new Set(S.res.map(r=>r.n)),single=r=>r.age>=21&&r.age<=50&&r.role!=='ketua kampung'&&(!r.sp||!alive.has(r.sp));
+function marryDay(force){
+ if(!force&&Math.random()>.15)return;
+ const alive=new Set(S.res.map(r=>r.n)),single=r=>r.age>=20&&r.age<=55&&r.role!=='ketua kampung'&&(!r.sp||!alive.has(r.sp));
  const M=S.res.filter(r=>r.g==='m'&&single(r)),F=S.res.filter(r=>r.g==='f'&&single(r)),pairs=[];
- for(const m of M)for(const f of F)if(relOf(m)===relOf(f)&&Math.abs(m.age-f.age)<=12)pairs.push([m,f]);
+ for(const m of M)for(const f of F)if(relOf(m)===relOf(f)&&Math.abs(m.age-f.age)<=(force?15:12))pairs.push([m,f]);
  if(!pairs.length)return;
  const room=i=>{const o=S.o[i];return o&&CAT[o.k].cap?CAT[o.k].cap-S.res.filter(r=>r.home===i).length:0};
  for(const [m,f] of pairs.sort(()=>Math.random()-.5)){
   let home=null;if(m.home===f.home)home=m.home;else if(room(m.home)>=1)home=m.home;else if(room(f.home)>=1)home=f.home;
-  else{const fam=x=>x===m||x.sp===m.n||x.ibu===m.n||x.bapa===m.n||x.n===m.ibu||x.n===m.bapa;const t=S.res.find(x=>x.home===m.home&&!fam(x)&&!(x.sp&&alive.has(x.sp)&&S.res.find(y=>y.n===x.sp)?.home===m.home));if(t){t.home=f.home;home=m.home}}
+  else{const fam=x=>x===m||x.sp===m.n||x.ibu===m.n||x.bapa===m.n||x.n===m.ibu||x.n===m.bapa;const t=S.res.find(x=>x.home===m.home&&!fam(x)&&!(x.sp&&alive.has(x.sp)&&S.res.find(y=>y.n===x.sp)?.home===m.home));if(t){t.home=f.home;home=m.home}else{const e=objs().find(([j,o])=>CAT[o.k].cap&&room(j)>=2);if(e)home=e[0]}}
   if(home==null)continue;
   m.home=home;f.home=home;m.sp=f.n;f.sp=m.n;S.o[home].own=m.n;S.boost=(S.boost||0)+3;buildNPCs();
   announce('kahwin',`Perkahwinan: ${m.n} & ${f.n}`,`${m.n} dan ${f.n} selamat diijabkabulkan${relOf(m)==='I'?'':' (majlis perkahwinan)'}. Mereka kini tinggal bersama di rumah ${m.n}. Selamat pengantin baru!`.replace(' diijabkabulkan (majlis perkahwinan)',' berkahwin'));
   if(!quiet)floatAt(home%MW,(home/MW)|0,'Selamat pengantin baru!','#ffe08a');
   return}
 }
-function birthDay(){
- for(const [mo,fa,i] of couples()){if(Math.random()>.006)continue;
+function birthDay(){const cp=couples();if(cp.length)giveBirth(...pick(cp))}
+function giveBirth(mo,fa,i){
+ {
   const g=Math.random()<.5?'m':'f',rel=relOf(mo),n=babyName(rel,g);
   S.res.push({n,g,hw:g==='m'?'hair':'long',role:'bayi',home:i,age:0,rel,ibu:mo.n,bapa:fa.n,born:S.day});
   mo.lastKid=S.day;mo.sp=fa.n;fa.sp=mo.n;S.boost=(S.boost||0)+2;buildNPCs();
   announce('lahir',`Kelahiran: ${n}`,`Tahniah kepada ${fa.n} dan ${mo.n} atas kelahiran ${g==='m'?'bayi lelaki':'bayi perempuan'}, ${n}. Keluarga mereka di ${CAT[S.o[i].k].n} kini ${S.res.filter(r=>r.home===i).length} orang.`);
   if(!quiet)floatAt(i%MW,(i/MW)|0,'Tahniah!','#ffd1e6');
-  break}
+ }
 }
 function growUp(){
  for(const r of S.res){
@@ -1835,7 +1851,7 @@ function die(r){
  const rel=relOf(r),k=kuburSpace(rel);S.res=S.res.filter(x=>x!==r);S.req=S.req.filter(q=>q.by!==r.n);
  if(k!=null){const o=S.o[k];o.gv=o.gv||[];o.gv.push({n:r.n,a:r.age,d:S.day})}
  S.dead.unshift({n:r.n,a:r.age,rel,d:S.day,at:k!=null?CAT[S.o[k].k].n:null});S.dead=S.dead.slice(0,30);
- S.pen=(S.pen||0)+3;if(sel&&sel.r===r)sel=null;buildNPCs();
+ S.pen=(S.pen||0)+1;if(sel&&sel.r===r)sel=null;buildNPCs();
  const msg=rel==='I'?`Innalillahi wa inna ilaihi raji'un. ${r.n} meninggal dunia pada usia ${r.age} tahun.`:`${r.n} meninggal dunia pada usia ${r.age} tahun. Semoga roh beliau tenang.`;
  announce('mati',`Kematian: ${r.n}`,msg+(k!=null?` Dikebumikan di ${CAT[S.o[k].k].n}.`:` Kampung tiada ${CAT[KUBK[rel]].n}, jadi jenazah dibawa ke luar kampung.`));
  if(k!=null){const x=k%MW,y=(k/MW)|0;floatAt(x,y,rel==='I'?'Al-Fatihah':'Semoga tenang','#e6e6e6')}
