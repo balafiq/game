@@ -166,14 +166,14 @@ Peta kini 36 × 40 petak. Kampung asal (20 × 24) berada di tengah, dikelilingi 
 
 | Tanah | Harga |
 |---|---|
-| Tanah Pantai Barat | RM 4,500 |
-| Tanah Utara | RM 6,000 |
-| Tanah Selatan | RM 6,000 |
-| Tanah Timur | RM 5,000 |
-| Bukit Timur Laut | RM 3,500 |
-| Dusun Tenggara | RM 3,500 |
-| Pulau Pandan | RM 8,000 |
-| Pulau Mutiara | RM 10,000 |
+| Tanah Pantai Barat | RM 100,000 |
+| Tanah Utara | RM 100,000 |
+| Tanah Selatan | RM 100,000 |
+| Tanah Timur | RM 100,000 |
+| Bukit Timur Laut | RM 100,000 |
+| Dusun Tenggara | RM 100,000 |
+| Pulau Pandan | RM 100,000 |
+| Pulau Mutiara | RM 100,000 |
 
 - Tanah yang baru dibeli datang dengan beberapa pokok percuma; pulau datang dengan pokok kelapa.
 - **Jambatan** (Hiasan, RM 150) ialah jalan yang dibina di atas air. Penduduk dan kenderaan boleh menyeberang, dan bot masih boleh lalu di bawahnya. Pulau perlu Tanah Pantai Barat dan jambatan supaya boleh dihubungi dengan jalan.

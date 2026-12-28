@@ -1699,14 +1699,14 @@ function tourSheet(n){
 /* ---------- tanah dan pulau ---------- */
 const ISLES=[{id:'pulau1',cx:2.3,cy:13.5,rx:2,ry:3.6},{id:'pulau2',cx:2.3,cy:29,rx:2.1,ry:4.2}];
 const LANDS=[
- {id:'barat',n:'Tanah Pantai Barat',x0:5,y0:0,x1:9,y1:39,p:4500,d:'Tanah pantai di sebelah barat. Jalan ke pulau bermula dari sini.'},
- {id:'utara',n:'Tanah Utara',x0:10,y0:0,x1:29,y1:7,p:6000,d:'Tanah rata di utara kampung, sungai mengalir di sebelah barat.'},
- {id:'selatan',n:'Tanah Selatan',x0:10,y0:32,x1:29,y1:39,p:6000,d:'Tanah luas di selatan kampung.'},
- {id:'timur',n:'Tanah Timur',x0:30,y0:8,x1:35,y1:31,p:5000,d:'Jalur tanah panjang di timur kampung.'},
- {id:'tlaut',n:'Bukit Timur Laut',x0:30,y0:0,x1:35,y1:7,p:3500,d:'Sudut tanah di timur laut.'},
- {id:'tenggara',n:'Dusun Tenggara',x0:30,y0:32,x1:35,y1:39,p:3500,d:'Sudut tanah di tenggara.'},
- {id:'pulau1',n:'Pulau Pandan',x0:0,y0:8,x1:4,y1:19,p:8000,isle:1,d:'Pulau kecil berpasir putih. Bina jambatan dari Tanah Pantai Barat untuk ke sana.'},
- {id:'pulau2',n:'Pulau Mutiara',x0:0,y0:23,x1:4,y1:35,p:10000,isle:1,d:'Pulau yang lebih besar, sesuai untuk chalet dan tarikan pelancong. Bina jambatan dari Tanah Pantai Barat.'}
+ {id:'barat',n:'Tanah Pantai Barat',x0:5,y0:0,x1:9,y1:39,p:100000,d:'Tanah pantai di sebelah barat. Jalan ke pulau bermula dari sini.'},
+ {id:'utara',n:'Tanah Utara',x0:10,y0:0,x1:29,y1:7,p:100000,d:'Tanah rata di utara kampung, sungai mengalir di sebelah barat.'},
+ {id:'selatan',n:'Tanah Selatan',x0:10,y0:32,x1:29,y1:39,p:100000,d:'Tanah luas di selatan kampung.'},
+ {id:'timur',n:'Tanah Timur',x0:30,y0:8,x1:35,y1:31,p:100000,d:'Jalur tanah panjang di timur kampung.'},
+ {id:'tlaut',n:'Bukit Timur Laut',x0:30,y0:0,x1:35,y1:7,p:100000,d:'Sudut tanah di timur laut.'},
+ {id:'tenggara',n:'Dusun Tenggara',x0:30,y0:32,x1:35,y1:39,p:100000,d:'Sudut tanah di tenggara.'},
+ {id:'pulau1',n:'Pulau Pandan',x0:0,y0:8,x1:4,y1:19,p:100000,isle:1,d:'Pulau kecil berpasir putih. Bina jambatan dari Tanah Pantai Barat untuk ke sana.'},
+ {id:'pulau2',n:'Pulau Mutiara',x0:0,y0:23,x1:4,y1:35,p:100000,isle:1,d:'Pulau yang lebih besar, sesuai untuk chalet dan tarikan pelancong. Bina jambatan dari Tanah Pantai Barat.'}
 ];
 const LID=new Int8Array(MW*MH).fill(-1);
 LANDS.forEach((L,k)=>{for(let y=L.y0;y<=L.y1;y++)for(let x=L.x0;x<=L.x1;x++)LID[idx(x,y)]=k});
