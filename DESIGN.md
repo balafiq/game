@@ -150,6 +150,17 @@ Notis merah masalah harian boleh dileret ke kiri atau kanan untuk disembunyikan.
 - Hadiah: RM 30 setiap itik, tambah RM 500 dan kegembiraan +3 jika sasaran tercapai.
 - Kad "Berita kampung" disembunyikan semasa acara dan muncul semula selepas itu.
 
+### Malam Otak-Otak (setiap 7 haribulan)
+
+- Kampung beku. Peta kampung sebenar dilukis dalam gelap; hanya kawasan sekitar pemain, lampu rumah dan lampu jalan kelihatan.
+- Penduduk tidak keluar rumah pada malam 7 haribulan (dan awal pagi hari itu).
+- Pemain bermula di satu hujung kampung dan mesti lari ke pintu KELUAR (cahaya hijau) di hujung paling jauh. Anak panah di tepi skrin menunjuk arah pintu keluar bila ia di luar skrin.
+- Kawalan: 4 butang arah (atau anak panah papan kekunci), atau seret jari di skrin.
+- Halangan: tong, kayu tumbang, sampah dan kereta rosak, sebahagiannya tepat di laluan terpendek. Bangunan, air dan tanah yang belum dibeli juga menghalang; jambatan boleh dilalui.
+- Zombi "otak-otak" (mata merah, merintih "Otaaak...") mengejar bila dekat, lebih perlahan daripada pemain. Zombi baru bangkit dari tanah dari semasa ke semasa.
+- 3 nyawa, 90 saat. Digigit: nyawa -1 dan kebal seketika.
+- Menang: RM 20,000 dan kegembiraan +4. Setiap kali menang, bulan depan lebih banyak zombi dan halangan.
+
 ## Hadiah acara permainan
 
 Hadiah utama setiap acara ialah **RM 20,000**:
