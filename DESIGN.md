@@ -150,6 +150,16 @@ Notis merah masalah harian boleh dileret ke kiri atau kanan untuk disembunyikan.
 - Hadiah: RM 30 setiap itik, tambah RM 500 dan kegembiraan +3 jika sasaran tercapai.
 - Kad "Berita kampung" disembunyikan semasa acara dan muncul semula selepas itu.
 
+## Hadiah acara permainan
+
+Hadiah utama setiap acara ialah **RM 20,000**:
+- Hari Kuda: johan RM 20,000, naib johan RM 10,000, ketiga RM 4,000.
+- Sabung Ayam: menang RM 20,000, seri RM 7,000.
+- Teka Belalang: teka betul RM 20,000.
+- Hari Merdeka: misi berjaya RM 20,000.
+- Kucing Frisbee: tempat pertama RM 20,000, kedua RM 10,000, ketiga RM 4,000.
+- Tangkap Itik: capai sasaran RM 20,000 (tambah RM 30 setiap itik; jika gagal, RM 30 setiap itik sahaja).
+
 ## Tanah dan pulau
 
 Peta kini 36 × 40 petak. Kampung asal (20 × 24) berada di tengah, dikelilingi tanah yang boleh dibeli (menu **Bina → Tanah**, atau ketuk papan "Dijual" di peta). Tanah yang belum dibeli kelihatan gelap, bersempadan garis putus-putus, dan tidak boleh dibina.

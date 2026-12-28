@@ -2324,7 +2324,7 @@ const miniOn=i=>MINI.filter(m=>m.on(i));
 const nextMini=m=>{for(let i=S.day;i<S.day+400;i++){if(m.on(i)&&!(i===S.day&&(S.miniD===i||!S.pendMini)))return {m,i}}return null};
 let mini=null,mHold=null;
 const simOn=()=>S.speed&&S.intro&&!$('modal').classList.contains('on')&&!mini&&!S.pendMini;
-const KL=600,KPRIZE=[1000,500,200,0],KJOY=[5,2,0,0];
+const KL=600,KPRIZE=[20000,10000,4000,0],KJOY=[5,2,0,0];
 const KAI=[
  {n:'Kilat',silk:'#2f6db5',coat:'#5a3a22',ai:(x,s)=>KL-x<100&&s>30?19:(s>25?17:13.5)},
  {n:'Bayu',silk:'#3aa05a',coat:'#c8a070',ai:x=>KL-x<90?19:14.7},
@@ -2440,7 +2440,7 @@ function kDraw(){
  c=old;
 }
 /* ---------- acara permainan: Sabung Ayam ---------- */
-const AYAMN=['Jalak Hitam','Bulu Besi','Taji Emas','Raja Kampung'],AY_WIN=600,AY_DRAW=200;
+const AYAMN=['Jalak Hitam','Bulu Besi','Taji Emas','Raja Kampung'],AY_WIN=20000,AY_DRAW=7000;
 const AY_ME={body:'#c0392b',wing:'#8e2a1f',hack:'#f39c12',tail:['#1b1b1b','#1e6b3a','#7a1f2e']};
 const AY_OP={body:'#2f2f2f',wing:'#1b1b1b',hack:'#d4a017',tail:['#0f3d2a','#1b1b1b','#2f5f8a']};
 const SVG=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
@@ -2541,7 +2541,7 @@ function ayamDraw(){
  c=old;
 }
 /* ---------- acara permainan: Teka Belalang ---------- */
-const BL_WIN=2000,BL_BACK=2000000;
+const BL_WIN=20000,BL_BACK=2000000;
 const landPrice=L=>(S.taken||[]).includes(L.id)?BL_BACK:L.p;
 function belInit(){
  const own=(S.land||[]).map(id=>LANDS.find(L=>L.id===id)).filter(Boolean);
@@ -2622,7 +2622,7 @@ function belDraw(){
  c=old;
 }
 /* ---------- acara permainan: Merdeka (tembak pengganas) ---------- */
-const MER_GOAL=20,MER_T=60,MER_AMMO=6,MER_PZ=1957;
+const MER_GOAL=20,MER_T=60,MER_AMMO=6,MER_PZ=20000;
 const MSLOT=[[.2,0],[.5,0],[.8,0],[.32,1],[.68,1],[.14,2],[.5,2],[.86,2]];
 function merGeo(){const m=mini,W=m.W,H=m.H,u=Math.min(W,H*.75)/7.2;return {W,H,u,row:[H*.44,H*.6,H*.79],sc:[.62,.8,1]}}
 function merInit(){
@@ -2748,7 +2748,7 @@ function merDraw(){
  c=old;
 }
 /* ---------- acara permainan: Kucing Tangkap Frisbee ---------- */
-const KC_N=10,KC_PZ=[500,250,100],KCAI=[{n:'Oyen',col:'#e8913a',lo:8,hi:14},{n:'Tompok',col:'#f2eee6',spot:'#3a3a3a',lo:11,hi:17},{n:'Belang',col:'#9a9a9a',stripe:'#555',lo:14,hi:20}];
+const KC_N=10,KC_PZ=[20000,10000,4000],KCAI=[{n:'Oyen',col:'#e8913a',lo:8,hi:14},{n:'Tompok',col:'#f2eee6',spot:'#3a3a3a',lo:11,hi:17},{n:'Belang',col:'#9a9a9a',stripe:'#555',lo:14,hi:20}];
 function kcGeo(){const m=mini,W=m.W,H=m.H,u=Math.min(W/7,H/8.5);return {W,H,u,gy:H*.74}}
 function kcInit(){
  const G=kcGeo(),lv=Math.min(3,S.kucingW||0),youN=S.me&&S.me.made&&S.me.n?S.me.n:'Anda';
@@ -2879,7 +2879,7 @@ function cukaiDraw(){
 }
 
 /* ---------- acara permainan: Tangkap Itik ---------- */
-const IT_T=45,IT_N=22,IT_PER=30,IT_BONUS=500,IT_S=1.7;
+const IT_T=45,IT_N=22,IT_PER=30,IT_BONUS=20000,IT_S=1.7;
 const itGoal=()=>12+Math.min(4,(S.itikLv||0));
 function itGeo(){const m=mini,W=m.W,H=m.H,u=Math.min(W/9,H/13);return {W,H,u,top:H*.24,bot:H*.93,riv:W*.86}}
 function itInit(){
