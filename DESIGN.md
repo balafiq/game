@@ -110,7 +110,7 @@ Ketuk baris permintaan dalam papan Penduduk: kamera bergerak dan mengikut pendud
 
 ## Cukai Tanah Tahunan (20 Disember)
 
-- Kampung beku. Pegawai Cukai Claude datang memungut **RM 2,000,000 bagi setiap tanah yang dibeli** (kampung asal tidak dikenakan cukai).
+- Kampung beku. Pegawai Cukai Claude datang memungut **RM 10,000 bagi setiap tanah yang dibeli** (kampung asal tidak dikenakan cukai).
 - Cukai dibayar tanah demi tanah, bermula dengan tanah yang paling mahal. Tanah yang tidak mampu dibayar cukainya diambil (beli semula RM 2,000,000 setiap satu, binaan dipulangkan).
 - Tiada tanah tambahan: tiada cukai.
 

@@ -2836,7 +2836,7 @@ function kcDraw(){
 }
 
 /* ---------- acara: Cukai Tahunan (20 Disember) ---------- */
-const TAX=2000000;
+const TAX=10000;
 function cukaiInit(){
  const own=(S.land||[]).map(id=>LANDS.find(L=>L.id===id)).filter(Boolean),tot=TAX*own.length,canN=Math.min(own.length,Math.floor(S.money/TAX));mini.own=own;mini.st=0;
  kPanel(`<div class="mh" style="background:#37474f"><img src="${ckThumb()}" alt=""><h2>Cukai Tanah Tahunan</h2></div><div class="mb">
