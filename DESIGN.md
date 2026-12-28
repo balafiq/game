@@ -142,6 +142,14 @@ Notis merah masalah harian boleh dileret ke kiri atau kanan untuk disembunyikan.
 - Lawan: Oyen, Tompok dan Belang dengan markah tetap (lebih tinggi setiap kali pemain menjadi johan, sehingga 3 tahap).
 - Hadiah: RM 500 / RM 250 / RM 100 untuk tempat pertama hingga ketiga; kegembiraan +3 untuk johan.
 
+### Tangkap Itik (setiap 8 haribulan)
+
+- Kampung beku. Itik Pak Mat terlepas dari reban ke padang; ketuk itik untuk menangkapnya dengan tangguk. Itik yang terkejut lari; itik yang sampai ke sungai (kanan) terlepas.
+- Itik emas: laju, bernilai 3. Angsa (putih, leher panjang): jangan ketuk, -3 saat.
+- 22 itik dalam 45 saat. Sasaran 12 itik (+1 setiap kali menang, hingga 16).
+- Hadiah: RM 30 setiap itik, tambah RM 500 dan kegembiraan +3 jika sasaran tercapai.
+- Kad "Berita kampung" disembunyikan semasa acara dan muncul semula selepas itu.
+
 ## Tanah dan pulau
 
 Peta kini 36 × 40 petak. Kampung asal (20 × 24) berada di tengah, dikelilingi tanah yang boleh dibeli (menu **Bina → Tanah**, atau ketuk papan "Dijual" di peta). Tanah yang belum dibeli kelihatan gelap, bersempadan garis putus-putus, dan tidak boleh dibina.
