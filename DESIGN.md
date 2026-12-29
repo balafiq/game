@@ -195,7 +195,7 @@ Peta kini 36 × 40 petak. Kampung asal (20 × 24) berada di tengah, dikelilingi 
 | Pulau Mutiara | RM 100,000 |
 
 - Tanah yang baru dibeli datang dengan beberapa pokok percuma; pulau datang dengan pokok kelapa.
-- **Jambatan** (Hiasan, RM 150) ialah jalan yang dibina di atas air. Penduduk dan kenderaan boleh menyeberang, dan bot masih boleh lalu di bawahnya. Jambatan tidak wajib.
+- **Jambatan** (Bina → Hiasan, RM 150) ialah jalan yang dibina di atas air. Penduduk dan kenderaan boleh menyeberang, dan bot masih boleh lalu di bawahnya. Jambatan tidak wajib.
 - **Bina ikut kreativiti pemain.** Setiap tanah atau pulau boleh dibangunkan sebagai bandar sendiri tanpa jambatan: rumah, jalan, kedai, balai, hospital, jeti atau lapangan terbang. Penduduk di situ hidup, bekerja dan membayar sewa macam biasa.
 - Tanah boleh dihubungkan dengan tiga cara: jalan atau jambatan, **Jeti** (feri) atau **Lapangan Terbang** (kapal terbang). Bina jeti atau lapangan terbang di kedua-dua tempat.
 - **Feri:** penduduk berjalan ke jeti, naik feri, dan turun di jeti tanah lain. Kalau sungai dan laut tak bersambung, feri belayar keluar di tepi peta dan masuk semula di sebelah sana.
@@ -222,6 +222,10 @@ Pada hari acara, seluruh kampung berhenti: masa, penduduk, kenderaan, pelancong,
 - Patuk bila dekat (5 semangat, 9 kalau lawan pening atau penat). Lawan kadang-kadang menahan dengan sayap.
 - Bila lawan tunduk dan muncul tanda **!**, ia akan menerjah. Lompat untuk mengelak; lawan yang terlepas akan penat. Mendarat di atas lawan memberi tendangan 14 semangat dan lawan pening.
 - Masa 45 saat. Menang RM 600 dan kegembiraan +3, seri RM 200. Lawan jadi lebih cekap setiap kali pemain menang (sehingga 3 tahap).
+
+## Bar bawah dan papan Bina
+
+Bar bawah ada 4 butang: Bina, Kalendar, Penduduk dan Ubah. Papan Bina mengandungi semua tab binaan: Rumah, Tani, Ternak, Hiasan, Kemudahan, Pelancongan, Utiliti dan Tanah. Leret tab ke tepi untuk lihat semua. Ketuk petak tanaman kosong di peta untuk terus buka tab Tani.
 
 ## Pad silang 4 arah
 

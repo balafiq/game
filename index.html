@@ -57,7 +57,7 @@ main{flex:1;position:relative;overflow:hidden}
 #chipTool .seg{display:flex;gap:4px;flex:none}
 #chipTool .seg button{background:var(--card);color:var(--ink);padding:0 12px}
 #chipTool .seg button.on{background:var(--gold);color:#3b0d15}
-nav{background:var(--chrome);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px);z-index:7;position:relative}
+nav{background:var(--chrome);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px);z-index:7;position:relative}
 nav button{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#f8d9c6;font-size:12px;font-weight:700}
 nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--gold);background:var(--chrome2)}
@@ -72,6 +72,7 @@ nav button.on{color:var(--gold);background:var(--chrome2)}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .tabs button{min-height:40px;padding:0 16px;border-radius:999px;background:var(--card);font-weight:800;font-size:14px;flex:none}
 .tabs button.on{background:var(--chrome);color:#fff}
+.tabs.bt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:0 16px;scroll-padding:0 16px}.tabs.bt::-webkit-scrollbar{display:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
 .card{background:var(--card);border-radius:14px;padding:8px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;border:2px solid transparent}
 .card img{width:84px;height:84px}
@@ -178,9 +179,6 @@ input[type=text]{font:inherit;font-size:16px;width:100%;min-height:44px;border-r
 </main>
 <nav>
   <button data-nav="bina"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3zM9.5 20v-6h5v6"/></svg>Bina</button>
-  <button data-nav="tani"><svg viewBox="0 0 24 24"><path d="M12 21v-9M12 12C12 7.5 8.5 5 4 5c0 4.5 3.5 7 8 7zM12 10c0-4 3-6.5 7.5-6.5 0 4-3 6.5-7.5 6.5"/></svg>Tani</button>
-  <button data-nav="ternak"><svg viewBox="0 0 24 24"><path d="M12 3c4 0 7 7 7 11a7 7 0 01-14 0c0-4 3-11 7-11z"/></svg>Ternak</button>
-  <button data-nav="hias"><svg viewBox="0 0 24 24"><path d="M12 21v-5M12 3l6 8H6zM12 7l7.5 9h-15z"/></svg>Hiasan</button>
   <button data-nav="cal"><svg viewBox="0 0 24 24"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/></svg>Kalendar</button>
   <button data-nav="pen"><svg viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6M16 4.5a3.5 3.5 0 010 6.5M18 14c2 .7 3.5 2.8 3.5 6"/></svg>Penduduk</button>
   <button data-nav="ubah"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Ubah</button>
@@ -2314,14 +2312,21 @@ let binaTab='rumah';
 function card(act,img,name,price,sub,can){return `<button class="card${can?'':' no'}" data-act="${act}"><img src="${img}" alt=""><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}<span class="pr">${esc(price)}</span></button>`}
 function swatches(){return `<div class="lbl">Warna dinding</div><div class="sw">${WALLS.map(w=>`<button style="background:${w}" class="${S.wall===w?'on':''}" data-act="wall:${w}" aria-label="Dinding ${w}"></button>`).join('')}</div><div class="lbl">Warna bumbung</div><div class="sw">${ROOFS.map(w=>`<button style="background:${w}" class="${S.roof===w?'on':''}" data-act="roof:${w}" aria-label="Bumbung ${w}"></button>`).join('')}</div>`}
 function binaSheet(){
- const tabs=[['rumah','Rumah'],['kem','Kemudahan'],['lancong','Pelancongan'],['util','Utiliti'],['tanah','Tanah']];
- if(binaTab==='tanah')return sheet('Bina',`<div class="tabs">${tabs.map(([k,n])=>`<button class="${k===binaTab?'on':''}" data-act="tab:${k}">${n}</button>`).join('')}</div>`+tanahList(),'bina');
+ const tabs=[['rumah','Rumah'],['tani','Tani'],['ternak','Ternak'],['hias','Hiasan'],['kem','Kemudahan'],['lancong','Pelancongan'],['util','Utiliti'],['tanah','Tanah']];
+ if(!tabs.some(t=>t[0]===binaTab))binaTab='rumah';
+ const TB=`<div class="tabs bt">${tabs.map(([k,n])=>`<button class="${k===binaTab?'on':''}" data-act="tab:${k}">${n}</button>`).join('')}</div>`;
+ const special={tanah:tanahList,tani:taniBody,ternak:ternakBody,hias:hiasBody}[binaTab];
+ if(special){sheet('Bina',TB+special(),'bina');binaScroll();return}
  const items=Object.entries(CAT).filter(([,C])=>C.c===binaTab);
- sheet('Bina',`<div class="tabs">${tabs.map(([k,n])=>`<button class="${k===binaTab?'on':''}" data-act="tab:${k}">${n}</button>`).join('')}</div>${binaTab==='rumah'?swatches():''}<div class="grid">${items.map(([k,C])=>card('tool:'+k,objThumb(k,C.c==='rumah'?{wall:S.wall,roof:S.roof}:{}),C.n,rm(C.p),C.cap?C.cap+' orang · sewa RM '+C.rent:C.room?C.room+' bilik · RM '+C.night+'/malam':C.tix?'tiket RM '+C.tix:C.inc?'+RM '+C.inc+'/hari':C.c==='util'?'8 bangunan':'',S.money>=C.p)).join('')}</div><p class="note">${{lancong:'Pelancong datang melalui Lapangan Terbang atau Jeti, menginap di Hotel dan Chalet (dibayar setiap malam), dan membeli tiket di Muzium, Taman, Pasar Seni dan Menara. Lebih banyak tarikan, lebih ramai pelancong. Pastikan semuanya ada jalan di sebelahnya.',rumah:'Pilih warna dahulu, kemudian ketuk rumah dan ketuk tanah di peta. Rumah berpenghuni membayar sewa setiap hari. Ketuk rumah yang sudah siap untuk tukar warna, naik taraf atau alih.',kem:'Rumah ibadat menjadikan perayaan berkaitan lebih meriah dan memberi bonus kegembiraan.',util:'Setiap pencawang dan tangki menampung 8 bangunan. Bangunan yang ada bekalan membayar bil elektrik dan air setiap hari; yang tiada bekalan menurunkan kegembiraan dan gelap waktu malam.'}[binaTab]}</p>`,'bina');
+ sheet('Bina',`${TB}${binaTab==='rumah'?swatches():''}<div class="grid">${items.map(([k,C])=>card('tool:'+k,objThumb(k,C.c==='rumah'?{wall:S.wall,roof:S.roof}:{}),C.n,rm(C.p),C.cap?C.cap+' orang · sewa RM '+C.rent:C.room?C.room+' bilik · RM '+C.night+'/malam':C.tix?'tiket RM '+C.tix:C.inc?'+RM '+C.inc+'/hari':C.c==='util'?'8 bangunan':'',S.money>=C.p)).join('')}</div><p class="note">${{lancong:'Pelancong datang melalui Lapangan Terbang atau Jeti, menginap di Hotel dan Chalet (dibayar setiap malam), dan membeli tiket di Muzium, Taman, Pasar Seni dan Menara. Lebih banyak tarikan, lebih ramai pelancong. Pastikan semuanya ada jalan di sebelahnya.',rumah:'Pilih warna dahulu, kemudian ketuk rumah dan ketuk tanah di peta. Rumah berpenghuni membayar sewa setiap hari. Ketuk rumah yang sudah siap untuk tukar warna, naik taraf atau alih.',kem:'Rumah ibadat menjadikan perayaan berkaitan lebih meriah dan memberi bonus kegembiraan.',util:'Setiap pencawang dan tangki menampung 8 bangunan. Bangunan yang ada bekalan membayar bil elektrik dan air setiap hari; yang tiada bekalan menurunkan kegembiraan dan gelap waktu malam.'}[binaTab]}</p>`,'bina');binaScroll();
 }
-function taniSheet(){sheet('Tani',`<div class="grid">${Object.entries(CROPS).map(([k,C])=>card('crop:'+k,cropThumb(k),C.n,rm(C.p+30),`${C.d} hari · jual ${rm(C.v)}`,S.money>=C.p+30)).join('')}</div><p class="note">Harga termasuk petak tanah RM 30. Ketuk tanaman bertanda bintang hijau untuk tuai; benih ditanam semula secara automatik. Pesta Kaamatan dan Gawai menaikkan harga jualan.</p>`,'tani')}
-function ternakSheet(){sheet('Ternak',`<div class="grid">${Object.entries(CAT).filter(([,C])=>C.c==='ternak').map(([k,C])=>card('tool:'+k,objThumb(k),C.n,rm(C.p),`${rm(C.v)} ${C.pr} sehari`,S.money>=C.p)).join('')}</div><p class="note">Ketuk kandang untuk jual hasil dan beri makan. Haiwan yang tidak diberi makan lebih dua hari berhenti mengeluarkan hasil. Hari Raya Haji menggandakan hasil lembu dan kambing.</p>`,'ternak')}
-function hiasSheet(){sheet('Hiasan',`<div class="grid">${Object.entries(CAT).filter(([,C])=>C.c==='hias').map(([k,C])=>card('tool:'+k,objThumb(k),C.n,rm(C.p),'',S.money>=C.p)).join('')}</div><p class="note">Hiasan menaikkan kegembiraan penduduk. Penduduk hanya berjalan dan memandu di atas jalan, jadi sambungkan jalan ke sebelah setiap rumah dan kemudahan. Ketuk beberapa petak berturut-turut untuk melukis jalan.</p>`,'hias')}
+function binaScroll(){const b=document.querySelector('#shB .bt button.on');if(b)b.scrollIntoView({block:'nearest',inline:'center'})}
+function taniSheet(){binaTab='tani';binaSheet()}
+function taniBody(){return `<div class="grid">${Object.entries(CROPS).map(([k,C])=>card('crop:'+k,cropThumb(k),C.n,rm(C.p+30),`${C.d} hari · jual ${rm(C.v)}`,S.money>=C.p+30)).join('')}</div><p class="note">Harga termasuk petak tanah RM 30. Ketuk tanaman bertanda bintang hijau untuk tuai; benih ditanam semula secara automatik. Pesta Kaamatan dan Gawai menaikkan harga jualan.</p>`}
+function ternakSheet(){binaTab='ternak';binaSheet()}
+function ternakBody(){return `<div class="grid">${Object.entries(CAT).filter(([,C])=>C.c==='ternak').map(([k,C])=>card('tool:'+k,objThumb(k),C.n,rm(C.p),`${rm(C.v)} ${C.pr} sehari`,S.money>=C.p)).join('')}</div><p class="note">Ketuk kandang untuk jual hasil dan beri makan. Haiwan yang tidak diberi makan lebih dua hari berhenti mengeluarkan hasil. Hari Raya Haji menggandakan hasil lembu dan kambing.</p>`}
+function hiasSheet(){binaTab='hias';binaSheet()}
+function hiasBody(){return `<div class="grid">${Object.entries(CAT).filter(([,C])=>C.c==='hias').map(([k,C])=>card('tool:'+k,objThumb(k),C.n,rm(C.p),'',S.money>=C.p)).join('')}</div><p class="note">Hiasan menaikkan kegembiraan penduduk. Penduduk hanya berjalan dan memandu di atas jalan, jadi sambungkan jalan ke sebelah setiap rumah dan kemudahan. Ketuk beberapa petak berturut-turut untuk melukis jalan.</p>`}
 let calOff=0;
 function calSheet(){
  const d=dateOf(S.day),Y=d.getUTCFullYear(),M0=d.getUTCMonth()+calOff,Yr=Y+Math.floor(M0/12),M=((M0%12)+12)%12;
