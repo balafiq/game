@@ -36,6 +36,16 @@ main{flex:1;position:relative;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #chipTool{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 6px 6px 16px;display:none;align-items:center;gap:10px;box-shadow:0 4px 18px rgba(0,0,0,.3);font-weight:700;font-size:14px;white-space:nowrap;max-width:calc(100% - 24px)}
 #chipTool.on{display:flex}
+#ctlBtn{position:absolute;right:10px;bottom:12px;display:none;align-items:center;gap:6px;background:var(--chrome);color:#fff;border-radius:999px;min-height:44px;padding:0 16px 0 12px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35)}#ctlBtn.show{display:flex}#ctlBtn.on{background:var(--gold);color:#3b0d15}#ctlBtn svg,#talkBtn svg{width:20px;height:20px}
+#talkBtn{position:absolute;right:10px;bottom:66px;display:none;align-items:center;gap:6px;background:#1f6f4a;color:#fff;border-radius:999px;min-height:48px;padding:0 16px 0 12px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35);max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#talkBtn.on{display:flex}
+#pad{position:absolute;left:12px;bottom:12px;width:156px;height:156px;display:none;touch-action:none;user-select:none;-webkit-user-select:none}#pad.on{display:block}
+#pad button{position:absolute;width:52px;height:52px;border-radius:14px;background:rgba(40,10,18,.72);border:2px solid rgba(255,255,255,.35)}#pad button.on{background:var(--gold)}
+#pad button::after{content:'';position:absolute;left:50%;top:50%;width:14px;height:14px;border-left:4px solid #fff;border-top:4px solid #fff;transform:translate(-30%,-50%) rotate(-45deg)}
+#pad .pu{left:52px;top:0}#pad .pu::after{transform:translate(-50%,-25%) rotate(45deg)}#pad .pd{left:52px;bottom:0}#pad .pd::after{transform:translate(-50%,-75%) rotate(225deg)}#pad .pl{left:0;top:52px}#pad .pr{right:0;top:52px}#pad .pr::after{transform:translate(-70%,-50%) rotate(135deg)}
+.pullw{position:relative;display:flex;justify-content:center}#pullCv{width:min(300px,80vw);height:auto;aspect-ratio:300/270;border-radius:16px;touch-action:none;background:#fff4dc}
+.pullb{position:absolute;left:8px;top:8px;max-width:45%;font-size:13px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.acts .btn{flex:1 1 auto;min-height:40px;padding:0 12px}
+
 #chipTool span{overflow:hidden;text-overflow:ellipsis}
 #chipTool button{background:var(--chrome);color:#fff;border-radius:999px;min-height:40px;padding:0 16px;font-weight:800}
 #chipTool .seg{display:flex;gap:4px;flex:none}
@@ -155,6 +165,9 @@ input[type=text]{font:inherit;font-size:16px;width:100%;min-height:44px;border-r
   <canvas id="cv" aria-label="Peta kampung"></canvas>
   <div id="evb" role="status"><div class="evh"><b id="evN"></b><span id="evT"></span></div><div id="evD"></div><div class="evbar"><i id="evBar"></i></div><div class="evbt"><button id="evFind">Cari</button><span class="evhint">Leret ke tepi untuk sembunyi</span></div></div>
   <button id="evMini" aria-label="Tunjuk masalah"></button>
+  <button id="ctlBtn" aria-label="Kawal watak"></button>
+  <button id="talkBtn" aria-label="Bual"></button>
+  <div id="pad" aria-label="Kawalan arah"><button data-k="u" aria-label="Atas" class="pu"></button><button data-k="l" aria-label="Kiri" class="pl"></button><button data-k="r" aria-label="Kanan" class="pr"></button><button data-k="d" aria-label="Bawah" class="pd"></button></div>
   <div id="chipTool"><span id="toolTxt"></span><span id="toolModes" class="seg"></span><button id="toolOff">Selesai</button></div>
 </main>
 <nav>
@@ -1770,19 +1783,10 @@ function lifeDay(){
  if(d.getUTCMonth()===0&&d.getUTCDate()===1)growUp();
  marryDay();
  if(S.day%2===0)lifeEvent(hosp);
+ deathDay();staffDay();
 }
-/* setiap 2 hari: satu kelahiran atau satu kematian */
-function lifeEvent(hosp){
- let cp=couples();if(!cp.length){marryDay(true);cp=couples()}
- const dc=S.res.filter(r=>r.role!=='ketua kampung');
- const full=Math.min(1,S.res.filter(grown).length/Math.max(1,cap())),pd=(S.res.length<=4?.15:.25+.4*full)*hosp;
- const birth=cp.length&&(!dc.length||Math.random()>pd);
- if(birth){const [mo,fa,i]=pick(cp);giveBirth(mo,fa,i);return}
- if(!dc.length)return;
- const w=dc.map(r=>r.age<13?.02:Math.exp((r.age-45)/6));let x=Math.random()*w.reduce((a,b)=>a+b,0);
- for(let k=0;k<dc.length;k++){x-=w[k];if(x<=0){die(dc[k]);return}}
- die(dc[dc.length-1]);
-}
+/* setiap 2 hari: kelahiran jika ada pasangan; kematian dijadual rawak setiap bulan (deathDay) */
+function lifeEvent(hosp){let cp=couples();if(!cp.length){marryDay(true);cp=couples()}if(cp.length){const [mo,fa,i]=pick(cp);giveBirth(mo,fa,i)}}
 const BABY={I:{m:['Adam','Danish','Haikal','Irfan','Rayyan','Umar','Arif','Harith','Iskandar','Luqman'],f:['Aisyah','Damia','Hana','Iman','Alya','Sofea','Qaisara','Medina','Zahra','Humaira']},C:{m:['Jun Hao','Kai Wen','Zi Xuan','Wei Ming','Jia Le','Yi Xiang'],f:['Xin Yi','Hui Min','Jia Xin','Mei Ling','Yu Xuan','Pei Shan']},H:{m:['Arjun','Karthik','Vikram','Ravi','Surya','Dinesh'],f:['Divya','Kavya','Anjali','Meena','Shalini','Lakshmi']},K:{m:['Daniel','Ethan','Joshua','Nathan','Samuel','Caleb'],f:['Grace','Sarah','Chloe','Esther','Ruth','Hannah']}};
 const ADULTJOB=['petani','nelayan','guru','kerani','peniaga','mekanik','jururawat','penjahit','tukang masak','penternak','pemandu lori','jurujual'];
 function babyName(rel,g){const used=new Set([...S.res.map(r=>r.n),...(S.dead||[]).map(r=>r.n)]),L=(BABY[rel]||BABY.I)[g];const f=L.filter(x=>!used.has(x));if(f.length)return pick(f);const b=pick(L);let k=2;while(used.has(b+' '+k))k++;return b+' '+k}
@@ -1848,12 +1852,12 @@ function nextAnn(){
  annT=setTimeout(()=>{el.classList.remove('on');annT=setTimeout(nextAnn,350)},7000);
 }
 
-function die(r){
+function die(r,cause){
  const rel=relOf(r),k=kuburSpace(rel);S.res=S.res.filter(x=>x!==r);S.req=S.req.filter(q=>q.by!==r.n);
  if(k!=null){const o=S.o[k];o.gv=o.gv||[];o.gv.push({n:r.n,a:r.age,d:S.day})}
- S.dead.unshift({n:r.n,a:r.age,rel,d:S.day,at:k!=null?CAT[S.o[k].k].n:null});S.dead=S.dead.slice(0,30);
+ S.dead.unshift({n:r.n,a:r.age,rel,d:S.day,at:k!=null?CAT[S.o[k].k].n:null,c:cause||null});S.staff=(S.staff||[]).filter(x=>x.n!==r.n);S.apps=(S.apps||[]).filter(x=>x.n!==r.n);S.dead=S.dead.slice(0,30);
  S.pen=(S.pen||0)+1;if(sel&&sel.r===r)sel=null;buildNPCs();
- const msg=rel==='I'?`Innalillahi wa inna ilaihi raji'un. ${r.n} meninggal dunia pada usia ${r.age} tahun.`:`${r.n} meninggal dunia pada usia ${r.age} tahun. Semoga roh beliau tenang.`;
+ const cz=cause&&CAUSE[cause]?CAUSE[cause]+' ':'';const msg=rel==='I'?`Innalillahi wa inna ilaihi raji'un. ${r.n} meninggal dunia ${cz}pada usia ${r.age} tahun.`:`${r.n} meninggal dunia ${cz}pada usia ${r.age} tahun. Semoga roh beliau tenang.`;
  announce('mati',`Kematian: ${r.n}`,msg+(k!=null?` Dikebumikan di ${CAT[S.o[k].k].n}.`:` Kampung tiada ${CAT[KUBK[rel]].n}, jadi jenazah dibawa ke luar kampung.`));
  if(k!=null){const x=k%MW,y=(k/MW)|0;floatAt(x,y,rel==='I'?'Al-Fatihah':'Semoga tenang','#e6e6e6')}
 }
@@ -1925,7 +1929,7 @@ function meNew(){return {n:'',g:'m',skin:SKIN[1],hair:'hair',bc:SHIRT[1],pc:'#2f
 function meLv(){if(!S.me)return 1;let l=1;while(l+1<LVXP.length&&S.me.xp>=LVXP[l+1])l++;return l}
 function jobOn(id){const J=JOBS.find(j=>j.id===id);return !!S.me&&S.me.made&&meLv()>=J.lv&&S.me.jobs[id]!==false}
 function addXP(n,kind){
- if(!S.me||!S.me.made)return;const e=S.me.eq;let m=1;
+ if(noXP||!S.me||!S.me.made)return;const e=S.me.eq;let m=1;
  if(kind==='tani'){if(e.kasut==='but')m+=.5;if(e.topi==='jerami')m+=.25}
  if(kind==='kec'&&e.topi==='keledar')m+=.5;
  const l0=meLv();S.me.xp+=Math.round(n*m);const l1=meLv();
@@ -1984,6 +1988,7 @@ function meWork(t,dt){
 function updMe(dt){
  if(!S.me||!S.me.made)return;
  if(!me){me=meSpawn();if(!me)return}
+ staffTick();if(meCtl){meCtlUpd(dt);return}
  me.mv=false;const sp=1.6*meSpeed()*dt*Math.min(S.speed,3);
  if(me.tgt&&!meTgtValid(me.tgt))me.tgt=null;
  if(!me.tgt){me.rp-=dt;if(me.rp<=0){me.rp=.5;const L=meTasks();if(L.length){L.sort((a,b)=>a.pri-b.pri||Math.hypot(meTgtPos(a).x-me.x,meTgtPos(a).y-me.y)-Math.hypot(meTgtPos(b).x-me.x,meTgtPos(b).y-me.y));me.tgt=L[0];me.rp2=0;me.wk=0}}}
@@ -1998,6 +2003,155 @@ function updMe(dt){
  else if(me.leg){tx=me.leg.x;ty=me.leg.y;const d=Math.hypot(tx-me.x,ty-me.y);if(d<=sp){me.x=tx;me.y=ty;if(me.leg.re)me.rp2=0;me.leg=null;return}}
  else return;
  const dx=tx-me.x,dy=ty-me.y,d=Math.hypot(dx,dy);me.x+=dx/d*sp;me.y+=dy/d*sp;if(Math.abs(dx)>.02)me.dir=dx<0?-1:1;me.ph+=dt*12;me.mv=true;
+}
+/* ---------- kawal watak sendiri ---------- */
+let meCtl=false,meKeys={},talkNear=null,talkT=0,noXP=false;
+function meWalk(i){if(i<0||i>=MW*MH||!opened(i))return false;const o=S.o[i];if(S.g[i]==='w')return !!(o&&o.k==='jambatan');return !o||!!CAT[o.k].flat}
+function meFree(x,y){const r=.2;for(const [dx,dy] of[[-r,-.15],[r,-.15],[-r,.15],[r,.15]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=MW||Y>=MH||!meWalk(idx(Math.floor(X),Math.floor(Y))))return false}return true}
+function setCtl(on){
+ if(on&&!(S.me&&S.me.made)){toast('Cipta watak anda dahulu.');meSheet();return}
+ meCtl=on;ctlUI();
+ if(on){if(!me)me=meSpawn();if(me){me.tgt=null;me.path=[];me.leg=null;if(!meFree(me.x,me.y)){const s=meSpawn();if(s){me.x=s.x;me.y=s.y}}}toast('Anda mengawal '+S.me.n+'. Guna anak panah untuk berjalan.')}
+ else toast(S.me.n+' kembali bekerja sendiri.');
+}
+function ctlUI(){const b=$('ctlBtn'),on=meCtl;b.classList.toggle('show',!!(S.me&&S.me.made));b.classList.toggle('on',on);b.innerHTML=on?`${SVG('M12 3v4M12 17v4M3 12h4M17 12h4M12 12h.01')}Auto`:`${SVG('M6 9h12a3 3 0 013 3v2a3 3 0 01-5 2l-1-1H9l-1 1a3 3 0 01-5-2v-2a3 3 0 013-3zM8 11v3M6.5 12.5h3')}Kawal`;
+ meKeys={};$('pad').classList.toggle('on',on);if(!on){$('talkBtn').classList.remove('on');talkNear=null}}
+function staffHtml(){
+ const st=S.staff||[],ap=S.apps||[],J=id=>STAFF.find(x=>x.id===id);
+ return `<div class="lbl" style="margin-top:14px">Pekerja ${esc(S.me.n)} (${st.length}/${staffMax()})</div>${st.length?st.map(s=>`<div class="row"><div class="t"><b>${esc(s.n)}</b><small>${esc(J(s.id).n)} · ${rm(J(s.id).w)} sehari</small></div><button class="btn alt" data-act="staff:${esc(s.n)}">Berhenti</button></div>`).join(''):`<p class="note" style="margin-top:0">Belum ada pekerja. Penduduk akan memohon kerja, atau tawarkan kerja semasa berbual.</p>`}
+ ${ap.length?`<div class="lbl" style="margin-top:10px">Permohonan kerja (${ap.length})</div>${ap.map(a=>`<div class="row"><div class="t"><b>${esc(a.n)}</b><small>Mahu jadi ${esc(J(a.id).n)} · ${rm(J(a.id).w)} sehari</small></div><button class="btn" data-act="app:ok:${esc(a.n)}">Terima</button><button class="btn alt" data-act="app:no:${esc(a.n)}">Tolak</button></div>`).join('')}`:''}
+ <p class="note" style="margin-top:4px">Pekerja ladang menuai, penjaga ternakan menjual hasil dan memberi makan, pengawal menghalau anjing dan tikus. Gaji dibayar setiap hari.</p>`;
+}
+function meCtlUpd(dt){
+ const vx=(meKeys.r?1:0)-(meKeys.l?1:0),vy=(meKeys.d?1:0)-(meKeys.u?1:0),l=Math.hypot(vx,vy);me.mv=l>0;
+ if(l){const sp=2.4*meSpeed()*dt,nx=me.x+vx/l*sp,ny=me.y+vy/l*sp;if(meFree(nx,me.y))me.x=nx;if(meFree(me.x,ny))me.y=ny;if(vx)me.dir=vx>0?1:-1;me.ph+=dt*12}
+ const zw=VW/cam.z,zh=VH/cam.z,tx=me.x*T-zw/2,ty=me.y*T-zh/2;cam.x+=(tx-cam.x)*Math.min(1,dt*6);cam.y+=(ty-cam.y)*Math.min(1,dt*6);
+ talkT-=dt;if(talkT<=0){talkT=.2;let b=null,bd=1.5;for(const n of npcs){if(n.inside||n.flying||n.mode==='veh'||n.mode==='boat')continue;const d=Math.hypot(n.x-me.x,(n.y-me.y)*1.2);if(d<bd){bd=d;b=n}}
+  talkNear=b;const tb=$('talkBtn');tb.classList.toggle('on',!!b);if(b)tb.innerHTML=`${SVG('M4 5h16v11H9l-5 4z')}Bual dengan ${esc(b.r.n)}`}
+}
+/* ---------- berbual dan bergurau ---------- */
+const relOfN=nm=>(S.rel||{})[nm]||0;
+function relAdd(nm,v,pos){S.rel=S.rel||{};S.relDay=S.relDay||{};if(pos){const d=S.relDay[nm];if(d&&d.d===S.day&&d.n>=3)return 0;S.relDay[nm]={d:S.day,n:(d&&d.d===S.day?d.n:0)+1}}S.rel[nm]=Math.max(-100,Math.min(100,relOfN(nm)+v));return v}
+function relWord(v){return v>=60?'Kawan baik':v>=25?'Kawan':v>=5?'Kenalan':v>-15?'Biasa':v>-40?'Kurang senang':'Marah'}
+let chatN=null,pull=null;
+function chatSheet(n){
+ chatN=n;const r=n.r,v=relOfN(r.n),kid=(r.age??20)<13;
+ const st=(S.staff||[]).find(s=>s.n===r.n),sj=st&&STAFF.find(x=>x.id===st.id);
+ const offers=!kid&&!st&&(r.age??20)>=18&&r.role!=='ketua kampung'?STAFF.filter(jobOpen):[];
+ sheet('Bual dengan '+r.n,`<div class="pullw"><canvas id="pullCv" width="300" height="270" aria-label="${esc(r.n)}"></canvas><div class="bubble pullb" id="pullB">${esc(kid?'Hai! Nak main?':v<=-40?'Hmm... apa lagi?':'Hai '+S.me.n+'!')}</div></div>
+ <p class="note" style="margin-top:4px">${kid?'Ketuk butang di bawah untuk berbual.':'Seret rambut, kepala, tangan atau kaki untuk menarik. Penduduk tak suka ditarik!'}</p>
+ <div class="lbl">Hubungan: <b id="relW">${relWord(v)}</b></div><div class="bar"><i id="relBar" style="width:${(v+100)/2}%"></i></div>
+ <div class="acts">${[['sapa','Sapa'],['bual','Berbual'],['puji','Puji'],['gurau','Bergurau'],['hadiah','Beri hadiah RM 50']].map(([k,t])=>`<button class="btn alt" data-act="cht:${k}">${t}</button>`).join('')}</div>
+ ${st?`<p class="note">${esc(r.n)} bekerja dengan anda sebagai ${esc(sj.n)} (${rm(sj.w)} sehari).</p>`:offers.length?`<div class="lbl">Tawar kerja</div><div class="acts">${offers.map(j=>`<button class="btn" data-act="cht:kerja:${j.id}">${esc(j.n)} · ${rm(j.w)}/hari</button>`).join('')}</div>`:''}`,'chat');
+ pull={n,kid,parts:{},drag:null,mood:'',moodT:0,fall:0,t:0};
+ const cv=$('pullCv');
+ const pos=e=>{const b=cv.getBoundingClientRect();return {x:(e.clientX-b.left)*300/b.width,y:(e.clientY-b.top)*270/b.height}};
+ cv.addEventListener('pointerdown',e=>{if(pull.kid)return;const p=pos(e),k=pullHit(p);if(!k)return;e.preventDefault();cv.setPointerCapture(e.pointerId);pull.drag={k,sx:p.x,sy:p.y,max:0}});
+ cv.addEventListener('pointermove',e=>{if(!pull.drag)return;const p=pos(e),d=pull.drag,dx=p.x-d.sx,dy=p.y-d.sy,l=Math.hypot(dx,dy),m=l>0?90*(1-Math.exp(-l/90))/l:0;pull.parts[d.k]={x:dx*m,y:dy*m};d.max=Math.max(d.max,l)});
+ const up=()=>{const d=pull&&pull.drag;if(!d)return;pull.drag=null;if(d.max>35)pullReact(d.k)};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ requestAnimationFrame(pullLoop);
+}
+const PULL_A={kepala:[150,78],rambut:[150,36],tanganL:[92,186],tanganR:[208,186],kakiL:[128,258],kakiR:[172,258]};
+function pullHit(p){const L=pull.n.L,tud=L.hw==='tudung';let b=null,bd=34;for(const k in PULL_A){if(k==='rambut'&&tud)continue;const o=pull.parts[k]||{x:0,y:0},d=Math.hypot(p.x-PULL_A[k][0]-o.x,p.y-PULL_A[k][1]-o.y);if(d<bd){bd=d;b=k}}return b}
+function pullReact(k){
+ const n=pull.n,nm=n.r.n,v=relOfN(nm);let t,dv,mood;
+ if(k==='rambut'){t=pick(['Aduh! Rambut saya!','Sakitlah! Lepaskan rambut saya!','Eee, jangan tarik rambut!']);dv=-4;mood='sakit'}
+ else if(k==='kepala'){t=pick(['Eh eh, kepala saya!','Pening saya dibuatnya!','Jangan main kepala orang!']);dv=-3;mood='pening'}
+ else if(k.startsWith('tangan')){if(v>=20){t=pick(['Nak ajak saya ke mana ni?','Hehe, jom jalan-jalan!']);dv=1;mood='suka'}else{t=pick(['Lepaskan tangan saya!','Eh, kenapa tarik tangan saya?']);dv=-1;mood='marah'}}
+ else{t=pick(['Woi! Nanti saya jatuh!','Jangan tarik kaki saya!','Aaa... hampir tergolek!']);dv=-3;mood='sakit';pull.fall=1}
+ relAdd(nm,dv,dv>0);pullSay(t,mood);
+}
+function pullSay(t,mood){const b=$('pullB');if(b)b.textContent=t;pull.mood=mood||'';pull.moodT=2.2;const v=relOfN(pull.n.r.n),w=$('relW'),r=$('relBar');if(w)w.textContent=relWord(v);if(r)r.style.width=(v+100)/2+'%';save()}
+function chatAct(k,q){
+ const n=chatN;if(!n||!pull)return;const nm=n.r.n,v=relOfN(nm),me1=S.me.n,hr=S.time*24;
+ if(k==='sapa'){relAdd(nm,2,true);pullSay(v<=-40?'Hmm.':`Selamat ${hr<12?'pagi':hr<15?'tengah hari':hr<19?'petang':'malam'}, ${me1}!`,v<=-40?'marah':'suka')}
+ else if(k==='bual'){if(v<=-40)return pullSay('Saya tak mahu berbual dengan awak sekarang.','marah');relAdd(nm,3,true);pullSay(talk(n).t,'suka')}
+ else if(k==='puji'){relAdd(nm,4,true);pullSay(pick([`Terima kasih! ${me1} pun nampak segak hari ini.`,'Eh, malu saya. Terima kasih!','Wah, baiknya awak.']),'suka')}
+ else if(k==='gurau'){if(Math.random()<.7){relAdd(nm,3,true);pullSay(pick(['Hahaha! Lawak betul!','Hihi, pandai awak buat lawak.','Ha ha ha! Perut saya sakit ketawa.']),'suka')}else{relAdd(nm,-1);pullSay(pick(['Tak lawaklah...','Hmm, garing.']),'')}}
+ else if(k==='hadiah'){if(!pay(50))return;relAdd(nm,10,true);pullSay(pick(['Untuk saya? Terima kasih banyak!','Wah, hadiah! Awak memang baik.']),'suka');flashMoney()}
+ else if(k==='kerja'){const j=STAFF.find(x=>x.id===q);if(!j)return;if((S.staff||[]).length>=staffMax())return pullSay(`Anda sudah ada ${staffMax()} pekerja. Naikkan tahap ${me1} untuk mengupah lebih ramai.`,'');
+  if(v<-15||(v<5&&Math.random()<.5))return pullSay(v<-15?'Bekerja dengan awak? Tak naklah.':'Hmm, saya fikir dulu ya.','');hire(nm,j.id);chatSheet(n)}
+}
+function pullLoop(){
+ const cv=$('pullCv');if(!cv||!pull)return;const c0=c;c=cv.getContext('2d');pull.t+=1/60;pull.moodT-=1/60;pull.fall=Math.max(0,pull.fall-1/50);
+ for(const k in pull.parts){if(pull.drag&&pull.drag.k===k)continue;const o=pull.parts[k];o.x*=.82;o.y*=.82}
+ pullDraw();c=c0;requestAnimationFrame(pullLoop);
+}
+function pullDraw(){
+ const L=pull.n.L,P=k=>{const o=pull.parts[k]||{x:0,y:0};return [PULL_A[k][0]+o.x,PULL_A[k][1]+o.y]},kid=pull.kid,mood=pull.moodT>0?pull.mood:'';
+ c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,300,270);c.fillStyle='#fff4dc';c.fillRect(0,0,300,270);
+ c.save();if(kid){c.translate(150,262);c.scale(.8,.8);c.translate(-150,-262)}
+ if(pull.fall>0){c.translate(150,262);c.rotate(Math.sin(pull.fall*Math.PI)*.45);c.translate(-150,-262)}
+ const breathe=Math.sin(pull.t*2)*1.5,skin=L.skin,sh=L.shirt,pa=L.pants,hc=L.hcol||'#222',dress=L.g==='f'&&(L.hw==='tudung'||L.dr);
+ ell(150,262,58,8,'rgba(0,0,0,.15)');
+ const [hx,hy]=P('kepala'),neck=[150,112+breathe];
+ // kaki
+ for(const [k,hip] of[['kakiL',[136,198]],['kakiR',[164,198]]]){const [fx,fy]=P(k);c.lineCap='round';line(hip[0],hip[1],fx,fy-6,dress?skin:pa,20);ell(fx+(k==='kakiL'?-4:4),fy,13,6,'#3a2a1a')}
+ // badan
+ c.fillStyle=sh;c.beginPath();if(dress){c.moveTo(118,120+breathe);c.lineTo(182,120+breathe);c.lineTo(196,215);c.lineTo(104,215)}else{c.moveTo(118,120+breathe);c.lineTo(182,120+breathe);c.lineTo(178,205);c.lineTo(122,205)}c.closePath();c.fill();
+ if(!dress)rect(122,196,56,12,pa);
+ // tangan
+ for(const [k,sx] of[['tanganL',122],['tanganR',178]]){const [ex,ey]=P(k);c.lineCap='round';line(sx,128+breathe,ex,ey,sh,16);circ(ex,ey,9,skin)}
+ // leher + kepala
+ c.lineCap='round';line(neck[0],neck[1],hx,hy+28,skin,14);
+ if(L.hw==='tudung'){c.fillStyle=hc;c.beginPath();c.arc(hx,hy,40,0,Math.PI*2);c.fill();c.beginPath();c.moveTo(hx-40,hy+6);c.quadraticCurveTo(hx,hy+70,hx+40,hy+6);c.fill()}
+ else{const [rx,ry]=P('rambut');c.fillStyle=hc;c.beginPath();c.moveTo(hx-34,hy-6);c.quadraticCurveTo(hx-30,hy-40,(hx+rx)/2-8,(hy+ry)/2-6);c.lineTo(rx,ry);c.lineTo((hx+rx)/2+8,(hy+ry)/2-6);c.quadraticCurveTo(hx+30,hy-40,hx+34,hy-6);c.closePath();c.fill();
+  if(L.hw==='long'){c.beginPath();c.moveTo(hx-36,hy-4);c.lineTo(hx-40,hy+40);c.lineTo(hx-24,hy+36);c.closePath();c.fill();c.beginPath();c.moveTo(hx+36,hy-4);c.lineTo(hx+40,hy+40);c.lineTo(hx+24,hy+36);c.closePath();c.fill()}}
+ circ(hx,hy,L.hw==='tudung'?30:33,skin);
+ if(L.hw!=='tudung'){const [rx,ry]=P('rambut');c.fillStyle=hc;c.beginPath();c.arc(hx,hy-8,33,Math.PI*1.05,Math.PI*1.95);c.lineTo(rx+6,ry+10);c.closePath();c.fill();if(L.hw==='songkok')rect(hx-26,hy-40,52,18,'#1b1b1b');if(L.hw==='cap'){c.fillStyle='#1b3f8b';c.beginPath();c.arc(hx,hy-14,30,Math.PI,0);c.fill();rect(hx,hy-18,38,7,'#1b3f8b')}}
+ // muka
+ const ex=hx,ey=hy+2;
+ if(mood==='sakit'||mood==='pening'){line(ex-16,ey-6,ex-8,ey,'#222',3);line(ex-16,ey+2,ex-8,ey-4,'#222',3);line(ex+16,ey-6,ex+8,ey,'#222',3);line(ex+16,ey+2,ex+8,ey-4,'#222',3)}
+ else{circ(ex-11,ey-2,3.5,'#222');circ(ex+11,ey-2,3.5,'#222');if(mood==='marah'){line(ex-17,ey-11,ex-6,ey-7,'#222',3);line(ex+17,ey-11,ex+6,ey-7,'#222',3)}}
+ c.strokeStyle='#5a2a1a';c.lineWidth=3;c.beginPath();if(mood==='suka'){c.arc(ex,ey+10,9,.15*Math.PI,.85*Math.PI)}else if(mood==='sakit'||mood==='marah'){c.arc(ex,ey+20,8,1.15*Math.PI,1.85*Math.PI)}else if(mood==='pening'){c.moveTo(ex-8,ey+14);c.quadraticCurveTo(ex-4,ey+10,ex,ey+14);c.quadraticCurveTo(ex+4,ey+18,ex+8,ey+14)}else{c.moveTo(ex-7,ey+13);c.lineTo(ex+7,ey+13)}c.stroke();
+ if(mood==='suka'){circ(ex-20,ey+8,5,'rgba(255,120,120,.45)');circ(ex+20,ey+8,5,'rgba(255,120,120,.45)')}
+ if(mood==='pening')for(let k=0;k<3;k++){const a=pull.t*4+k*2.1;c.fillStyle='#f4b73b';c.font='bold 16px sans-serif';c.fillText('★',hx+Math.cos(a)*40-6,hy-42+Math.sin(a)*8)}
+ if(mood==='sakit'){c.fillStyle='#7ec8ff';c.beginPath();c.ellipse(hx+30,hy-20,4,7,0,0,7);c.fill()}
+ c.restore();
+ if(!kid&&!pull.drag&&pull.t<4){c.globalAlpha=Math.max(0,1-pull.t/4);c.fillStyle='#7a1f2e';c.font='bold 12px Nunito,sans-serif';c.textAlign='center';c.fillText('Seret untuk tarik',150,14);c.globalAlpha=1}
+}
+/* ---------- penduduk bekerja dengan pemain ---------- */
+const STAFF=[{id:'tuai',n:'Pekerja ladang',job:'tuai',w:25},{id:'ternak',n:'Penjaga ternakan',job:'ternak',w:30},{id:'kawal',n:'Pengawal kampung',job:'perosak',w:35}];
+const jobOpen=j=>!!S.me&&S.me.made&&meLv()>=JOBS.find(x=>x.id===j.job).lv;
+const staffMax=()=>Math.min(6,1+Math.floor(meLv()/2));
+function hire(nm,id){S.staff=S.staff||[];S.apps=(S.apps||[]).filter(a=>a.n!==nm);if(S.staff.some(s=>s.n===nm))return;const j=STAFF.find(x=>x.id===id);S.staff.push({n:nm,id,d:S.day});relAdd(nm,5);announce('kerja',`Pekerja baharu: ${nm}`,`${nm} kini bekerja dengan ${S.me.n} sebagai ${j.n} (${rm(j.w)} sehari).`);save()}
+function staffDay(){
+ if(!S.me||!S.me.made)return;S.staff=(S.staff||[]).filter(s=>S.res.some(r=>r.n===s.n));S.apps=(S.apps||[]).filter(a=>S.res.some(r=>r.n===a.n)&&S.day-a.d<=5&&!S.staff.some(s=>s.n===a.n));
+ if(S.staff.length){const tot=S.staff.reduce((a,s)=>a+STAFF.find(x=>x.id===s.id).w,0);if(S.money>=tot){S.money-=tot;S.wages=(S.wages||0)+tot}else{const q=S.staff;S.staff=[];for(const s of q){relAdd(s.n,-10);announce('kerja',`${s.n} berhenti kerja`,`Gaji ${s.n} tidak dibayar kerana duit tidak cukup, jadi ${s.n} berhenti bekerja dengan ${S.me.n}.`)}}}
+ const open=STAFF.filter(jobOpen);
+ if(open.length&&S.staff.length+S.apps.length<staffMax()&&Math.random()<.3){
+  const busy=new Set([...S.staff,...S.apps].map(x=>x.n)),cand=S.res.filter(r=>(r.age??20)>=18&&(r.age??20)<=60&&r.role!=='ketua kampung'&&!busy.has(r.n)&&relOfN(r.n)>-15);
+  if(cand.length){const r=pick(cand),wantT=open.filter(j=>j.id!=='tuai'||tilesOf(o=>!!o.crop).length).filter(j=>j.id!=='ternak'||tilesOf(o=>CAT[o.k].c==='ternak').length),j=pick(wantT.length?wantT:open);
+   S.apps.push({n:r.n,id:j.id,d:S.day});announce('kerja',`Permohonan kerja: ${r.n}`,`${r.n} mahu bekerja dengan ${S.me.n} sebagai ${j.n} (${rm(j.w)} sehari). Buka Penduduk untuk terima atau tolak.`)}}
+}
+let staffHr=-1;
+function staffTick(){
+ const hr=Math.floor(S.time*24);if(hr===staffHr)return;staffHr=hr;if(hr<7||hr>18||!(S.staff||[]).length)return;
+ noXP=true;try{
+ for(const s of S.staff){const nm=s.n;
+  if(s.id==='tuai'){const L=tilesOf(o=>!!o.crop&&o.age>=CROPS[o.crop].d);if(L.length){const i=pick(L);harvest(i);floatAt(i%MW,(i/MW)|0,nm+' menuai','#d6f5c8')}}
+  else if(s.id==='ternak'){const L=tilesOf(o=>CAT[o.k].c==='ternak'&&((o.st||0)>=CAT[o.k].v||(o.fd||0)>=1));if(L.length){const i=pick(L);collect(i,true);floatAt(i%MW,(i/MW)|0,nm+' menjaga ternakan','#d6f5c8')}}
+  else if(s.id==='kawal'&&S.ev){const m=S.ev.ents.find(m=>m.hp>0&&(m.t==='dog'||m.t==='rat'));if(m){for(let k=0;k<3&&m.hp>0;k++)hitEnt(m);const p=evPos(m);if(p)floatAt(Math.floor(p.x),Math.floor(p.y),nm+' menghalau','#d6f5c8')}}
+ }}finally{noXP=false}
+}
+/* ---------- kematian rawak setiap bulan ---------- */
+const CAUSE={tua:'kerana usia tua',langgar:'akibat dilanggar kenderaan',wabak:'akibat wabak penyakit',jantung:'akibat serangan jantung',lemas:'akibat lemas di sungai',strok:'akibat strok'};
+function deathPlan(){
+ const d=dateOf(S.day),key=d.getUTCFullYear()*12+d.getUTCMonth();if(S.dm===key)return;S.dm=key;
+ const len=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate(),first=S.day-(d.getUTCDate()-1);
+ const n=(S.res.length<8?(Math.random()<.5?0:1):Math.random()<.55?1:2)+(S.res.length>35?1:0);
+ S.dd=[];for(let k=0;k<n;k++){const day=first+Math.floor(Math.random()*len);if(day>=S.day)S.dd.push(day)}
+}
+function deathDay(){
+ deathPlan();if(!(S.dd||[]).includes(S.day))return;S.dd=S.dd.filter(x=>x!==S.day);
+ const dc=S.res.filter(r=>r.role!=='ketua kampung'&&(r.age??20)>=16);if(!dc.length)return;
+ const veh=npcs.some(n=>n.r.veh&&n.r.veh!=='bot')||tilesOf(o=>o.k==='jalan').length>20,water=S.g.includes('w'),hosp=cnt('hospital')>0,klin=cnt('klinik')>0;
+ const w=dc.map(r=>{const a=r.age??20;return a>=65?Math.exp((a-65)/6)*3:a>=45?.6:.25});let x=Math.random()*w.reduce((a,b)=>a+b,0),r=dc[dc.length-1];for(let k=0;k<dc.length;k++){x-=w[k];if(x<=0){r=dc[k];break}}
+ const a=r.age??20,C=[];if(a>=70)C.push(['tua',6]);if(a>=45){C.push(['jantung',2]);C.push(['strok',1.5])}if(veh)C.push(['langgar',2]);C.push(['wabak',hosp?1:klin?1.5:2.5]);if(water)C.push(['lemas',1]);
+ let y=Math.random()*C.reduce((s,c)=>s+c[1],0),cause=C[0][0];for(const [k,v] of C){y-=v;if(y<=0){cause=k;break}}
+ if((cause==='jantung'||cause==='strok'||cause==='wabak')&&(hosp&&Math.random()<.5||klin&&Math.random()<.25)){announce('kerja',`${r.n} diselamatkan`,`${r.n} hampir maut ${CAUSE[cause]}, tetapi sempat dirawat di ${hosp?'Hospital':'Klinik'} dan kini selamat.`);return}
+ die(r,cause);
 }
 function meSheet(tab){
  if(!S.me)S.me=meNew();if(tab)meTab=tab;const m=S.me,L=meLv(),nx=LVXP[L+1],pr=nx?Math.round((m.xp-LVXP[L])/(nx-LVXP[L])*100):100;
@@ -2027,7 +2181,7 @@ function meSheet(tab){
  const inp=$('meN');if(inp)inp.addEventListener('input',e=>{S.me.n=e.target.value.trim();meHead()});
 }
 function itemThumb(k,id){const m=S.me;return thumb('it'+k+id+m.g+m.skin+m.hair+m.bc+m.pc+m.tc,()=>{c.fillStyle='#fff4dc';c.fillRect(0,0,96,96);const sv=S.me.eq[k];S.me.eq[k]=id;if(k==='cermin'||k==='topi')meDraw(48,150,210,0,false);else if(k==='kasut')meDraw(48,96,190,0,false);else meDraw(48,96,120,0,false);S.me.eq[k]=sv})}
-function meHead(){const b=$('meBtn');if(!b)return;if(S.me&&S.me.made){b.innerHTML=`<img src="${meFace()}" alt="">`}else b.textContent='Watak';}
+function meHead(){const b=$('meBtn');if(!b)return;if($('ctlBtn'))ctlUI();if(S.me&&S.me.made){b.innerHTML=`<img src="${meFace()}" alt="">`}else b.textContent='Watak';}
 function meAct(p,q,r){
  const m=S.me;
  if(p==='tab')meTab=q;
@@ -2175,6 +2329,7 @@ function penSheet(){
  <div class="lbl" style="margin-top:14px">Kegembiraan ${H}%</div><div class="bar"><i style="width:${H}%"></i></div>
  <div class="bk">${parts.map(([a,b])=>`<span>${esc(a)}</span><span>${b>0?'+':''}${b}</span>`).join('')}</div><p class="note" style="margin-top:0">Masalah harian berjaya diatasi: ${S.evWins||0}</p>
  ${(S.news||[]).length?`<div class="lbl" style="margin-top:14px">Berita kampung</div>${S.news.slice(0,6).map(a=>{const d=dateOf(a.d);return `<p class="note" style="margin:4px 0"><b>${esc(a.t)}</b> · ${d.getUTCDate()} ${BULAN[d.getUTCMonth()]} ${d.getUTCFullYear()}</p>`}).join('')}`:''}
+${S.me&&S.me.made?staffHtml():''}
  <div class="lbl" style="margin-top:14px">Permintaan (${S.req.length})</div>${S.req.length?S.req.map(q=>{const n=reqCount(q),base=q.veh?0:q.target-(q.kind?1:(REQ.find(r=>r.id===q.id)||{a:1}).a);return `<div class="row" data-act="seenpc:${esc(q.by)}" style="cursor:pointer"><div class="t"><b>${esc(q.by)} <span style="font-weight:700;color:var(--chrome);font-size:12px">· Lihat</span></b><small>${esc(q.t)}</small><div class="bar"><i style="width:${Math.min(100,Math.max(0,(n-base)/(q.target-base)*100))}%"></i></div></div><span class="pr" style="font-weight:800">+${rm(q.r)}</span></div>`}).join(''):'<p class="note">Tiada permintaan buat masa ini. Penduduk akan datang meminta sesuatu dari semasa ke semasa.</p>'}
  <div class="lbl" style="margin-top:14px">Penduduk ${pop()} / ${cap()}</div>${ns.map((n,k)=>`<div class="row" data-act="npc:${k}"><img src="${faceThumb(n)}" alt=""><div class="t"><b>${esc(n.r.n)}</b><small>${esc(n.r.role)} · ${esc(CAT[S.o[n.r.home]?.k]?.n||'')}${n.r.veh?' · '+VEH[n.r.veh].n:''}${door(n.r.home)<0?' · rumah tiada jalan':''}</small></div></div>`).join('')}
  <div class="lbl" style="margin-top:14px">Simpanan</div><p class="note" id="cloudNote" style="margin-top:0">${esc(cloudLabel())}</p>
@@ -2213,7 +2368,7 @@ function ownerOf(i){
 function relTo(r,w){if(r===w)return 'Pemilik';if(w.sp===r.n)return 'Pasangan';if(r.ibu===w.n||r.bapa===w.n||(w.sp&&(r.ibu===w.sp||r.bapa===w.sp)))return 'Anak';if(w.ibu===r.n||w.bapa===r.n)return 'Ibu bapa';return 'Penyewa'}
 function npcSheet(n){
  sel=n;const r=talk(n);
- sheet(n.r.n,`<div class="talk"><img src="${faceThumb(n)}" alt=""><div class="bubble">${esc(r.t)}</div></div><p class="note">${esc(n.r.role)} · ${n.r.age!=null?n.r.age+' tahun · ':''}${RELN[relOf(n.r)]} · tinggal di ${S.o[n.r.home]&&ownerOf(n.r.home)?'rumah '+esc(ownerOf(n.r.home).n):esc(CAT[S.o[n.r.home]?.k]?.n||'kampung')}${r.q?` · Ganjaran ${rm(r.q.r)}`:''}</p>${famOf(n.r)?`<p class="note" style="margin-top:4px">${famOf(n.r)}</p>`:''}`,'npc');
+ sheet(n.r.n,`<div class="talk"><img src="${faceThumb(n)}" alt=""><div class="bubble">${esc(r.t)}</div></div><p class="note">${esc(n.r.role)} · ${n.r.age!=null?n.r.age+' tahun · ':''}${RELN[relOf(n.r)]} · tinggal di ${S.o[n.r.home]&&ownerOf(n.r.home)?'rumah '+esc(ownerOf(n.r.home).n):esc(CAT[S.o[n.r.home]?.k]?.n||'kampung')}${r.q?` · Ganjaran ${rm(r.q.r)}`:''}</p>${famOf(n.r)?`<p class="note" style="margin-top:4px">${famOf(n.r)}</p>`:''}${(()=>{const st=(S.staff||[]).find(x=>x.n===n.r.n);return st?`<p class="note" style="margin-top:4px">Bekerja dengan ${esc(S.me.n)} sebagai ${esc(STAFF.find(x=>x.id===st.id).n)}.</p>`:''})()}${S.me&&S.me.made?`<p class="note" style="margin-top:4px">Hubungan dengan ${esc(S.me.n)}: ${relWord(relOfN(n.r.n))}</p><div class="btns"><button class="btn" data-act="bualnpc:${esc(n.r.n)}">Bual dengan ${esc(n.r.n)}</button></div>`:''}`,'npc');
 }
 function nextModal(){
  const m=modalQ.shift();if(!m){$('modal').classList.remove('on');return}
@@ -2286,6 +2441,10 @@ document.addEventListener('click',e=>{
  else if(a==='move'){closeSheet();setTool({k:'alih',pick:+p});toast('Ketuk tempat baharu. Ketuk binaan lain untuk tukar tempat.')}
  else if(a==='sewa'||a==='tarif'){S[a]=+p;penSheet();hud(true)}
  else if(a==='buyland')buyLand(p);
+ else if(a==='cht')chatAct(p,q);
+ else if(a==='bualnpc'){const n=npcs.find(x=>x.r.n===p);if(n)chatSheet(n)}
+ else if(a==='app'){const ap=(S.apps||[]).find(x=>x.n===q);if(ap){if(p==='ok'){if((S.staff||[]).length>=staffMax())toast(`Had pekerja ${staffMax()} orang. Naikkan tahap ${S.me.n} untuk mengupah lebih ramai.`);else hire(ap.n,ap.id)}else{S.apps=S.apps.filter(x=>x!==ap);relAdd(ap.n,-3);toast(`Permohonan ${ap.n} ditolak.`)}penSheet()}}
+ else if(a==='staff'){S.staff=(S.staff||[]).filter(x=>x.n!==p);relAdd(p,-8);toast(`${p} diberhentikan kerja.`);penSheet()}
  else if(a==='seenpc')seeNPC(p);else if(a==='close')closeSheet();
  else if(a==='landinfo')landSheet(p);
  else if(a==='seeland'){const L=LANDS.find(q=>q.id===p),I=landInfo(L);closeSheet();center(I.cx,I.cy)}
@@ -2303,6 +2462,14 @@ $('modal').addEventListener('click',e=>{if(e.target.id==='mOk'){if(!S.intro){S.i
 $('meBtn').onclick=()=>{if(shOn==='me')return closeSheet();meSheet()};
 $('spd').onclick=()=>{const L=[1,2,4,0];S.speed=L[(L.indexOf(S.speed)+1)%4];hud(true)};
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(tool)setTool(null);else closeSheet()}});
+$('ctlBtn').addEventListener('click',()=>setCtl(!meCtl));
+$('talkBtn').addEventListener('click',()=>{if(talkNear)chatSheet(talkNear)});
+{const pad=$('pad'),rel=e=>{const b=e.target.closest&&e.target.closest('[data-k]');if(!b)return;b.classList.remove('on');meKeys[b.dataset.k]=0};
+ pad.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-k]');if(!b)return;e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');meKeys[b.dataset.k]=1});
+ for(const ev of['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(ev,rel);}
+{const KM={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',w:'u',s:'d',a:'l',d:'r'};
+ addEventListener('keydown',e=>{if(!meCtl||mini||shOn)return;const k=KM[e.key];if(!k)return;e.preventDefault();meKeys[k]=1});
+ addEventListener('keyup',e=>{const k=KM[e.key];if(k)meKeys[k]=0});}
 
 
 /* ---------- muzik latar ---------- */
@@ -3268,7 +3435,7 @@ function boot(s){
  if(s)S=s;else newGame();
  if(S.g.length!==MW*MH)migrateMap(S);S.land=S.land||[];lifeFix();
  if(!S.rd){S.rd=1;const m=linkRoads();if(m&&s)setTimeout(()=>toast(`${m} petak jalan dibina supaya semua rumah bersambung dengan jalan.`),1500)}
- S.tour=S.tour||[];me=null;mini=null;buildNPCs();buildTours();meHead();resize();
+ S.tour=S.tour||[];me=null;mini=null;meCtl=false;buildNPCs();buildTours();meHead();resize();
  cam.z=Math.max(.7,Math.min(1.5,VW/(9*T)));center(8+OX,12+OY);
  hud(true);
  const cu=catchUp();

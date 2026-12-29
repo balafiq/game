@@ -94,10 +94,11 @@ Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **
 ## Rumah dan keluarga
 
 - Ketuk rumah: tajuk "Rumah <pemilik>", senarai penghuni dengan umur, kerja dan hubungan (Pemilik, Pasangan, Anak, Ibu bapa, Penyewa). Ketuk penghuni untuk terus ke NPC. Nama pemilik juga terapung di atas rumah.
-- **Setiap 2 hari dalam game (kira-kira 90 saat masa sebenar), pasti berlaku satu kelahiran atau satu kematian.**
-  - Kelahiran dipilih jika ada pasangan suami isteri yang layak (ibu 19-44 tahun, sekurang-kurangnya 14 hari sejak anak terakhir, rumah tidak melebihi kapasiti + 4). Peluang kematian lebih tinggi bila kampung penuh (25% hingga 65%), lebih rendah dengan Hospital (×0.6) atau Klinik (×0.8).
-  - Jika tiada pasangan layak, kampung cuba mengadakan perkahwinan dahulu; jika masih tiada, berlaku kematian.
-  - Kematian kebanyakannya warga emas (pemberat mengikut umur); kanak-kanak sangat jarang. Tok Ketua tidak meninggal.
+- **Kelahiran:** setiap 2 hari dalam game, jika ada pasangan suami isteri yang layak (ibu 19-44 tahun, sekurang-kurangnya 14 hari sejak anak terakhir, rumah tidak melebihi kapasiti + 4). Jika tiada pasangan, kampung cuba mengadakan perkahwinan dahulu.
+- **Kematian dijadual rawak setiap bulan**, bukan setiap hari. Pada awal bulan, game memilih 0 hingga 2 hari kematian secara rawak (tambah satu jika penduduk lebih 35 orang). Purata kira-kira 10 kematian setahun.
+  - Punca: usia tua (70 tahun ke atas), dilanggar kenderaan (jika ada jalan atau kenderaan), wabak penyakit, serangan jantung, strok (45 tahun ke atas) dan lemas (jika ada sungai). Punca disebut dalam pengumuman.
+  - Hospital (peluang 50%) atau Klinik (25%) boleh menyelamatkan pesakit jantung, strok atau wabak; berita "diselamatkan" diumumkan.
+  - Kebanyakannya warga emas (pemberat mengikut umur). Bawah 16 tahun tidak meninggal. Tok Ketua tidak meninggal.
 - Perkahwinan: penduduk bujang (20-55 tahun, agama sama, beza umur hingga 12 tahun) boleh berkahwin (peluang 15% sehari); pasangan tinggal serumah (bertukar dengan penyewa jika rumah penuh). Hanya suami isteri boleh mendapat anak.
 - Kanak-kanak bawah 13 tahun tidak dikira dalam kapasiti rumah untuk penduduk baharu pindah masuk, jadi orang dewasa baharu terus datang menggantikan yang meninggal.
 - Membesar (setiap 1 Januari): bayi (0-2) tinggal di rumah; kanak-kanak (3-6) dan pelajar (7-20) dilukis lebih kecil sehingga 12 tahun; umur 21 mula bekerja. Kanak-kanak tidak membuat permintaan atau membeli kenderaan.
@@ -110,7 +111,7 @@ Ketuk baris permintaan dalam papan Penduduk: kamera bergerak dan mengikut pendud
 ## Umur, kematian dan tanah perkuburan
 
 - Setiap penduduk ada umur dan agama (Islam, Buddha/Tao, Kristian, Hindu), ditunjuk dalam lembaran penduduk. Umur bertambah setiap 1 Januari.
-- Setiap hari ada peluang kecil penduduk meninggal dunia; peluang meningkat dengan umur (sangat rendah bawah 40 tahun, tinggi selepas 70). Hospital (×0.6) atau Klinik (×0.8) mengurangkan peluang. Tok Ketua tidak meninggal.
+- Kematian berlaku secara rawak beberapa kali sebulan dengan punca tertentu (lihat Rumah dan keluarga).
 - Jenazah dikebumikan di tanah perkuburan agama masing-masing: Tanah Perkuburan Islam, Cina, Kristian dan Hindu (RM 600 setiap satu, muat 6 kubur). Rupa kubur berbeza ikut agama. Ketuk tanah perkuburan untuk melihat nama dan umur arwah.
 - Jika tiada tanah perkuburan yang sesuai, jenazah dibawa ke luar kampung, dan penduduk seagama akan meminta tanah perkuburan.
 - Kematian mengurangkan kegembiraan sedikit untuk beberapa hari. Rumah yang kosong akan diisi penduduk baharu.
@@ -253,6 +254,18 @@ Pemain ada watak sendiri yang mewakili dirinya di kampung. Tetingkap cipta watak
 **XP:** tuai +6, jaga ternakan +4, setiap ketukan pada ancaman +2. XP dikira sama ada pemain ketuk sendiri atau watak yang buat. Tahap: 40, 120, 250, 450, 700, 1000 XP dan seterusnya.
 
 Watak berjalan di atas jalan, kemudian turun ke petak tanaman, kandang atau tempat kejadian untuk bekerja. Bila tiada kerja, watak bersiar-siar. Namanya ditunjukkan dalam label emas di atas kepala.
+
+## Kawal watak, berbual dan pekerja
+
+- **Butang Kawal** (bawah kanan peta) muncul selepas watak dicipta. Bila ditekan, 4 anak panah muncul (atau papan kekunci anak panah/WASD). Watak boleh berjalan di rumput, jalan dan jambatan, tetapi tidak melalui bangunan, air atau tanah yang belum dibeli. Kamera mengikut watak dan kerja automatik berhenti. Tekan **Auto** untuk kembali bekerja sendiri.
+- **Butang Bual dengan <nama>** muncul bila watak dekat dengan penduduk. Lembaran penduduk juga ada butang Bual.
+- Lembaran bual: gambar penduduk yang boleh **diseret pada rambut, kepala, tangan atau kaki** (tertarik seperti getah, kemudian kembali). Penduduk bereaksi ("Aduh! Rambut saya!", pening, hampir jatuh) dan hubungan berkurang. Tarik tangan bila sudah berkawan dianggap ajakan berjalan. Kanak-kanak tidak boleh ditarik.
+- Butang Sapa, Berbual, Puji, Bergurau (70% lawak menjadi) dan Beri hadiah RM 50 menaikkan hubungan (paling banyak 3 kali sehari bagi setiap penduduk, kecuali hadiah). Tahap: Marah, Kurang senang, Biasa, Kenalan, Kawan, Kawan baik. Penduduk yang marah enggan berbual.
+- **Pekerja:** penduduk dewasa (18-60 tahun) kadang-kadang memohon kerja dengan watak pemain (Berita kampung + papan Penduduk, Terima atau Tolak; luput selepas 5 hari). Pemain juga boleh menawar kerja dalam lembaran bual (ditolak jika hubungan rendah).
+  - Pekerja ladang (RM 25 sehari, perlu kerja Tuai): menuai tanaman masak.
+  - Penjaga ternakan (RM 30, perlu tahap 2): menjual hasil dan memberi makan haiwan.
+  - Pengawal kampung (RM 35, perlu tahap 3): menghalau anjing dan tikus ketika masalah harian.
+  - Pekerja bekerja setiap jam antara 7 pagi dan 6 petang. Gaji dibayar setiap hari; jika duit tak cukup, semua pekerja berhenti. Had pekerja: 1 + separuh tahap watak (paling banyak 6). Kerja pekerja tidak memberi XP kepada watak.
 
 ## Logik permintaan penduduk
 
