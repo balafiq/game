@@ -106,7 +106,7 @@ Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **
 
 ## Permintaan penduduk: terus ke NPC
 
-Ketuk baris permintaan dalam papan Penduduk: kamera bergerak dan mengikut penduduk yang meminta, dan lembaran penduduk itu dibuka (nama bertanda merah di peta). Jika penduduk berada di dalam rumah, dia keluar ke hadapan rumah sebentar.
+Ketuk baris permintaan dalam tab Permintaan: kamera bergerak dan mengikut penduduk yang meminta, dan lembaran penduduk itu dibuka (nama bertanda merah di peta). Jika penduduk berada di dalam rumah, dia keluar ke hadapan rumah sebentar.
 
 ## Umur, kematian dan tanah perkuburan
 
@@ -225,7 +225,7 @@ Pada hari acara, seluruh kampung berhenti: masa, penduduk, kenderaan, pelancong,
 
 ## Bar bawah dan papan Bina
 
-Bar bawah ada 4 butang: Bina, Kalendar, Penduduk dan Ubah. Papan Bina mengandungi semua tab binaan: Rumah, Tani, Ternak, Hiasan, Kemudahan, Pelancongan, Utiliti dan Tanah. Leret tab ke tepi untuk lihat semua. Ketuk petak tanaman kosong di peta untuk terus buka tab Tani.
+Bar bawah ada 6 butang: Bina, Kalendar, Penduduk, **Permintaan**, **Pekerja** dan Ubah. Permintaan dan Pekerja menunjukkan lencana nombor (permintaan aktif, permohonan kerja baharu). Tab Permintaan menyenaraikan semua permintaan penduduk (ketuk untuk terus ke penduduk itu). Tab Pekerja menyenaraikan pekerja watak dan permohonan kerja (Terima/Tolak/Berhenti). Papan Bina mengandungi semua tab binaan: Rumah, Tani, Ternak, Hiasan, Kemudahan, Pelancongan, Utiliti dan Tanah. Leret tab ke tepi untuk lihat semua. Ketuk petak tanaman kosong di peta untuk terus buka tab Tani.
 
 ## Pad silang 4 arah
 
@@ -273,7 +273,7 @@ Watak berjalan di atas jalan, kemudian turun ke petak tanaman, kandang atau temp
 - **Butang Bual dengan <nama>** muncul bila watak dekat dengan penduduk. Lembaran penduduk juga ada butang Bual.
 - Lembaran bual: gambar penduduk yang boleh **diseret pada rambut, kepala, tangan atau kaki** (tertarik seperti getah, kemudian kembali). Penduduk bereaksi ("Aduh! Rambut saya!", pening, hampir jatuh) dan hubungan berkurang. Tarik tangan bila sudah berkawan dianggap ajakan berjalan. Kanak-kanak tidak boleh ditarik.
 - Butang Sapa, Berbual, Puji, Bergurau (70% lawak menjadi) dan Beri hadiah RM 50 menaikkan hubungan (paling banyak 3 kali sehari bagi setiap penduduk, kecuali hadiah). Tahap: Marah, Kurang senang, Biasa, Kenalan, Kawan, Kawan baik. Penduduk yang marah enggan berbual.
-- **Pekerja:** penduduk dewasa (18-60 tahun) kadang-kadang memohon kerja dengan watak pemain (Berita kampung + papan Penduduk, Terima atau Tolak; luput selepas 5 hari). Pemain juga boleh menawar kerja dalam lembaran bual (ditolak jika hubungan rendah).
+- **Pekerja:** penduduk dewasa (18-60 tahun) kadang-kadang memohon kerja dengan watak pemain (Berita kampung + tab Pekerja, Terima atau Tolak; luput selepas 5 hari). Pemain juga boleh menawar kerja dalam lembaran bual (ditolak jika hubungan rendah).
   - Pekerja ladang (RM 25 sehari, perlu kerja Tuai): menuai tanaman masak.
   - Penjaga ternakan (RM 30, perlu tahap 2): menjual hasil dan memberi makan haiwan.
   - Pengawal kampung (RM 35, perlu tahap 3): menghalau anjing dan tikus ketika masalah harian.

@@ -57,10 +57,11 @@ main{flex:1;position:relative;overflow:hidden}
 #chipTool .seg{display:flex;gap:4px;flex:none}
 #chipTool .seg button{background:var(--card);color:var(--ink);padding:0 12px}
 #chipTool .seg button.on{background:var(--gold);color:#3b0d15}
-nav{background:var(--chrome);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px);z-index:7;position:relative}
+nav{background:var(--chrome);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px);z-index:7;position:relative}
 nav button{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#f8d9c6;font-size:12px;font-weight:700}
 nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--gold);background:var(--chrome2)}
+nav button{position:relative;font-size:11px;letter-spacing:-.1px;white-space:nowrap}nav .nb{position:absolute;top:6px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#f4b73b;color:#3b0d15;font:900 11px/18px Nunito,sans-serif;font-style:normal;text-align:center}nav .nb[hidden]{display:none}
 .veil{position:fixed;inset:0;background:rgba(20,6,10,.45);display:none;z-index:5}
 .veil.on{display:block}
 .sheet{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom,0px));margin:auto;max-width:640px;max-height:70%;background:var(--panel);color:var(--ink);border-radius:20px 20px 0 0;z-index:6;display:flex;flex-direction:column;transform:translateY(calc(100% + 90px));transition:transform .22s ease;box-shadow:0 -6px 30px rgba(0,0,0,.3)}
@@ -181,6 +182,8 @@ input[type=text]{font:inherit;font-size:16px;width:100%;min-height:44px;border-r
   <button data-nav="bina"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3zM9.5 20v-6h5v6"/></svg>Bina</button>
   <button data-nav="cal"><svg viewBox="0 0 24 24"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/></svg>Kalendar</button>
   <button data-nav="pen"><svg viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6M16 4.5a3.5 3.5 0 010 6.5M18 14c2 .7 3.5 2.8 3.5 6"/></svg>Penduduk</button>
+  <button data-nav="req"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4zM12 8v3.5M12 14h.01"/></svg>Permintaan<i class="nb" hidden></i></button>
+  <button data-nav="staff"><svg viewBox="0 0 24 24"><path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/></svg>Pekerja<i class="nb" hidden></i></button>
   <button data-nav="ubah"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Ubah</button>
 </nav>
 <div class="veil" id="veil"></div>
@@ -2041,7 +2044,7 @@ function ctlUI(){const b=$('ctlBtn'),on=meCtl;b.classList.toggle('show',!!(S.me&
  meKeys={};$('pad').classList.toggle('on',on);if(!on){$('talkBtn').classList.remove('on');talkNear=null}}
 function staffHtml(){
  const st=S.staff||[],ap=S.apps||[],J=id=>STAFF.find(x=>x.id===id);
- return `<div class="lbl" style="margin-top:14px">Pekerja ${esc(S.me.n)} (${st.length}/${staffMax()})</div>${st.length?st.map(s=>`<div class="row"><div class="t"><b>${esc(s.n)}</b><small>${esc(J(s.id).n)} · ${rm(J(s.id).w)} sehari</small></div><button class="btn alt" data-act="staff:${esc(s.n)}">Berhenti</button></div>`).join(''):`<p class="note" style="margin-top:0">Belum ada pekerja. Penduduk akan memohon kerja, atau tawarkan kerja semasa berbual.</p>`}
+ return `<div class="lbl" style="margin-top:14px">Pekerja ${esc(S.me.n)} (${st.length}/${staffMax()})</div>${st.length?st.map(s=>`<div class="row"><div class="t"><b>${esc(s.n)}</b><small>${esc(J(s.id).n)} · ${rm(J(s.id).w)} sehari</small></div><button class="btn alt" data-act="staff:${esc(s.n)}">Berhenti</button></div>`).join(''):`<p class="note" style="margin-top:0">Belum ada pekerja. Penduduk akan memohon kerja, atau tawarkan kerja semasa berbual dengan mereka.</p>`}
  ${ap.length?`<div class="lbl" style="margin-top:10px">Permohonan kerja (${ap.length})</div>${ap.map(a=>`<div class="row"><div class="t"><b>${esc(a.n)}</b><small>Mahu jadi ${esc(J(a.id).n)} · ${rm(J(a.id).w)} sehari</small></div><button class="btn" data-act="app:ok:${esc(a.n)}">Terima</button><button class="btn alt" data-act="app:no:${esc(a.n)}">Tolak</button></div>`).join('')}`:''}
  <p class="note" style="margin-top:4px">Pekerja ladang menuai, penjaga ternakan menjual hasil dan memberi makan, pengawal menghalau anjing dan tikus. Gaji dibayar setiap hari.</p>`;
 }
@@ -2146,7 +2149,7 @@ function staffDay(){
  if(open.length&&S.staff.length+S.apps.length<staffMax()&&Math.random()<.3){
   const busy=new Set([...S.staff,...S.apps].map(x=>x.n)),cand=S.res.filter(r=>(r.age??20)>=18&&(r.age??20)<=60&&r.role!=='ketua kampung'&&!busy.has(r.n)&&relOfN(r.n)>-15);
   if(cand.length){const r=pick(cand),wantT=open.filter(j=>j.id!=='tuai'||tilesOf(o=>!!o.crop).length).filter(j=>j.id!=='ternak'||tilesOf(o=>CAT[o.k].c==='ternak').length),j=pick(wantT.length?wantT:open);
-   S.apps.push({n:r.n,id:j.id,d:S.day});announce('kerja',`Permohonan kerja: ${r.n}`,`${r.n} mahu bekerja dengan ${S.me.n} sebagai ${j.n} (${rm(j.w)} sehari). Buka Penduduk untuk terima atau tolak.`)}}
+   S.apps.push({n:r.n,id:j.id,d:S.day});announce('kerja',`Permohonan kerja: ${r.n}`,`${r.n} mahu bekerja dengan ${S.me.n} sebagai ${j.n} (${rm(j.w)} sehari). Buka Pekerja untuk terima atau tolak.`)}}
 }
 let staffHr=-1;
 function staffTick(){
@@ -2342,6 +2345,16 @@ function calSheet(){
  <div class="lbl" style="margin-top:14px">Akan datang</div>${up.map((f,k)=>{const dl=f.s-S.day;return `<div class="row"><span class="dot" style="background:${FD[f.id].col}"></span><div class="t"><b>${FD[f.id].n}</b><small>${fd(f)}${f.ap?' (anggaran)':''} · ${dl<=0?'sedang berlangsung':'lagi '+dl+' hari'}</small></div>${dl>0&&k<3?`<button class="btn alt" data-act="skip:${f.s}">Langkau</button>`:''}</div>`}).join('')}
  <p class="note">Tarikh Hari Raya, Ramadan, Thaipusam, Wesak dan Deepavali bergantung pada kalendar bulan, jadi ditanda anggaran. Langkau mempercepat masa; tanaman dan ternakan terus berjalan.</p>`,'cal');
 }
+function reqSheet(){
+ sheet('Permintaan',`<p class="note" style="margin-top:0">Ketuk permintaan untuk terus ke penduduk yang meminta. Tunaikan sebelum luput untuk dapat ganjaran dan kegembiraan.</p>
+ <div class="lbl">Permintaan aktif (${S.req.length})</div>${S.req.length?S.req.map(q=>{const n=reqCount(q),base=q.veh?0:q.target-(q.kind?1:(REQ.find(r=>r.id===q.id)||{a:1}).a);return `<div class="row" data-act="seenpc:${esc(q.by)}" style="cursor:pointer"><div class="t"><b>${esc(q.by)} <span style="font-weight:700;color:var(--chrome);font-size:12px">· Lihat</span></b><small>${esc(q.t)}</small><div class="bar"><i style="width:${Math.min(100,Math.max(0,(n-base)/(q.target-base)*100))}%"></i></div></div><span class="pr" style="font-weight:800">+${rm(q.r)}</span></div>`}).join(''):'<p class="note">Tiada permintaan buat masa ini. Penduduk akan datang meminta sesuatu dari semasa ke semasa.</p>'}`,'req');
+}
+function staffSheet(){
+ if(!(S.me&&S.me.made))return sheet('Pekerja',`<p>Cipta watak anda dahulu. Selepas itu, penduduk boleh memohon kerja dengan anda.</p><div class="btns"><button class="btn" data-act="opme">Cipta watak</button></div>`,'staff');
+ sheet('Pekerja',staffHtml(),'staff');
+}
+function reSheet(){if(shOn==='staff')staffSheet();else if(shOn==='req')reqSheet();else if(shOn==='pen')penSheet()}
+function navBadges(){for(const [k,v] of[['req',S.req.length],['staff',(S.apps||[]).length]]){const b=document.querySelector(`nav [data-nav="${k}"] .nb`);if(b){b.textContent=v>9?'9+':v;b.hidden=!v}}}
 function penSheet(){
  const parts=[],H=happy(parts),ns=npcs,I=income(),cv=cover();
  const seg=(key,v)=>`<div class="tabs">${RATEN.map((n,k)=>`<button class="${v===k?'on':''}" data-act="${key}:${k}">${n}</button>`).join('')}</div>`;
@@ -2359,8 +2372,6 @@ function penSheet(){
  <div class="lbl" style="margin-top:14px">Kegembiraan ${H}%</div><div class="bar"><i style="width:${H}%"></i></div>
  <div class="bk">${parts.map(([a,b])=>`<span>${esc(a)}</span><span>${b>0?'+':''}${b}</span>`).join('')}</div><p class="note" style="margin-top:0">Masalah harian berjaya diatasi: ${S.evWins||0}</p>
  ${(S.news||[]).length?`<div class="lbl" style="margin-top:14px">Berita kampung</div>${S.news.slice(0,6).map(a=>{const d=dateOf(a.d);return `<p class="note" style="margin:4px 0"><b>${esc(a.t)}</b> · ${d.getUTCDate()} ${BULAN[d.getUTCMonth()]} ${d.getUTCFullYear()}</p>`}).join('')}`:''}
-${S.me&&S.me.made?staffHtml():''}
- <div class="lbl" style="margin-top:14px">Permintaan (${S.req.length})</div>${S.req.length?S.req.map(q=>{const n=reqCount(q),base=q.veh?0:q.target-(q.kind?1:(REQ.find(r=>r.id===q.id)||{a:1}).a);return `<div class="row" data-act="seenpc:${esc(q.by)}" style="cursor:pointer"><div class="t"><b>${esc(q.by)} <span style="font-weight:700;color:var(--chrome);font-size:12px">· Lihat</span></b><small>${esc(q.t)}</small><div class="bar"><i style="width:${Math.min(100,Math.max(0,(n-base)/(q.target-base)*100))}%"></i></div></div><span class="pr" style="font-weight:800">+${rm(q.r)}</span></div>`}).join(''):'<p class="note">Tiada permintaan buat masa ini. Penduduk akan datang meminta sesuatu dari semasa ke semasa.</p>'}
  <div class="lbl" style="margin-top:14px">Penduduk ${pop()} / ${cap()}</div>${ns.map((n,k)=>`<div class="row" data-act="npc:${k}"><img src="${faceThumb(n)}" alt=""><div class="t"><b>${esc(n.r.n)}</b><small>${esc(n.r.role)} · ${esc(CAT[S.o[n.r.home]?.k]?.n||'')}${n.r.veh?' · '+VEH[n.r.veh].n:''}${door(n.r.home)<0?' · rumah tiada jalan':''}</small></div></div>`).join('')}
  <div class="lbl" style="margin-top:14px">Simpanan</div><p class="note" id="cloudNote" style="margin-top:0">${esc(cloudLabel())}</p>
  <div class="btns"><button class="btn" data-act="cloudsave">Simpan sekarang</button><button class="btn alt" data-act="reset">Mula semula</button></div>`,'pen');
@@ -2452,7 +2463,7 @@ function tap(sx,sy){
 let resetArm=0;
 document.addEventListener('click',e=>{
  const nb=e.target.closest('[data-nav]');
- if(nb){const k=nb.dataset.nav;if(k==='ubah'){closeSheet();setTool(tool&&(tool.k==='roboh'||tool.k==='alih')?null:{k:'alih',pick:null});return}if(shOn===k)return closeSheet();({bina:binaSheet,tani:taniSheet,ternak:ternakSheet,hias:hiasSheet,cal:()=>{calOff=0;calSheet()},pen:penSheet})[k]();return}
+ if(nb){const k=nb.dataset.nav;if(k==='ubah'){closeSheet();setTool(tool&&(tool.k==='roboh'||tool.k==='alih')?null:{k:'alih',pick:null});return}if(shOn===k)return closeSheet();({req:reqSheet,staff:staffSheet,bina:binaSheet,tani:taniSheet,ternak:ternakSheet,hias:hiasSheet,cal:()=>{calOff=0;calSheet()},pen:penSheet})[k]();return}
  const b=e.target.closest('[data-act]');if(!b)return;
  const [a,p,q]=b.dataset.act.split(':');
  if(a==='tab'){binaTab=p;binaSheet()}
@@ -2473,8 +2484,9 @@ document.addEventListener('click',e=>{
  else if(a==='buyland')buyLand(p);
  else if(a==='cht')chatAct(p,q);
  else if(a==='bualnpc'){const n=npcs.find(x=>x.r.n===p);if(n)chatSheet(n)}
- else if(a==='app'){const ap=(S.apps||[]).find(x=>x.n===q);if(ap){if(p==='ok'){if((S.staff||[]).length>=staffMax())toast(`Had pekerja ${staffMax()} orang. Naikkan tahap ${S.me.n} untuk mengupah lebih ramai.`);else hire(ap.n,ap.id)}else{S.apps=S.apps.filter(x=>x!==ap);relAdd(ap.n,-3);toast(`Permohonan ${ap.n} ditolak.`)}penSheet()}}
- else if(a==='staff'){S.staff=(S.staff||[]).filter(x=>x.n!==p);relAdd(p,-8);toast(`${p} diberhentikan kerja.`);penSheet()}
+ else if(a==='app'){const ap=(S.apps||[]).find(x=>x.n===q);if(ap){if(p==='ok'){if((S.staff||[]).length>=staffMax())toast(`Had pekerja ${staffMax()} orang. Naikkan tahap ${S.me.n} untuk mengupah lebih ramai.`);else hire(ap.n,ap.id)}else{S.apps=S.apps.filter(x=>x!==ap);relAdd(ap.n,-3);toast(`Permohonan ${ap.n} ditolak.`)}reSheet();navBadges()}}
+ else if(a==='staff'){S.staff=(S.staff||[]).filter(x=>x.n!==p);relAdd(p,-8);toast(`${p} diberhentikan kerja.`);reSheet()}
+ else if(a==='opme'){meSheet()}
  else if(a==='seenpc')seeNPC(p);else if(a==='close')closeSheet();
  else if(a==='landinfo')landSheet(p);
  else if(a==='seeland'){const L=LANDS.find(q=>q.id===p),I=landInfo(L);closeSheet();center(I.cx,I.cy)}
@@ -3384,8 +3396,8 @@ let lastH='';
 function hud(force){
  const d=dateOf(S.day),hr=S.time*24,hh=Math.floor(hr),mm=Math.floor((hr-hh)*6)*10;
  const w=`${HARI[d.getUTCDay()]}, ${d.getUTCDate()} ${BULAN[d.getUTCMonth()]} ${d.getUTCFullYear()} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
- const key=w+'|'+Math.round(S.money)+'|'+pop()+'|'+Object.keys(S.o).length+'|'+S.req.length+'|'+S.speed+'|'+(S.sewa??1)+(S.tarif??1);
- if(key===lastH&&!force)return;lastH=key;
+ const key=w+'|'+Math.round(S.money)+'|'+pop()+'|'+Object.keys(S.o).length+'|'+S.req.length+'|'+(S.apps||[]).length+'|'+S.speed+'|'+(S.sewa??1)+(S.tarif??1);
+ if(key===lastH&&!force)return;lastH=key;navBadges();
  $('when').textContent=w;$('tname').textContent=S.name;$('money').textContent=Math.round(S.money).toLocaleString('ms-MY');
  $('pop').textContent=pop()+'/'+cap();const H=happy();$('hap').style.width=H+'%';$('hapN').textContent=H+'%';
  $('spd').textContent=S.speed?S.speed+'×':'Jeda';
