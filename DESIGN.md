@@ -60,8 +60,8 @@ Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **
 
 - **Lapangan Terbang Kecil** (Kemudahan, RM 2,500, untung RM 10 sehari) boleh dibina di mana-mana tanah milik kampung, termasuk pulau.
 - Bila ada sekurang-kurangnya dua lapangan terbang (kecil atau besar) yang berada pada rangkaian jalan berbeza, penduduk kadang-kadang berjalan ke lapangan terbang, terbang ke tanah lain, kemudian berjalan di sana.
-- Penduduk yang rumahnya di tanah lain akan terbang pulang pada waktu petang jika tiada jalan atau jambatan ke rumah.
-- Penduduk akan meminta Lapangan Terbang Kecil jika ada rumah yang terputus daripada kampung utama tanpa lapangan terbang di kedua-dua belah.
+- Penduduk yang rumahnya di tanah lain akan terbang atau naik feri pulang pada waktu petang jika tiada jalan atau jambatan ke rumah.
+- Penduduk akan meminta Lapangan Terbang Kecil jika ada rumah yang terputus daripada kampung utama tanpa lapangan terbang atau jeti di kedua-dua belah.
 
 ## Simpanan kemajuan
 
@@ -195,7 +195,11 @@ Peta kini 36 × 40 petak. Kampung asal (20 × 24) berada di tengah, dikelilingi 
 | Pulau Mutiara | RM 100,000 |
 
 - Tanah yang baru dibeli datang dengan beberapa pokok percuma; pulau datang dengan pokok kelapa.
-- **Jambatan** (Hiasan, RM 150) ialah jalan yang dibina di atas air. Penduduk dan kenderaan boleh menyeberang, dan bot masih boleh lalu di bawahnya. Pulau perlu Tanah Pantai Barat dan jambatan supaya boleh dihubungi dengan jalan.
+- **Jambatan** (Hiasan, RM 150) ialah jalan yang dibina di atas air. Penduduk dan kenderaan boleh menyeberang, dan bot masih boleh lalu di bawahnya. Jambatan tidak wajib.
+- **Bina ikut kreativiti pemain.** Setiap tanah atau pulau boleh dibangunkan sebagai bandar sendiri tanpa jambatan: rumah, jalan, kedai, balai, hospital, jeti atau lapangan terbang. Penduduk di situ hidup, bekerja dan membayar sewa macam biasa.
+- Tanah boleh dihubungkan dengan tiga cara: jalan atau jambatan, **Jeti** (feri) atau **Lapangan Terbang** (kapal terbang). Bina jeti atau lapangan terbang di kedua-dua tempat.
+- **Feri:** penduduk berjalan ke jeti, naik feri, dan turun di jeti tanah lain. Kalau sungai dan laut tak bersambung, feri belayar keluar di tepi peta dan masuk semula di sebelah sana.
+- **Bomba dan polis** dihantar dari balai yang paling dekat dan boleh sampai melalui jalan. Balai di pulau menjaga pulau; balai di kampung menjaga kampung. Setiap balai menghantar satu kenderaan.
 - Simpanan lama dipindahkan secara automatik ke tengah peta baru.
 - Anjing liar datang dari sempadan kawasan milik kampung; raksasa dan banjir hanya berlaku di kawasan milik kampung.
 

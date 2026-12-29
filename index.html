@@ -219,7 +219,7 @@ const CAT={
  warung:{c:'kem',n:'Warung Kopi',p:800,inc:25,pp:1.5,d:'Teh tarik dan nasi lemak. Untung RM 25 sehari, tambah RM 1.50 bagi setiap penduduk.'},
  bengkel:{c:'kem',n:'Bengkel',p:1500,inc:15,pv:4,vt:['basikal','motosikal','kereta','traktor'],d:'Membaiki kenderaan. Diperlukan untuk basikal, kereta dan traktor. Untung RM 15 sehari tambah RM 4 bagi setiap kenderaan.'},
  stesen:{c:'kem',n:'Stesen Minyak',p:2500,inc:20,pv:7,vt:['motosikal','kereta','traktor','bot'],d:'Diperlukan untuk motosikal, kereta, traktor dan bot. Untung RM 20 sehari tambah RM 7 bagi setiap kenderaan bermotor.'},
- jeti:{c:'kem',n:'Jeti',p:800,inc:5,pv:5,vt:['bot'],d:'Mesti dibina di tepi sungai. Diperlukan untuk bot nelayan. Untung RM 5 sehari tambah RM 5 bagi setiap bot.'},
+ jeti:{c:'kem',n:'Jeti',p:800,inc:5,pv:5,vt:['bot'],d:'Mesti dibina di tepi air. Diperlukan untuk bot nelayan, dan untuk feri ke tanah atau pulau lain yang juga ada jeti. Untung RM 5 sehari tambah RM 5 bagi setiap bot.'},
  hotel:{c:'lancong',n:'Hotel',p:4000,room:6,night:45,d:'Tempat pelancong menginap. 6 bilik, RM 45 semalam bagi setiap tetamu.'},
  chalet:{c:'lancong',n:'Chalet Tepi Sungai',p:2600,room:3,night:75,d:'Mesti dibina di tepi sungai. 3 bilik mewah, RM 75 semalam bagi setiap tetamu.'},
  muzium:{c:'lancong',n:'Muzium Warisan',p:3000,tix:15,ap:3,d:'Tarikan pelancong. Tiket RM 15 seorang.'},
@@ -420,7 +420,7 @@ const REQ=[
  {id:'kuburC',t:'Kami perlukan tanah perkuburan Cina di kampung ini.',c:()=>cnt('kuburC'),a:1,r:250,e:()=>!kuburSpace('C')&&S.res.some(r=>relOf(r)==='C')&&(S.dead||[]).some(d=>d.rel==='C'&&!d.at)},
  {id:'kuburK',t:'Bolehkah Tok bina tanah perkuburan Kristian? Senang kami menziarah.',c:()=>cnt('kuburK'),a:1,r:250,e:()=>!kuburSpace('K')&&S.res.some(r=>relOf(r)==='K')&&(S.dead||[]).some(d=>d.rel==='K'&&!d.at)},
  {id:'kuburH',t:'Kampung kita perlukan tanah perkuburan Hindu, Tok.',c:()=>cnt('kuburH'),a:1,r:250,e:()=>!kuburSpace('H')&&S.res.some(r=>relOf(r)==='H')&&(S.dead||[]).some(d=>d.rel==='H'&&!d.at)},
- {id:'landasan',t:'Rumah kami di seberang tiada jalan ke kampung. Bina Lapangan Terbang Kecil di sini dan di kampung supaya kami boleh terbang.',c:()=>cnt('landasan'),a:1,r:600,e:()=>cutOff()},
+ {id:'landasan',t:'Rumah kami di seberang tiada jalan ke kampung. Bina Lapangan Terbang Kecil (atau Jeti) di sini dan di kampung supaya kami boleh berulang-alik.',c:()=>cnt('landasan'),a:1,r:600,e:()=>cutOff()},
  {id:'lapangan',t:'Saudara saya dari jauh susah nak datang. Kalau ada lapangan terbang, mesti ramai pelancong!',c:()=>cnt('lapangan'),a:1,r:1500,e:()=>pop()>=14&&!cnt('lapangan')},
  {id:'hotel',t:'Pelancong nak datang, tapi tiada tempat menginap. Binalah hotel, Tok!',c:()=>rooms(),a:1,r:600,e:()=>gates().length>0&&rooms()===0},
  {id:'muzium',t:'Pelancong bosan, tiada tempat menarik. Bina Muzium Warisan untuk tunjuk sejarah kampung kita.',c:()=>cnt('muzium'),a:1,r:500,e:()=>rooms()>0&&!cnt('muzium')&&appeal()<6},
@@ -1077,6 +1077,10 @@ function updNPC(n,dt){
  } else if(n.hosp)n.hosp=0;
  if(n.inside){if(!night&&Math.random()<dt*(n.r.veh?1.2:.5))goOut(n);return}
  if(!n.path.length){
+  if(n.ferry&&n.ferry.p2){const f=n.ferry,e=f.e2;n.x=e%MW+.5;n.y=((e/MW)|0)+.6;n.path=f.p2;f.p2=null;return}
+  if(n.ferry){const f=n.ferry,d=f.B.d;n.ferry=null;n.mode='walk';n.x=d%MW+.5+n.o;n.y=((d/MW)|0)+.6+n.o*.5;n.wait=.4;n.path=[];n.home=false;
+   if(f.home){const R=bfs(d,isRoad),hd=door(n.r.home);if(hd>=0&&R.prev[hd]!==-2){n.path=trace(R.prev,hd).slice(1);n.home=true}}
+   floats.push({x:n.x*T,y:n.y*T-T*.8,txt:'Tiba',col:'#bfe3ff',l:1.4});return}
   if(n.fly){const f=n.fly;startHop(n,f.A,f.B);return}
   if(n.home){n.inside=true;n.home=false;n.mode='walk';return}
   n.wait-=dt;if(n.wait>0&&!night)return;
@@ -1085,7 +1089,7 @@ function updNPC(n,dt){
  const t=n.path[0];
  if(n.mode!=='boat'&&!isRoad(t)){n.path=[];return}
  const tx=t%MW+.5+n.o,ty=((t/MW)|0)+.6+n.o*.5,dx=tx-n.x,dy=ty-n.y,d=Math.hypot(dx,dy);
- const sp=(n.hosp===1?1.6:n.mode==='walk'?1.1:(VEH[n.r.veh]||{sp:1.1}).sp)*dt*Math.min(S.speed,3);
+ const sp=(n.hosp===1?1.6:n.mode==='walk'?1.1:n.ferry?1.8:(VEH[n.r.veh]||{sp:1.1}).sp)*dt*Math.min(S.speed,3);
  if(d<=sp){n.x=tx;n.y=ty;n.path.shift();if(!n.path.length&&!n.home)n.wait=n.mode==='veh'?.3+Math.random()*1.2:1+Math.random()*3}
  else{n.x+=dx/d*sp;n.y+=dy/d*sp}
  if(Math.abs(dx)>.02)n.dir=dx<0?-1:1;
@@ -1519,13 +1523,16 @@ let svc=[],planes=[],planeT=8;
 const handles=(k,m)=>k==='bomba'?(m.t==='fire'||m.t==='flood'):k==='polis'?(m.t==='dog'||m.t==='rat'||m.t==='mon'):false;
 const tileOfU=u=>idx(Math.max(0,Math.min(MW-1,Math.floor(u.x))),Math.max(0,Math.min(MH-1,Math.floor(u.y))));
 function dispatch(k){
- if(svc.some(u=>u.k===k&&u.state!=='back'))return;
- const E=S.ev;if(!E||!E.ents.some(m=>m.hp>0&&handles(k,m)&&!m['nr'+k]))return;
- const st=tilesOf(o=>o.k===k).map(h=>[h,door(h)]).filter(a=>a[1]>=0);if(!st.length)return;
- const [h,d]=st[0];svc.push({k,h,d,x:d%MW+.5,y:((d/MW)|0)+.6,path:[],state:'go',tgt:null,rp:0,dir:1,ph:0,wk:0});
- if(!E.called){E.called=1;toast(`${SVC[k].n} dalam perjalanan!`)}
+ const E=S.ev;if(!E)return;const busy=new Set(svc.filter(u=>u.state!=='back').map(u=>u.h));
+ const st=tilesOf(o=>o.k===k).map(h=>({h,d:door(h)})).filter(a=>a.d>=0&&!busy.has(a.h));if(!st.length)return;
+ const send=new Set();
+ for(const m of E.ents){if(m.hp<=0||!handles(k,m)||svc.some(u=>u.tgt===m))continue;const p=evPos(m);if(!p)continue;let best=null,bd=14;
+  for(const s of st){if(m['nr'+s.h])continue;s.R=s.R||bfs(s.d,isRoad);let dd=1e9;for(const j of s.R.out){const q=Math.hypot(j%MW+.5-p.x,((j/MW)|0)+.6-p.y);if(q<dd)dd=q}if(dd<bd){bd=dd;best=s}}
+  if(best)send.add(best)}
+ for(const {h,d} of send){svc.push({k,h,d,x:d%MW+.5,y:((d/MW)|0)+.6,path:[],state:'go',tgt:null,rp:0,dir:1,ph:0,wk:0});
+  if(!E.called){E.called=1;toast(`${SVC[k].n} dalam perjalanan!`)}}
 }
-function nearTgt(u){const E=S.ev;if(!E)return null;let b=null,bd=1e9;for(const m of E.ents){if(m.hp<=0||!handles(u.k,m)||m['nr'+u.k])continue;const p=evPos(m),d=Math.hypot(p.x-u.x,p.y-u.y);if(d<bd){bd=d;b=m}}return b}
+function nearTgt(u){const E=S.ev;if(!E)return null;let b=null,bd=1e9;for(const m of E.ents){if(m.hp<=0||!handles(u.k,m)||m['nr'+u.h]||svc.some(v=>v!==u&&v.tgt===m))continue;const p=evPos(m),d=Math.hypot(p.x-u.x,p.y-u.y);if(d<bd){bd=d;b=m}}return b}
 function routeTo(u,p){const cur=tileOfU(u);if(!isRoad(cur))return 1e9;const R=bfs(cur,isRoad);let g=cur,gd=1e9;for(const j of R.out){const d=Math.hypot(j%MW+.5-p.x,((j/MW)|0)+.6-p.y);if(d<gd){gd=d;g=j}}u.path=trace(R.prev,g).slice(1);return gd}
 function goBack(u){if(u.crew){u.state='work';u.tgt=null;return}u.state='back';u.tgt=null;const cur=tileOfU(u),R=bfs(cur,isRoad);u.path=isRoad(cur)&&R.prev[u.d]!==-2?trace(R.prev,u.d).slice(1):[]}
 function work(u,m,dt){
@@ -1557,7 +1564,7 @@ function updSvc(dt){
    if(!m){goBack(u);continue}
    if(m!==u.tgt){u.tgt=m;u.rp=0}
    const p=evPos(m);u.rp-=dt;
-   if(u.rp<=0||!u.path.length){u.rp=1.5;const gd=routeTo(u,p);if(!u.path.length){if(gd>14){m['nr'+u.k]=1;u.tgt=null;continue}u.state='work';u.crew={x:u.x,y:u.y+.05,dir:1,ph:0,mv:false};continue}}
+   if(u.rp<=0||!u.path.length){u.rp=1.5;const gd=routeTo(u,p);if(!u.path.length){if(gd>14){m['nr'+u.h]=1;u.tgt=null;continue}u.state='work';u.crew={x:u.x,y:u.y+.05,dir:1,ph:0,mv:false};continue}}
    u.state='go';
   }
   if(!u.path.length)continue;
@@ -1725,8 +1732,8 @@ const LANDS=[
  {id:'timur',n:'Tanah Timur',x0:30,y0:8,x1:35,y1:31,p:100000,d:'Jalur tanah panjang di timur kampung.'},
  {id:'tlaut',n:'Bukit Timur Laut',x0:30,y0:0,x1:35,y1:7,p:100000,d:'Sudut tanah di timur laut.'},
  {id:'tenggara',n:'Dusun Tenggara',x0:30,y0:32,x1:35,y1:39,p:100000,d:'Sudut tanah di tenggara.'},
- {id:'pulau1',n:'Pulau Pandan',x0:0,y0:8,x1:4,y1:19,p:100000,isle:1,d:'Pulau kecil berpasir putih. Bina jambatan dari Tanah Pantai Barat untuk ke sana.'},
- {id:'pulau2',n:'Pulau Mutiara',x0:0,y0:23,x1:4,y1:35,p:100000,isle:1,d:'Pulau yang lebih besar, sesuai untuk chalet dan tarikan pelancong. Bina jambatan dari Tanah Pantai Barat.'}
+ {id:'pulau1',n:'Pulau Pandan',x0:0,y0:8,x1:4,y1:19,p:100000,isle:1,d:'Pulau kecil berpasir putih. Bangunkan sebagai bandar sendiri, dan hubungkan dengan jambatan, jeti atau lapangan terbang jika mahu.'},
+ {id:'pulau2',n:'Pulau Mutiara',x0:0,y0:23,x1:4,y1:35,p:100000,isle:1,d:'Pulau yang lebih besar, sesuai untuk chalet dan tarikan pelancong. Boleh dibangunkan sebagai bandar sendiri.'}
 ];
 const LID=new Int8Array(MW*MH).fill(-1);
 LANDS.forEach((L,k)=>{for(let y=L.y0;y<=L.y1;y++)for(let x=L.x0;x<=L.x1;x++)LID[idx(x,y)]=k});
@@ -1736,8 +1743,8 @@ const landOf=i=>LID[i]>=0?LANDS[LID[i]]:null;
 function landInfo(L){let g=0,w=0,sx=0,sy=0;for(let y=L.y0;y<=L.y1;y++)for(let x=L.x0;x<=L.x1;x++){if(S.g[idx(x,y)]==='w')w++;else{g++;sx+=x;sy+=y}}return {g,w,cx:g?sx/g+.5:(L.x0+L.x1)/2+.5,cy:g?sy/g+.5:(L.y0+L.y1)/2+.5}}
 function landSheet(id){
  const L=LANDS.find(q=>q.id===id),own=(S.land||[]).includes(id),I=landInfo(L),P=landPrice(L),tk=(S.taken||[]).includes(id),need=L.isle&&!(S.land||[]).includes('barat');
- sheet(L.n,`<p>${esc(L.d)}</p><div class="bk"><span>Petak tanah</span><span>${I.g}</span>${I.w?`<span>Petak air (untuk jambatan)</span><span>${I.w}</span>`:''}<span>Harga</span><span>${own?'Sudah dimiliki':rm(P)}</span></div>${tk?`<p class="note">Tanah ini telah diambil oleh saudagar pada Hari Teka Belalang. Beli semula untuk mendapatkan kembali tanah berserta binaan yang ada sebelum ini.</p>`:''}
- ${need?`<p class="note">Untuk berjalan kaki atau memandu ke pulau ini, beli juga Tanah Pantai Barat dan bina Jambatan (menu Hiasan) di atas air.</p>`:''}
+ sheet(L.n,`<p>${esc(L.d)}</p><div class="bk"><span>Petak tanah</span><span>${I.g}</span>${I.w?`<span>Petak air</span><span>${I.w}</span>`:''}<span>Harga</span><span>${own?'Sudah dimiliki':rm(P)}</span></div>${tk?`<p class="note">Tanah ini telah diambil oleh saudagar pada Hari Teka Belalang. Beli semula untuk mendapatkan kembali tanah berserta binaan yang ada sebelum ini.</p>`:''}
+ <p class="note">Bina apa sahaja di sini: rumah, jalan, kedai, balai, jeti atau lapangan terbang. Bandar di sini berfungsi sendiri. Untuk penduduk berulang-alik ke kampung, sambungkan jalan atau jambatan, atau bina Jeti atau Lapangan Terbang di kedua-dua tempat.</p>
  <div class="btns">${own?'':`<button class="btn" data-act="buyland:${id}"${S.money<P?' disabled':''}>${tk?'Beli semula':'Beli'} ${rm(P)}</button>`}<button class="btn alt" data-act="seeland:${id}">Lihat</button></div>`,'land');
 }
 function tanahList(){
@@ -1749,7 +1756,7 @@ function buyLand(id){
  if(back){S.taken=S.taken.filter(x=>x!==id);const K=(S.takenO||{})[id]||{};for(const i in K)if(!S.o[i])S.o[i]=K[i];delete S.takenO[id];buildNPCs()}
  else for(let y=L.y0;y<=L.y1;y++)for(let x=L.x0;x<=L.x1;x++){const i=idx(x,y);if(S.g[i]==='w'||S.o[i])continue;const h=hs(i*7+3);if(h<(L.isle?.12:.07))S.o[i]={k:L.isle||S.g[i]==='s'?'kelapa':h<.035?'bunga':'pokok'}}
  const I=landInfo(L);closeSheet();center(I.cx,I.cy);floatAt(Math.floor(I.cx),Math.floor(I.cy),'-'+rm(P),'#ffb3b3');
- toast(`${L.n} kini milik kampung! ${L.isle?'Bina jambatan untuk sampai ke pulau.':'Sambungkan jalan untuk mula membina.'}`);hud(true);save();
+ toast(`${L.n} kini milik kampung! Bina apa sahaja di sini.`);hud(true);save();
 }
 function drawLocked(x0,x1,y0,y1){
  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=idx(x,y);if(opened(i))continue;const X=x*T,Y=y*T,g=S.g[i];
@@ -1880,6 +1887,8 @@ let hops=[];
 const AIRK=['lapangan','landasan'];
 const airports=()=>tilesOf(o=>AIRK.includes(o.k)).map(i=>({i,d:door(i)})).filter(a=>a.d>=0);
 function startHop(n,A,B){
+ if(A.sea){const r=seaRoute(A.w,B.w)||{p1:[]};n.ferry={B,home:n.fly&&n.fly.home,e2:r.e2,p2:r.p2};n.fly=null;n.mode='boat';n.inside=false;n.x=A.w%MW+.5;n.y=((A.w/MW)|0)+.6;n.path=r.p1;
+  floats.push({x:n.x*T,y:n.y*T-T*.8,txt:'Naik feri',col:'#bfe3ff',l:1.4});return}
  n.flying=true;n.inside=true;n.path=[];
  const x0=A.i%MW+.5,y0=((A.i/MW)|0)+.5,x1=B.i%MW+.5,y1=((B.i/MW)|0)+.5,dist=Math.hypot(x1-x0,y1-y0);
  hops.push({n,B,x0,y0,x1,y1,x:x0,y:y0,h:0,vx:x1-x0||1,t:0,dur:1.6+dist/4.5});
@@ -1893,20 +1902,30 @@ function updHops(dt){
    n.fly=null;floats.push({x:n.x*T,y:n.y*T-T*.8,txt:'Mendarat',col:'#bfe3ff',l:1.4})}}
  hops=hops.filter(f=>f.t<1);
 }
+const jetties=()=>tilesOf(o=>o.k==='jeti').map(i=>({i,d:door(i),w:launch(i),sea:1})).filter(a=>a.d>=0&&a.w>=0);
+/* laluan feri: terus melalui air, atau keluar ke laut lepas di tepi peta dan masuk semula */
+const isW=i=>S.g[i]==='w',edgeT=i=>{const x=i%MW,y=(i/MW)|0;return x===0||y===0||x===MW-1||y===MH-1};
+function seaRoute(aw,bw){
+ const R=bfs(aw,isW);if(R.prev[bw]!==-2)return {p1:trace(R.prev,bw).slice(1)};
+ const eA=R.out.find(edgeT);if(eA==null)return null;const R2=bfs(bw,isW),eB=R2.out.find(edgeT);if(eB==null)return null;
+ return {p1:trace(R.prev,eA).slice(1),e2:eB,p2:trace(R2.prev,eB).reverse().slice(1)};
+}
+const seaLink=(a,b)=>!!seaRoute(a.w,b.w);
 function hopPlan(n,R,home){
- const A=airports();if(A.length<2)return false;const here=A.filter(a=>R.prev[a.d]!==-2);if(!here.length)return false;
- let there;
- if(home){const hd=door(n.r.home);if(hd<0)return false;const H=bfs(hd,isRoad);there=A.filter(a=>H.prev[a.d]!==-2&&R.prev[a.d]===-2)}
- else there=A.filter(a=>R.prev[a.d]===-2);
- if(!there.length)return false;
- const a=here[0],b=pick(there);n.fly={A:a,B:b,home};n.path=trace(R.prev,a.d).slice(1);n.home=false;if(!n.path.length){startHop(n,a,b)}return true;
+ const P=[...airports(),...jetties()];if(P.length<2)return false;const here=P.filter(a=>R.prev[a.d]!==-2);if(!here.length)return false;
+ let far;
+ if(home){const hd=door(n.r.home);if(hd<0)return false;const H=bfs(hd,isRoad);far=P.filter(a=>H.prev[a.d]!==-2&&R.prev[a.d]===-2)}
+ else far=P.filter(a=>R.prev[a.d]===-2);
+ const pairs=[];for(const a of here)for(const b of far)if(!!a.sea===!!b.sea&&(!a.sea||seaLink(a,b)))pairs.push([a,b]);
+ if(!pairs.length)return false;
+ const [a,b]=pick(pairs);n.fly={A:a,B:b,home};n.path=trace(R.prev,a.d).slice(1);n.home=false;if(!n.path.length){startHop(n,a,b)}return true;
 }
 function cutOff(){
  const rt=tilesOf(o=>o.k==='jalan'||o.k==='jambatan');if(!rt.length)return false;
  const comp=new Int32Array(MW*MH).fill(-1),size=[];let c=0;for(const r of rt){if(comp[r]>=0)continue;const R=bfs(r,isRoad);for(const j of R.out)comp[j]=c;size.push(R.out.length);c++}
- if(c<2)return false;const main=size.indexOf(Math.max(...size)),A=airports();
- const airIn=k=>A.some(a=>comp[a.d]===k);
- return tilesOf(o=>CAT[o.k].c==='rumah').some(h=>{const d=door(h);return d>=0&&comp[d]!==main&&!(airIn(comp[d])&&airIn(main))});
+ if(c<2)return false;const main=size.indexOf(Math.max(...size)),A=airports(),J=jetties();
+ const airIn=k=>A.some(a=>comp[a.d]===k),seaIn=(k,m)=>J.some(a=>comp[a.d]===k&&J.some(b=>comp[b.d]===m&&seaLink(a,b)));
+ return tilesOf(o=>CAT[o.k].c==='rumah').some(h=>{const d=door(h);return d>=0&&comp[d]!==main&&!(airIn(comp[d])&&airIn(main))&&!seaIn(comp[d],main)});
 }
 
 /* ---------- watak pemain ---------- */
