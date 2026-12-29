@@ -219,6 +219,10 @@ Pada hari acara, seluruh kampung berhenti: masa, penduduk, kenderaan, pelancong,
 - Bila lawan tunduk dan muncul tanda **!**, ia akan menerjah. Lompat untuk mengelak; lawan yang terlepas akan penat. Mendarat di atas lawan memberi tendangan 14 semangat dan lawan pening.
 - Masa 45 saat. Menang RM 600 dan kegembiraan +3, seri RM 200. Lawan jadi lebih cekap setiap kali pemain menang (sehingga 3 tahap).
 
+## Pad silang 4 arah
+
+Malam Otak-Otak dan kawalan watak di peta guna pad silang kuning-oren dengan anak panah putih. Tekan dan tahan satu anak panah, atau seret jari dari satu anak panah ke anak panah lain tanpa mengangkat jari. Tekan di sudut antara dua anak panah untuk bergerak serong. Tengah pad tidak menggerakkan watak.
+
 ## Muzik latar
 
 Lagu tema (19 saat, `assets/muzik-latar.mp3`) dimainkan berulang tanpa henti. Lagu ini dibenamkan dalam `index.html` supaya game kekal satu fail. Pelayar tidak membenarkan bunyi sebelum pengguna menyentuh skrin, jadi muzik bermula pada sentuhan pertama. Muzik berhenti bila aplikasi atau tab ditutup ke latar, dan boleh disenyapkan di **Penduduk → Muzik latar**.
@@ -257,7 +261,7 @@ Watak berjalan di atas jalan, kemudian turun ke petak tanaman, kandang atau temp
 
 ## Kawal watak, berbual dan pekerja
 
-- **Butang Kawal** (bawah kanan peta) muncul selepas watak dicipta. Bila ditekan, 4 anak panah muncul (atau papan kekunci anak panah/WASD). Watak boleh berjalan di rumput, jalan dan jambatan, tetapi tidak melalui bangunan, air atau tanah yang belum dibeli. Kamera mengikut watak dan kerja automatik berhenti. Tekan **Auto** untuk kembali bekerja sendiri.
+- **Butang Kawal** (bawah kanan peta) muncul selepas watak dicipta. Bila ditekan, pad silang 4 arah (kuning) muncul (atau papan kekunci anak panah/WASD). Watak boleh berjalan di rumput, jalan dan jambatan, tetapi tidak melalui bangunan, air atau tanah yang belum dibeli. Kamera mengikut watak dan kerja automatik berhenti. Tekan **Auto** untuk kembali bekerja sendiri.
 - **Butang Bual dengan <nama>** muncul bila watak dekat dengan penduduk. Lembaran penduduk juga ada butang Bual.
 - Lembaran bual: gambar penduduk yang boleh **diseret pada rambut, kepala, tangan atau kaki** (tertarik seperti getah, kemudian kembali). Penduduk bereaksi ("Aduh! Rambut saya!", pening, hampir jatuh) dan hubungan berkurang. Tarik tangan bila sudah berkawan dianggap ajakan berjalan. Kanak-kanak tidak boleh ditarik.
 - Butang Sapa, Berbual, Puji, Bergurau (70% lawak menjadi) dan Beri hadiah RM 50 menaikkan hubungan (paling banyak 3 kali sehari bagi setiap penduduk, kecuali hadiah). Tahap: Marah, Kurang senang, Biasa, Kenalan, Kawan, Kawan baik. Penduduk yang marah enggan berbual.
