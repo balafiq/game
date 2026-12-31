@@ -2886,7 +2886,7 @@ function ayamResult(){
  kPanel(`<div class="mh" style="background:${w?'#c48c14':'#a8322a'}"><img src="${aThumb()}" alt=""><h2>${w?'Menang!':d?'Seri':'Kalah'}</h2></div><div class="mb">
  <p>${w?`${esc(m.on)} lari dari gelanggang. Si Merah juara hari ini!`:d?'Masa tamat dan kedua-dua ayam sama kuat.':`Si Merah lari dari gelanggang. ${esc(m.on)} menang kali ini.`}</p>
  <div class="bk"><span>Semangat Si Merah</span><span>${Math.round(m.p.hp)}</span><span>Semangat ${esc(m.on)}</span><span>${Math.round(m.o.hp)}</span></div>
- <div class="eff" style="margin-top:10px">${m.pz?`Hadiah ${rm(m.pz)}${m.joy?` dan kegembiraan +${m.joy}`:''}.`:'Tiada hadiah kali ini. Cuba lagi bulan depan!'}${w&&m.lv<3?' Lawan akan lebih cekap pada perlawanan akan datang.':''}</div>
+ <div class="eff" style="margin-top:10px">${m.pz?`Hadiah ${rm(m.pz)}${m.joy?` dan kegembiraan +${m.joy}`:''}.`:'Tiada hadiah kali ini. Cuba lagi tahun depan!'}${w&&m.lv<3?' Lawan akan lebih cekap pada perlawanan akan datang.':''}</div>
  <button class="btn" style="width:100%;margin-top:12px" data-mini="end">Teruskan</button></div>`);
 }
 function rooster(x,y,s,dir,C,o){
@@ -4258,7 +4258,7 @@ const MINI=[
   ctl:`<button class="mbtn dn" data-k="dn" aria-label="Perlahan">${SVG('M5 9l7 7 7-7')}Perlahan</button><button class="mbtn up" data-k="up" aria-label="Laju">${SVG('M5 15l7-7 7 7')}Laju</button>`,
   keymap:{ArrowUp:'up',ArrowRight:'up',ArrowDown:'dn',ArrowLeft:'dn'},
   press:k=>{const dl=k==='up'?1:-1;kSpeed(dl);clearInterval(mHold);mHold=setInterval(()=>kSpeed(dl),170)},release:()=>{clearInterval(mHold);mHold=null}},
- {id:'ayam',n:'Sabung Ayam',col:'#c0392b',every:'setiap 28 haribulan',on:i=>dateOf(i).getUTCDate()===28,init:ayamInit,upd:ayamUpd,draw:ayamDraw,
+ {id:'ayam',n:'Sabung Ayam',col:'#c0392b',every:'setiap 28 Januari',on:i=>{const d=dateOf(i);return d.getUTCMonth()===0&&d.getUTCDate()===28},init:ayamInit,upd:ayamUpd,draw:ayamDraw,
   ctl:`<button class="mbtn sm" data-k="l" aria-label="Kiri">${SVG('M15 5l-7 7 7 7')}Kiri</button><button class="mbtn sm" data-k="r" aria-label="Kanan">${SVG('M9 5l7 7-7 7')}Kanan</button><button class="mbtn up" data-k="j" aria-label="Lompat">${SVG('M5 15l7-7 7 7')}Lompat</button><button class="mbtn dn" data-k="a" aria-label="Patuk">${SVG('M4 12h12M12 7l5 5-5 5')}Patuk</button>`,
   keymap:{ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'a',z:'a',x:'a'},press:ayamPress},
  {id:'belalang',n:'Teka Belalang',col:'#3f7a35',every:'setiap 15 Disember',on:i=>{const d=dateOf(i);return d.getUTCMonth()===11&&d.getUTCDate()===15},init:belInit,upd:belUpd,draw:belDraw,

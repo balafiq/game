@@ -268,7 +268,7 @@ Pada hari acara, seluruh kampung berhenti: masa, penduduk, kenderaan, pelancong,
 - Strategi terbaik: kekal sekitar 15–16 m/s, kemudian pecut pada 40–100 m terakhir.
 - Hadiah: johan RM 1,000 dan kegembiraan +5, naib johan RM 500 dan kegembiraan +2, ketiga RM 200.
 
-### Sabung Ayam (setiap 28 haribulan)
+### Sabung Ayam (setiap 28 Januari, sekali setahun)
 
 - Perlawanan ayam jantan secara kartun: Si Merah (ayam pemain) menentang ayam lawan (Jalak Hitam, Bulu Besi, Taji Emas atau Raja Kampung). Tiada darah. Ayam yang semangatnya habis lari dari gelanggang.
 - Kawalan: **Kiri**, **Kanan**, **Lompat**, **Patuk** (papan kekunci: anak panah, ruang).
