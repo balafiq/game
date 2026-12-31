@@ -174,6 +174,14 @@ Notis merah masalah harian boleh dileret ke kiri atau kanan untuk disembunyikan.
 - Intensiti meningkat sepanjang 50 saat: burung lebih banyak (3 hingga 10 serentak), lebih laju, lebih kecil, terbang beralun dan mengelak. Tembakan yang tersasar menakutkan burung berdekatan.
 - Hadiah RM 100 setiap burung yang jatuh. Kegembiraan +1 jika 15 burung, +3 jika 30 burung.
 
+### Badminton (setiap 15 Julai, sekali setahun)
+
+- Kampung beku. Pemain menentang seorang penduduk dalam gelanggang badminton (pandangan sisi).
+- Kawalan: Kiri, Kanan dan Pukul (atau anak panah dan ruang). Arah pukulan ikut butang yang ditekan semasa memukul: Kanan = pukulan dekat jaring, Kiri = pukulan tinggi ke belakang, tiada = pukulan lurus. Bulu tangkis yang tinggi dipukul sebagai smash.
+- Pemain servis bila menang mata; servis automatik selepas 4 saat jika tidak ditekan.
+- Mata: bulu tangkis jatuh di gelanggang lawan, atau lawan pukul ke jaring atau keluar gelanggang.
+- Siapa sampai 21 mata dahulu menang. Hadiah RM 20,000 dan kegembiraan +3. Setiap kali menang, lawan tahun depan lebih hebat.
+
 ### Malam Otak-Otak (setiap 15 Mac, sekali setahun)
 
 - Kampung beku. Peta kampung sebenar dilukis dalam gelap; hanya kawasan sekitar pemain, lampu rumah dan lampu jalan kelihatan.
@@ -195,6 +203,7 @@ Hadiah utama setiap acara ialah **RM 20,000**:
 - Kucing Frisbee: tempat pertama RM 20,000, kedua RM 10,000, ketiga RM 4,000.
 - Tangkap Itik: capai sasaran RM 20,000 (tambah RM 30 setiap itik; jika gagal, RM 30 setiap itik sahaja).
 - Tembak Burung: RM 100 setiap burung yang jatuh.
+- Badminton: menang (21 mata dahulu) RM 20,000.
 - Masak-Masak: bertahan 1 minit RM 10,000, 1 minit 30 saat RM 15,000, 2 minit RM 30,000.
 
 ## Tanah dan pulau
