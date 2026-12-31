@@ -167,6 +167,13 @@ Notis merah masalah harian boleh dileret ke kiri atau kanan untuk disembunyikan.
 - Intensiti meningkat: kerusi pelanggan 2 → 3 (20 s) → 4 (60 s); pelanggan datang setiap 6 s hingga 2.2 s; kesabaran 24 s hingga 10 s.
 - Paling lama 2 minit. Hadiah ikut masa bertahan: 1 minit RM 10,000, 1 minit 30 saat RM 15,000, 2 minit RM 30,000 (dan kegembiraan +3).
 
+### Tembak Burung (setiap 15 Mei, sekali setahun)
+
+- Kampung beku. Kawanan burung menyerang sawah padi; ketuk burung untuk menembaknya dengan senapang angin.
+- Senapang 6 peluru; bila habis diisi semula secara automatik (0.9 saat), atau ketuk butang Isi.
+- Intensiti meningkat sepanjang 50 saat: burung lebih banyak (3 hingga 10 serentak), lebih laju, lebih kecil, terbang beralun dan mengelak. Tembakan yang tersasar menakutkan burung berdekatan.
+- Hadiah RM 100 setiap burung yang jatuh. Kegembiraan +1 jika 15 burung, +3 jika 30 burung.
+
 ### Malam Otak-Otak (setiap 15 Mac, sekali setahun)
 
 - Kampung beku. Peta kampung sebenar dilukis dalam gelap; hanya kawasan sekitar pemain, lampu rumah dan lampu jalan kelihatan.
@@ -187,6 +194,7 @@ Hadiah utama setiap acara ialah **RM 20,000**:
 - Hari Merdeka: misi berjaya RM 20,000.
 - Kucing Frisbee: tempat pertama RM 20,000, kedua RM 10,000, ketiga RM 4,000.
 - Tangkap Itik: capai sasaran RM 20,000 (tambah RM 30 setiap itik; jika gagal, RM 30 setiap itik sahaja).
+- Tembak Burung: RM 100 setiap burung yang jatuh.
 - Masak-Masak: bertahan 1 minit RM 10,000, 1 minit 30 saat RM 15,000, 2 minit RM 30,000.
 
 ## Tanah dan pulau

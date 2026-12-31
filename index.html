@@ -3418,6 +3418,99 @@ function msDraw(){
  if(m.ph==='count'){c.fillStyle='rgba(0,0,0,.45)';c.fillRect(0,0,W,H);c.fillStyle='#fff';c.font='900 80px "Baloo 2",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(Math.ceil(m.cd),W/2,H/2)}
  c.setTransform(1,0,0,1,0,0);c=old;
 }
+/* ---------- Tembak Burung (15 Mei) ---------- */
+const BR_T=50,BR_PER=100,BR_MAG=6;
+const BR_COL=[['#6d4c41','#a1887f'],['#1e88e5','#90caf9'],['#e53935','#ffab91'],['#43a047','#a5d6a7'],['#fdd835','#fff59d'],['#5e35b1','#b39ddb']];
+function brInit(){
+ Object.assign(mini,{birds:[],hit:0,shots:0,ammo:BR_MAG,rl:0,spT:.3,fx:[],combo:0,cx:null,cy:null});
+ kPanel(`<div class="mh" style="background:#2f6fa8"><img src="${brThumb()}" alt=""><h2>Tembak Burung</h2></div><div class="mb">
+ <p>Musim menuai! Kawanan burung pipit menyerang sawah padi kampung. Semua kerja kampung berhenti sehingga sawah selamat.</p>
+ <div class="eff"><b>Ketuk burung</b> untuk menembaknya dengan senapang angin. Senapang ada <b>${BR_MAG} peluru</b>; bila habis, peluru diisi semula secara automatik, atau ketuk butang <b>Isi</b>.<br>Makin lama, burung makin banyak, makin laju dan makin lincah.</div>
+ <p style="margin-top:10px">Permainan ${BR_T} saat. Hadiah: <b>${rm(BR_PER)} setiap burung yang jatuh</b>.</p>
+ <button class="btn" style="width:100%" data-mini="go">Mula tembak</button></div>`);
+}
+function brGeo(){const m=mini,W=m.W,H=m.H,u=Math.min(W,H)/9;return {W,H,u,top:62,gnd:H*.8}}
+function brK(){return Math.min(1,(mini.t||0)/BR_T)}
+function brSpawn(){
+ const m=mini,G=brGeo(),k=brK(),left=Math.random()<.5,s=G.u*(1.15-k*.4)*(.85+Math.random()*.3),sp=G.u*(2+k*4.5)*(.8+Math.random()*.4);
+ const y=G.top+G.u*.8+Math.random()*(G.gnd-G.top-G.u*2.2);
+ m.birds.push({x:left?-s:G.W+s,y,by:y,vx:left?sp:-sp,amp:G.u*(.2+k*1.1)*Math.random(),fr:1.5+Math.random()*2+k*2,ph:Math.random()*6,s,c:pick(BR_COL),st:'fly',vy:0,rot:0,t:0,dodge:k>.4&&Math.random()<k*.5?1:0});
+}
+function brReload(){const m=mini;if(m.rl>0||m.ammo===BR_MAG)return;m.rl=.9}
+function brTap(x,y){
+ const m=mini;if(!m||m.ph!=='race')return;const G=brGeo();
+ if(x>G.W-84&&y>G.H-64){brReload();return}
+ if(m.rl>0)return;if(m.ammo<=0){brReload();return}
+ m.ammo--;m.shots++;m.cx=x;m.cy=y;m.fx.push({k:'shot',x,y,t:.25});
+ let hit=null,bd=1e9;for(const b of m.birds){if(b.st!=='fly')continue;const d=Math.hypot(b.x-x,b.y-y);if(d<b.s*.75&&d<bd){bd=d;hit=b}}
+ if(hit){hit.st='fall';hit.vy=-G.u*1.5;hit.t=0;m.hit++;m.combo++;m.fx.push({k:'txt',x:hit.x,y:hit.y-hit.s*.5,t:1,s:`+${rm(BR_PER)}`,col:'#fff59d'});for(let q=0;q<7;q++)m.fx.push({k:'bulu',x:hit.x,y:hit.y,vx:(Math.random()-.5)*G.u*3,vy:-Math.random()*G.u*2,t:1,c:hit.c[q%2]})}
+ else{m.combo=0;for(const b of m.birds)if(b.st==='fly'&&Math.hypot(b.x-x,b.y-y)<G.u*2.2){b.vx*=1.25;b.by+=(b.y<y?-1:1)*G.u*.8}}
+ if(m.ammo<=0)brReload();
+}
+function brUpd(dt){
+ const m=mini;if(!m)return;
+ if(m.ph==='count'){m.cd-=dt;if(m.cd<=0){m.ph='race';m.t=0}return}
+ for(const f of m.fx){f.t-=dt;if(f.k==='bulu'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=60*dt;f.vx*=.97}}m.fx=m.fx.filter(f=>f.t>0);
+ if(m.ph!=='race'){if(m.ph==='end'){m.et+=dt;if(m.et>1.2&&!m.shown){m.shown=1;brResult()}}return}
+ m.t+=dt;const G=brGeo(),k=brK();
+ if(m.rl>0){m.rl-=dt;if(m.rl<=0){m.rl=0;m.ammo=BR_MAG}}
+ m.spT-=dt;const live=m.birds.filter(b=>b.st==='fly').length;
+ if(m.spT<=0&&live<3+Math.round(k*7)){brSpawn();if(k>.5&&Math.random()<k*.6)brSpawn();m.spT=Math.max(.3,1.3-k*1)*(.6+Math.random()*.8)}
+ for(const b of m.birds){b.t+=dt;b.ph+=dt*(b.st==='fly'?14:4);
+  if(b.st==='fly'){b.x+=b.vx*dt;b.y=b.by+Math.sin(b.t*b.fr)*b.amp;if(b.dodge&&Math.random()<dt*.8){b.by=Math.max(G.top+G.u,Math.min(G.gnd-G.u*1.5,b.by+(Math.random()-.5)*G.u*3))}}
+  else{b.vy+=G.u*9*dt;b.y+=b.vy*dt;b.x+=b.vx*.2*dt;b.rot+=dt*6}}
+ m.birds=m.birds.filter(b=>b.st==='fly'?(b.x>-b.s*2&&b.x<G.W+b.s*2):b.y<G.H+b.s);
+ if(m.t>=BR_T){m.t=BR_T;m.ph='end';m.et=0}
+}
+function brResult(){
+ const m=mini;m.pz=m.hit*BR_PER;m.joy=m.hit>=30?3:m.hit>=15?1:0;const acc=m.shots?Math.round(m.hit/m.shots*100):0;
+ kPanel(`<div class="mh" style="background:${m.hit>=30?'#c48c14':'#2f6fa8'}"><img src="${brThumb()}" alt=""><h2>${m.hit>=30?'Penembak hebat!':m.hit?'Sawah selamat':'Burung terlepas semua'}</h2></div><div class="mb">
+ <div class="bk"><span>Burung jatuh</span><span>${m.hit}</span><span>Tembakan</span><span>${m.shots}</span><span>Ketepatan</span><span>${acc}%</span></div>
+ <div class="eff" style="margin-top:10px">${m.pz?`Hadiah ${rm(m.pz)} (${m.hit} × ${rm(BR_PER)})${m.joy?` dan kegembiraan +${m.joy}`:''}.`:'Tiada hadiah kali ini. Cuba lagi tahun depan!'}</div>
+ <button class="btn" style="width:100%;margin-top:12px" data-mini="end">Teruskan</button></div>`);
+}
+function brBird(x,y,s,col,ph,dir,fall,rot){
+ const C0=(col||BR_COL[0])[0],C1=(col||BR_COL[0])[1],fl=fall?.3:Math.sin(ph);
+ c.save();c.translate(x,y);c.scale(dir,1);if(fall)c.rotate(rot);
+ poly(C0,-s*.05,-s*.05,-s*.45,-s*.1-fl*s*.45,-s*.25,s*.02);
+ ell(0,0,s*.34,s*.2,C0);ell(s*.02,s*.05,s*.22,s*.12,C1);
+ poly(C0,-s*.3,-s*.02,-s*.55,-s*.12,-s*.55,s*.1);
+ circ(s*.3,-s*.08,s*.15,C0);poly('#ffb300',s*.42,-s*.1,s*.58,-s*.06,s*.42,-s*.01);
+ if(fall){line(s*.27,-s*.14,s*.35,-s*.06,'#111',2);line(s*.35,-s*.14,s*.27,-s*.06,'#111',2)}else{circ(s*.34,-s*.11,s*.045,'#fff');circ(s*.35,-s*.11,s*.025,'#111')}
+ poly(C1,0,-s*.02,-s*.2,-s*.12-fl*s*.5,-s*.05,s*.05);
+ c.restore();
+}
+function brThumb(){return thumb('brT',()=>{c.fillStyle='rgba(0,0,0,0)';brBird(48,52,70,BR_COL[0],0,1,false,0);c.strokeStyle='#e53935';c.lineWidth=3;c.beginPath();c.arc(48,50,26,0,7);c.stroke();line(48,18,48,34,'#e53935',3);line(48,66,48,82,'#e53935',3);line(16,50,32,50,'#e53935',3);line(64,50,80,50,'#e53935',3)},96,96)}
+function brDraw(){
+ const m=mini;if(!m||!m.W)return;const k=$('mcv'),old=c;c=k.getContext('2d');c.setTransform(m.d,0,0,m.d,0,0);
+ const G=brGeo(),{W,H,u}=G,t=env.t;
+ const sky=c.createLinearGradient(0,0,0,G.gnd);sky.addColorStop(0,'#7cc4f5');sky.addColorStop(1,'#d8f0ff');c.fillStyle=sky;c.fillRect(0,0,W,G.gnd);
+ circ(W*.82,G.top+u*1.2,u*.8,'#fff3b0');circ(W*.82,G.top+u*1.2,u*.6,'#ffe066');
+ for(let q=0;q<4;q++){const x=((q*W*.37+t*u*.25)%(W+u*4))-u*2,y=G.top+u*(1+q*1.1);ell(x,y,u*1.1,u*.35,'rgba(255,255,255,.85)');ell(x+u*.5,y-u*.2,u*.7,u*.35,'rgba(255,255,255,.85)')}
+ for(let q=0;q<6;q++){const x=q*W/5;poly('#6aa86a',x-u*2,G.gnd,x,G.gnd-u*1.4,x+u*2,G.gnd)}
+ rect(0,G.gnd,W,H-G.gnd,'#c9b23a');for(let r=0;r<4;r++)for(let q=0;q<16;q++){const x=(q+.5*(r%2))*W/15,y=G.gnd+u*.25+r*u*.4;line(x,y+u*.3,x-2,y-u*.1,'#8a7a1a',1.5);circ(x-2,y-u*.12,u*.06,'#e8d36a')}
+ // orang-orang sawah
+ const sx=W*.18,sy=G.gnd+u*.4;line(sx,sy+u*.8,sx,sy-u*.6,'#6b4424',3);line(sx-u*.5,sy-u*.3,sx+u*.5,sy-u*.3,'#6b4424',3);circ(sx,sy-u*.75,u*.22,'#e8c58a');poly('#c9a227',sx-u*.4,sy-u*.85,sx+u*.4,sy-u*.85,sx,sy-u*1.2);rect(sx-u*.25,sy-u*.5,u*.5,u*.6,'#c0392b');
+ for(const b of [...m.birds].sort((a,b2)=>a.s-b2.s))brBird(b.x,b.y,b.s,b.c,b.ph,b.vx<0?-1:1,b.st==='fall',b.rot);
+ for(const f of m.fx){
+  if(f.k==='shot'){const a=f.t/.25;c.globalAlpha=a;circ(f.x,f.y,u*.35*(1.4-a),'rgba(255,240,180,.9)');c.globalAlpha=1}
+  else if(f.k==='bulu'){c.globalAlpha=Math.min(1,f.t*1.5);ell(f.x,f.y,u*.12,u*.05,f.c);c.globalAlpha=1}
+  else if(f.k==='txt'){c.globalAlpha=Math.min(1,f.t*2);c.font=`900 ${Math.round(u*.42)}px Nunito,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.5)';const yy=f.y-(1-f.t)*u;c.strokeText(f.s,f.x,yy);c.fillStyle=f.col;c.fillText(f.s,f.x,yy);c.globalAlpha=1}
+ }
+ if(m.cx!=null){c.strokeStyle='rgba(229,57,53,.85)';c.lineWidth=2;c.beginPath();c.arc(m.cx,m.cy,u*.4,0,7);c.stroke();line(m.cx-u*.6,m.cy,m.cx-u*.2,m.cy,'rgba(229,57,53,.85)',2);line(m.cx+u*.2,m.cy,m.cx+u*.6,m.cy,'rgba(229,57,53,.85)',2);line(m.cx,m.cy-u*.6,m.cx,m.cy-u*.2,'rgba(229,57,53,.85)',2);line(m.cx,m.cy+u*.2,m.cx,m.cy+u*.6,'rgba(229,57,53,.85)',2)}
+ // peluru + isi
+ for(let q=0;q<BR_MAG;q++){const x=16+q*16,y=H-30;rect(x,y-14,9,22,q<m.ammo?'#f4b73b':'rgba(0,0,0,.25)');circ(x+4.5,y-14,4.5,q<m.ammo?'#c98a1a':'rgba(0,0,0,.25)')}
+ if(m.rl>0){c.fillStyle='#fff';c.font='800 13px Nunito,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText('Mengisi peluru...',16+BR_MAG*16+6,H-34)}
+ c.fillStyle=m.rl>0?'rgba(59,13,21,.5)':'#7a1f2e';c.beginPath();c.roundRect(W-80,H-58,68,44,22);c.fill();c.fillStyle='#fff';c.font='800 14px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Isi',W-46,H-36);
+ // HUD
+ const rem=Math.max(0,BR_T-(m.t||0));
+ c.fillStyle='rgba(20,40,70,.6)';c.beginPath();c.roundRect(10,10,W-20,44,12);c.fill();
+ c.fillStyle='#fff';c.textAlign='left';c.textBaseline='middle';c.font='900 18px Nunito,sans-serif';c.fillText(`Burung ${m.hit}`,22,32);
+ c.font='800 13px Nunito,sans-serif';c.fillStyle='#fff59d';c.fillText(rm(m.hit*BR_PER),22+c.measureText(`Burung ${m.hit}`).width*1.4+14,32);
+ c.textAlign='right';c.fillStyle=rem<10?'#ff8a80':'#fff';c.font='900 18px Nunito,sans-serif';c.fillText(`${Math.ceil(rem)} s`,W-22,32);
+ if(m.ph==='count'||(m.ph==='race'&&m.t<.8)){const n=m.ph==='count'?Math.ceil(m.cd):0;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.arc(W/2,H*.45,48,0,7);c.fill();c.fillStyle=n?'#fff':'#ffe08a';c.font='900 38px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(n||'Tembak!',W/2,H*.45)}
+ c.setTransform(1,0,0,1,0,0);c=old;
+}
 function itInit(){
  Object.assign(mini,{ducks:[],got:0,lost:0,made:0,spT:.4,fx:[],msg:null,msgT:0,pen:0,lv:S.itikLv||0});
  kPanel(`<div class="mh" style="background:#3a7d2c"><img src="${itThumb()}" alt=""><h2>Tangkap Itik</h2></div><div class="mb">
@@ -3684,6 +3777,7 @@ function dpadBind(el,get){
 $('pad').innerHTML=DPAD;dpadBind($('pad').firstChild,()=>meCtl?meKeys:null);
 const MINI=[
  {id:'masak',n:'Masak-Masak',col:'#c0562b',every:'setiap 15 April',on:i=>{const d=dateOf(i);return d.getUTCMonth()===3&&d.getUTCDate()===15},init:msInit,upd:msUpd,draw:msDraw,tap:msTap,ctl:'',keymap:{},press:()=>{}},
+ {id:'burung',n:'Tembak Burung',col:'#2f6fa8',every:'setiap 15 Mei',on:i=>{const d=dateOf(i);return d.getUTCMonth()===4&&d.getUTCDate()===15},init:brInit,upd:brUpd,draw:brDraw,tap:brTap,ctl:'',keymap:{},press:()=>{}},
  {id:'kuda',n:'Hari Kuda',col:'#8a5a2b',every:'setiap 15 Januari',on:i=>{const d=dateOf(i);return d.getUTCMonth()===0&&d.getUTCDate()===15},init:kudaInit,upd:kUpd,draw:kDraw,
   ctl:`<button class="mbtn dn" data-k="dn" aria-label="Perlahan">${SVG('M5 9l7 7 7-7')}Perlahan</button><button class="mbtn up" data-k="up" aria-label="Laju">${SVG('M5 15l7-7 7 7')}Laju</button>`,
   keymap:{ArrowUp:'up',ArrowRight:'up',ArrowDown:'dn',ArrowLeft:'dn'},
