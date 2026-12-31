@@ -158,6 +158,16 @@ Notis merah masalah harian boleh dileret ke kiri atau kanan untuk disembunyikan.
 - Hadiah: RM 30 setiap itik, tambah RM 500 dan kegembiraan +3 jika sasaran tercapai.
 - Kad "Berita kampung" disembunyikan semasa acara dan muncul semula selepas itu.
 
+### Masak-Masak (setiap 15 April)
+
+- Kampung beku. Gerai kampung dibuka; penduduk datang sebagai pelanggan dan setiap seorang menunjukkan makanan yang dia mahu berserta bahannya.
+- Ketuk bahan (13 bahan: nasi, sambal, telur, ikan bilis, mee, sayur, roti, kari, satay, kuah kacang, teh, susu, ais) untuk masukkan ke pinggan, kemudian ketuk pelanggan untuk menghidang. Butang Buang mengosongkan pinggan. Susunan bahan tidak penting, tetapi mesti tepat.
+- Menu: Teh Tarik, Roti Canai, Nasi Lemak; dari 25 saat Mee Goreng, Satay, Teh Ais; dari 55 saat Roti Telur, Nasi Lemak Biasa; dari 85 saat Nasi Goreng Kampung.
+- Mata bermula 30 (paling banyak 50). Hidangan betul +5 (+2 jika cepat). Salah beri −10. Pelanggan tunggu terlalu lama −10. Mata habis, gerai ditutup.
+- Intensiti meningkat: kerusi pelanggan 2 → 3 (20 s) → 4 (60 s); pelanggan datang setiap 6 s hingga 2.2 s; kesabaran 24 s hingga 10 s.
+- Paling lama 2 minit. Hadiah ikut masa bertahan: 1 minit RM 10,000, 1 minit 30 saat RM 15,000, 2 minit RM 30,000 (dan kegembiraan +3).
+- Hari Kuda tidak diadakan pada 15 April kerana hari itu diganti dengan Masak-Masak.
+
 ### Malam Otak-Otak (setiap 7 haribulan)
 
 - Kampung beku. Peta kampung sebenar dilukis dalam gelap; hanya kawasan sekitar pemain, lampu rumah dan lampu jalan kelihatan.
@@ -178,6 +188,7 @@ Hadiah utama setiap acara ialah **RM 20,000**:
 - Hari Merdeka: misi berjaya RM 20,000.
 - Kucing Frisbee: tempat pertama RM 20,000, kedua RM 10,000, ketiga RM 4,000.
 - Tangkap Itik: capai sasaran RM 20,000 (tambah RM 30 setiap itik; jika gagal, RM 30 setiap itik sahaja).
+- Masak-Masak: bertahan 1 minit RM 10,000, 1 minit 30 saat RM 15,000, 2 minit RM 30,000.
 
 ## Tanah dan pulau
 

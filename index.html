@@ -3275,6 +3275,149 @@ function cukaiDraw(){
 const IT_T=45,IT_N=22,IT_PER=30,IT_BONUS=20000,IT_S=1.7;
 const itGoal=()=>12+Math.min(4,(S.itikLv||0));
 function itGeo(){const m=mini,W=m.W,H=m.H,u=Math.min(W/9,H/13);return {W,H,u,top:H*.24,bot:H*.93,riv:W*.86}}
+/* ---------- Masak-Masak (15 April) ---------- */
+const MS_T=120,MS_START=30,MS_MAX=50,MS_OK=5,MS_BAD=10;
+const MS_ING={nasi:'Nasi',sambal:'Sambal',telur:'Telur',bilis:'Ikan Bilis',mee:'Mee',sayur:'Sayur',roti:'Roti',kari:'Kari',satay:'Satay',kacang:'Kuah Kacang',teh:'Teh',susu:'Susu',ais:'Ais'};
+const MS_KEYS=Object.keys(MS_ING);
+const MS_DISH=[
+ {n:'Teh Tarik',r:['teh','susu'],at:0},{n:'Roti Canai',r:['roti','kari'],at:0},{n:'Nasi Lemak',r:['nasi','sambal','telur'],at:0},
+ {n:'Mee Goreng',r:['mee','sayur','telur'],at:25},{n:'Satay',r:['satay','kacang'],at:25},{n:'Teh Ais',r:['teh','susu','ais'],at:25},
+ {n:'Roti Telur',r:['roti','telur','kari'],at:55},{n:'Nasi Lemak Biasa',r:['nasi','sambal','telur','bilis'],at:55},{n:'Nasi Goreng Kampung',r:['nasi','sambal','bilis','sayur'],at:85}
+];
+const msPrize=t=>t>=MS_T?30000:t>=90?15000:t>=60?10000:0;
+function msLvl(t){const k=Math.min(1,t/MS_T);return {slots:t<20?2:t<60?3:4,gap:Math.max(2.2,6-k*3.8),pat:Math.max(10,24-k*14)}}
+function msInit(){
+ Object.assign(mini,{cust:[null,null,null,null],plate:[],mata:MS_START,spT:.5,fx:[],served:0,wrong:0,late:0,endT:0,flash:null});
+ kPanel(`<div class="mh" style="background:#c0562b"><img src="${msThumb()}" alt=""><h2>Masak-Masak</h2></div><div class="mb">
+ <p>Hari ini gerai kampung dibuka dan semua orang kampung datang makan. Semua kerja kampung berhenti sehingga gerai ditutup.</p>
+ <div class="eff">Setiap pelanggan menunjukkan makanan yang dia mahu, berserta bahannya. <b>Ketuk bahan</b> di bawah untuk masukkan ke pinggan, kemudian <b>ketuk pelanggan</b> untuk menghidang. Tekan <b>Buang</b> kalau tersilap.<br>Beri makanan yang <b>salah</b>: −${MS_BAD} mata. Pelanggan <b>tunggu terlalu lama</b>: −${MS_BAD} mata. Hidangan betul: +${MS_OK} mata (paling banyak ${MS_MAX} mata).<br>Makin lama, makin ramai pelanggan, makin kurang sabar, dan menu makin panjang. Mata habis, gerai ditutup.</div>
+ <p style="margin-top:10px">Permainan paling lama 2 minit. Hadiah ikut masa bertahan: <b>1 minit ${rm(10000)}</b>, <b>1 minit 30 saat ${rm(15000)}</b>, <b>2 minit ${rm(30000)}</b>.</p>
+ <button class="btn" style="width:100%" data-mini="go">Buka gerai</button></div>`);
+}
+function msGeo(){const m=mini,W=m.W,H=m.H,top=62,ch=Math.min(H*.34,230),sw=W/4,py=top+ch+8,ph=Math.min(H*.17,118),gy=py+ph+8,gh=H-gy-8,cols=5,rows=3,cw=(W-16)/cols,rh=Math.min(gh/rows,86);return {W,H,top,ch,sw,py,ph,gy,cw,rh,cols,rows}}
+function msSpawn(){
+ const m=mini,L=msLvl(m.t),free=[];for(let s=0;s<L.slots;s++)if(!m.cust[s])free.push(s);if(!free.length)return;
+ const menu=MS_DISH.filter(d=>m.t>=d.at),newest=menu.filter(d=>d.at===Math.max(...menu.map(x=>x.at)));
+ const d=Math.random()<.35?pick(newest):pick(menu),n=pick(npcs);
+ m.cust[pick(free)]={d,L:n?n.L:null,nm:n?n.r.n:'Pelanggan',pat:L.pat,max:L.pat,st:'wait',t:0,ph:Math.random()*6};
+}
+function msFx(x,y,s,col){mini.fx.push({x,y,s,col,t:1})}
+function msServe(k){
+ const m=mini,cu=m.cust[k],G=msGeo(),x=G.sw*(k+.5),y=G.top+G.ch*.8;if(!cu||cu.st!=='wait')return;
+ if(!m.plate.length){msFx(x,y-G.ch*.5,'Pinggan kosong','#fff');return}
+ const want=[...cu.d.r].sort().join(),got=[...m.plate].sort().join();m.plate=[];
+ if(want===got){cu.st='happy';cu.t=0;m.served++;const b=cu.pat/cu.max>.6?2:0;m.mata=Math.min(MS_MAX,m.mata+MS_OK+b);msFx(x,y-G.ch*.55,`+${MS_OK+b} Sedap!`,'#a5f59a')}
+ else{cu.st='angry';cu.t=0;m.wrong++;m.mata-=MS_BAD;m.flash={t:.35};msFx(x,y-G.ch*.55,`−${MS_BAD} Salah!`,'#ff8a80')}
+}
+function msTap(x,y){
+ const m=mini;if(!m||m.ph!=='race')return;const G=msGeo();
+ if(y>=G.top&&y<G.top+G.ch){const k=Math.floor(x/G.sw);if(k>=0&&k<4)msServe(k);return}
+ if(y>=G.py&&y<G.py+G.ph){if(x>G.W-96){m.plate=[];return}return}
+ if(y>=G.gy){const col=Math.floor((x-8)/G.cw),row=Math.floor((y-G.gy)/G.rh),i=row*G.cols+col;if(col<0||col>=G.cols||row<0||row>=G.rows)return;
+  if(i>=MS_KEYS.length){m.plate=[];return}
+  if(m.plate.length>=4){msFx(G.W/2,G.py+10,'Pinggan penuh','#fff');return}
+  m.plate.push(MS_KEYS[i]);m.tapI={i,t:.15}}
+}
+function msUpd(dt){
+ const m=mini;if(!m)return;
+ if(m.ph==='count'){m.cd-=dt;if(m.cd<=0){m.ph='race';m.t=0}return}
+ for(const f of m.fx)f.t-=dt*.9;m.fx=m.fx.filter(f=>f.t>0);if(m.flash){m.flash.t-=dt;if(m.flash.t<=0)m.flash=null}if(m.tapI){m.tapI.t-=dt;if(m.tapI.t<=0)m.tapI=null}
+ if(m.ph!=='race'){if(m.ph==='end'){m.et+=dt;if(m.et>1.3&&!m.shown){m.shown=1;msResult()}}return}
+ m.t+=dt;const L=msLvl(m.t),G=msGeo();
+ m.spT-=dt;if(m.spT<=0){msSpawn();m.spT=L.gap*(.75+Math.random()*.5)}
+ if(m.cust.slice(0,L.slots).every(q=>!q))m.spT=Math.min(m.spT,.4);
+ m.cust.forEach((cu,k)=>{if(!cu)return;cu.t+=dt;cu.ph+=dt*3;
+  if(cu.st==='wait'){cu.pat-=dt;if(cu.pat<=0){cu.st='angry';cu.t=0;m.late++;m.mata-=MS_BAD;m.flash={t:.35};msFx(G.sw*(k+.5),G.top+G.ch*.25,`−${MS_BAD} Lambat!`,'#ff8a80')}}
+  else if(cu.t>.9)m.cust[k]=null});
+ if(m.mata<=0||m.t>=MS_T){m.mata=Math.max(0,m.mata);m.endT=Math.min(m.t,MS_T);m.ph='end';m.et=0}
+}
+function msResult(){
+ const m=mini,t=m.endT,pz=msPrize(t),full=t>=MS_T;m.pz=pz;m.joy=pz?3:0;const mm=Math.floor(t/60),ss=Math.floor(t%60);
+ kPanel(`<div class="mh" style="background:${pz?'#c48c14':'#7a1f2e'}"><img src="${msThumb()}" alt=""><h2>${full?'Gerai berjaya!':pz?'Syabas, tukang masak!':'Gerai terpaksa ditutup'}</h2></div><div class="mb">
+ <p>${full?'Anda bertahan sehingga gerai ditutup.':'Mata habis selepas'} <b>${mm} minit ${ss} saat</b>.</p>
+ <div class="bk"><span>Hidangan betul</span><span>${m.served}</span><span>Salah beri</span><span>${m.wrong}</span><span>Pelanggan lambat dilayan</span><span>${m.late}</span><span>Mata akhir</span><span>${Math.max(0,Math.round(m.mata))}</span></div>
+ <div class="eff" style="margin-top:10px">${pz?`Hadiah ${rm(pz)} dan kegembiraan +3.`:`Tiada hadiah. Bertahan sekurang-kurangnya 1 minit untuk dapat ${rm(10000)}.`}</div>
+ <button class="btn" style="width:100%;margin-top:12px" data-mini="end">Teruskan</button></div>`);
+}
+function msIng(k,x,y,s){
+ const r=s/2;
+ if(k==='nasi'){ell(x,y+r*.35,r*.9,r*.35,'#d9d2c3');ell(x,y+r*.05,r*.7,r*.5,'#fff');circ(x-r*.2,y-r*.1,r*.08,'#eee');circ(x+r*.2,y,r*.08,'#eee')}
+ else if(k==='sambal'){ell(x,y+r*.2,r*.75,r*.45,'#c62828');circ(x-r*.2,y,r*.22,'#e53935');circ(x+r*.25,y+r*.05,r*.2,'#d32f2f');circ(x+r*.05,y-r*.15,r*.08,'#ffab91')}
+ else if(k==='telur'){ell(x,y,r*.8,r*.6,'#fff');circ(x+r*.05,y-r*.05,r*.32,'#ffb300');circ(x-r*.05,y-r*.15,r*.1,'#ffe082')}
+ else if(k==='bilis'){for(let q=0;q<4;q++){const a=q*1.4;line(x-r*.5+q*r*.3,y-r*.3+Math.sin(a)*r*.2,x-r*.2+q*r*.3,y+r*.1+Math.cos(a)*r*.2,'#9e7b4f',r*.14)}circ(x-r*.3,y+r*.35,r*.13,'#c58b4a');circ(x+r*.3,y+r*.3,r*.13,'#c58b4a')}
+ else if(k==='mee'){c.strokeStyle='#f2c230';c.lineWidth=r*.14;c.lineCap='round';for(let q=0;q<4;q++){c.beginPath();for(let i=0;i<=8;i++){const xx=x-r*.7+i*r*.175,yy=y-r*.35+q*r*.24+Math.sin(i*1.6+q)*r*.08;i?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke()}}
+ else if(k==='sayur'){ell(x-r*.25,y,r*.4,r*.22,'#43a047');ell(x+r*.25,y-r*.1,r*.4,r*.22,'#66bb6a');ell(x,y+r*.25,r*.45,r*.2,'#2e7d32');line(x-r*.6,y,x+r*.6,y-r*.1,'#a5d6a7',1.5)}
+ else if(k==='roti'){circ(x,y,r*.8,'#e0a245');circ(x,y,r*.6,'#efbf6a');c.strokeStyle='#c88a30';c.lineWidth=1.5;c.beginPath();c.arc(x,y,r*.35,0,5);c.stroke();c.beginPath();c.arc(x,y,r*.15,0,5);c.stroke()}
+ else if(k==='kari'){ell(x,y+r*.3,r*.8,r*.4,'#8d6e63');ell(x,y+r*.05,r*.72,r*.3,'#e07b1a');circ(x-r*.25,y,r*.1,'#f4a742');circ(x+r*.2,y+r*.08,r*.1,'#c75b12')}
+ else if(k==='satay'){for(let q=0;q<2;q++){const o=(q-.5)*r*.5;line(x-r*.8,y+o+r*.25,x+r*.8,y+o-r*.25,'#d7b98a',2);for(let i=0;i<3;i++)ell(x-r*.4+i*r*.4,y+o+r*.12-i*r*.13,r*.2,r*.15,'#8d4a1e')}}
+ else if(k==='kacang'){ell(x,y+r*.3,r*.8,r*.4,'#bdbdbd');ell(x,y+r*.05,r*.72,r*.3,'#a0622d');circ(x-r*.2,y,r*.07,'#d39858');circ(x+r*.25,y+r*.05,r*.07,'#d39858')}
+ else if(k==='teh'){rect(x-r*.5,y-r*.4,r,r*.9,'#fff');rect(x-r*.42,y-r*.3,r*.84,r*.7,'#b8743a');c.strokeStyle='#fff';c.lineWidth=r*.12;c.beginPath();c.arc(x+r*.55,y+r*.05,r*.22,-1.4,1.4);c.stroke();ell(x-r*.1,y-r*.3,r*.3,r*.06,'#e8c9a0')}
+ else if(k==='susu'){rect(x-r*.45,y-r*.6,r*.9,r*1.2,'#e3f2fd');rect(x-r*.45,y-r*.15,r*.9,r*.4,'#1e88e5');ell(x,y-r*.6,r*.45,r*.12,'#bbdefb');c.fillStyle='#fff';c.font=`800 ${Math.round(r*.32)}px Nunito`;c.textAlign='center';c.textBaseline='middle';c.fillText('SUSU',x,y+r*.05)}
+ else if(k==='ais'){for(const [dx,dy] of[[-.3,.15],[.3,.2],[0,-.25]]){rect(x+dx*r-r*.28,y+dy*r-r*.28,r*.56,r*.56,'#b3e5fc');rect(x+dx*r-r*.2,y+dy*r-r*.22,r*.2,r*.14,'#fff')}}
+}
+function msThumb(){return thumb('msT',()=>{c.fillStyle='rgba(0,0,0,0)';ell(48,62,40,16,'#d0c8b8');ell(48,58,36,13,'#fff');msIng('nasi',38,48,40);msIng('sambal',60,52,26);msIng('telur',50,64,26);msIng('bilis',64,40,20)},96,96)}
+function msDraw(){
+ const m=mini;if(!m||!m.W)return;const k=$('mcv'),old=c;c=k.getContext('2d');c.setTransform(m.d,0,0,m.d,0,0);
+ const G=msGeo(),{W,H}=G,L=msLvl(m.t||0);
+ c.fillStyle='#f6e7c8';c.fillRect(0,0,W,H);
+ for(let x=0;x<W;x+=28){rect(x,0,14,G.top+G.ch*.42,'#e9d4a7')}
+ // atap gerai
+ for(let q=0;q<8;q++)poly(q%2?'#c0562b':'#fff3e0',q*W/8,G.top-6,(q+1)*W/8,G.top-6,(q+1)*W/8,G.top+14,q*W/8,G.top+14);
+ // kaunter
+ rect(0,G.top+G.ch*.78,W,G.ch*.22,'#8a5a2b');rect(0,G.top+G.ch*.78,W,6,'#a87043');
+ // pelanggan
+ for(let s=0;s<4;s++){
+  const x=G.sw*(s+.5),by=G.top+G.ch*.8,cu=m.cust[s];
+  if(s>=L.slots){c.globalAlpha=.45;rect(x-G.sw*.38,by-G.ch*.42,G.sw*.76,G.ch*.4,'#d9c39a');c.globalAlpha=1;c.fillStyle='#8a6a3a';c.font='800 12px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('TUTUP',x,by-G.ch*.22);continue}
+  rect(x-G.sw*.08,by-4,G.sw*.16,6,'#5a3818');
+  if(!cu)continue;
+  const sc=Math.min(G.sw*1.05,G.ch*.7),leave=cu.st!=='wait'?Math.min(1,cu.t/.9):0;
+  c.save();c.globalAlpha=1-leave*.8;
+  if(cu.L)person(x,by+leave*12,sc,cu.L,cu.ph,false);
+  if(cu.st==='angry'){c.fillStyle='#e53935';c.font=`900 ${Math.round(sc*.28)}px Nunito`;c.textAlign='center';c.fillText('!!',x+sc*.3,by-sc*.75)}
+  if(cu.st==='happy'){c.font=`${Math.round(sc*.25)}px sans-serif`;c.textAlign='center';c.fillText('😋',x+sc*.32,by-sc*.72)}
+  c.restore();
+  if(cu.st==='wait'){
+   const bw=G.sw-8,bh=Math.min(G.ch*.42,74),bx=x-bw/2,bt=Math.max(G.top+18,by-sc*.95-bh-10),fr=cu.pat/cu.max;
+   c.fillStyle=fr<.3&&Math.sin(env.t*14)>0?'#ffebee':'#fff';c.beginPath();c.roundRect(bx,bt,bw,bh,10);c.fill();poly(c.fillStyle,x-6,bt+bh,x+6,bt+bh,x,bt+bh+8);
+   c.fillStyle='#3b0d15';c.font=`800 ${bw<96?10:11}px Nunito,sans-serif`;c.textAlign='center';c.textBaseline='top';
+   const nm=cu.d.n.length>14&&bw<100?cu.d.n.replace('Nasi ','N. '):cu.d.n;c.fillText(nm,x,bt+4);
+   const n=cu.d.r.length,is=Math.min(22,(bw-6)/n);cu.d.r.forEach((g,i)=>msIng(g,x-(n-1)*is/2+i*is,bt+bh*.55,is*.95));
+   rect(bx+6,bt+bh-9,bw-12,5,'#eee');rect(bx+6,bt+bh-9,(bw-12)*Math.max(0,fr),5,fr>.6?'#43a047':fr>.3?'#fbc02d':'#e53935');
+  }
+ }
+ // pinggan
+ const px=G.W/2-40,pcy=G.py+G.ph/2;
+ c.fillStyle='rgba(0,0,0,.06)';c.beginPath();c.roundRect(8,G.py,W-16,G.ph,14);c.fill();
+ ell(px,pcy+6,Math.min(110,W*.28),G.ph*.36,'#cfc6b4');ell(px,pcy,Math.min(104,W*.26),G.ph*.33,'#fff');
+ if(!m.plate.length){c.fillStyle='#a08c6a';c.font='700 12px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Pinggan kosong',px,pcy)}
+ const pn=m.plate.length,ps=Math.min(40,G.ph*.5);m.plate.forEach((g,i)=>msIng(g,px-(pn-1)*ps*.55+i*ps*1.1,pcy,ps));
+ c.fillStyle='#7a1f2e';c.beginPath();c.roundRect(W-92,G.py+G.ph/2-22,80,44,22);c.fill();c.fillStyle='#fff';c.font='800 14px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Buang',W-52,G.py+G.ph/2);
+ c.fillStyle='#6b4a2e';c.font='700 11px Nunito,sans-serif';c.textAlign='left';c.textBaseline='top';c.fillText('Ketuk pelanggan untuk hidang',16,G.py+6);
+ // bahan
+ for(let i=0;i<G.cols*G.rows;i++){
+  const col=i%G.cols,row=(i/G.cols)|0,x=8+col*G.cw,y=G.gy+row*G.rh,k2=MS_KEYS[i];
+  if(i>MS_KEYS.length)break;
+  const w=i===MS_KEYS.length?G.cw*2-6:G.cw-6,pr=m.tapI&&m.tapI.i===i;
+  c.fillStyle=i===MS_KEYS.length?'#7a1f2e':pr?'#ffe08a':'#fffaf0';c.beginPath();c.roundRect(x+3,y+3+(pr?2:0),w,G.rh-6,12);c.fill();
+  c.strokeStyle='rgba(122,31,46,.18)';c.lineWidth=1.5;c.stroke();
+  if(i===MS_KEYS.length){c.fillStyle='#fff';c.font='800 14px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Buang pinggan',x+3+w/2,y+G.rh/2);continue}
+  msIng(k2,x+3+w/2,y+G.rh*.42,Math.min(w,G.rh)*.5);
+  c.fillStyle='#3b0d15';c.font=`800 ${G.cw<76?10:11}px Nunito,sans-serif`;c.textAlign='center';c.textBaseline='bottom';c.fillText(MS_ING[k2],x+3+w/2,y+G.rh-8);
+ }
+ // HUD
+ const tt=Math.min(MS_T,m.t||0),mm=Math.floor(tt/60),ss=String(Math.floor(tt%60)).padStart(2,'0');
+ c.fillStyle='rgba(59,13,21,.85)';c.beginPath();c.roundRect(8,8,W-16,44,12);c.fill();
+ c.fillStyle='#fff';c.font='900 18px Nunito,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText(`${mm}:${ss} / 2:00`,18,30);
+ const nx=tt<60?60:tt<90?90:120;c.font='700 11px Nunito,sans-serif';c.fillStyle='#ffd98a';c.fillText(`Hadiah ${rm(msPrize(tt))}${tt<120?` · ${nx-Math.floor(tt)} s lagi: ${rm(msPrize(nx))}`:''}`,18,46);
+ const mw=Math.min(120,W*.3),mx=W-18-mw,mf=Math.max(0,Math.min(1,m.mata/MS_MAX));
+ c.textAlign='right';c.font='800 12px Nunito,sans-serif';c.fillStyle='#fff';c.fillText(`Mata ${Math.max(0,Math.round(m.mata))} / ${MS_MAX}`,W-18,19);
+ rect(mx,28,mw,8,'rgba(255,255,255,.2)');rect(mx,28,mw*mf,8,m.mata>20?'#7bd36b':m.mata>10?'#fbc02d':'#e53935');
+ for(const f of m.fx){c.globalAlpha=Math.min(1,f.t*2);c.font='900 18px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.5)';const yy=f.y-(1-f.t)*30;c.strokeText(f.s,f.x,yy);c.fillStyle=f.col;c.fillText(f.s,f.x,yy);c.globalAlpha=1}
+ if(m.flash){c.fillStyle=`rgba(229,57,53,${m.flash.t})`;c.fillRect(0,0,W,H)}
+ if(m.ph==='count'){c.fillStyle='rgba(0,0,0,.45)';c.fillRect(0,0,W,H);c.fillStyle='#fff';c.font='900 80px "Baloo 2",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(Math.ceil(m.cd),W/2,H/2)}
+ c.setTransform(1,0,0,1,0,0);c=old;
+}
 function itInit(){
  Object.assign(mini,{ducks:[],got:0,lost:0,made:0,spT:.4,fx:[],msg:null,msgT:0,pen:0,lv:S.itikLv||0});
  kPanel(`<div class="mh" style="background:#3a7d2c"><img src="${itThumb()}" alt=""><h2>Tangkap Itik</h2></div><div class="mb">
@@ -3540,7 +3683,8 @@ function dpadBind(el,get){
 }
 $('pad').innerHTML=DPAD;dpadBind($('pad').firstChild,()=>meCtl?meKeys:null);
 const MINI=[
- {id:'kuda',n:'Hari Kuda',col:'#8a5a2b',every:'setiap 15 haribulan',on:i=>dateOf(i).getUTCDate()===15,init:kudaInit,upd:kUpd,draw:kDraw,
+ {id:'masak',n:'Masak-Masak',col:'#c0562b',every:'setiap 15 April',on:i=>{const d=dateOf(i);return d.getUTCMonth()===3&&d.getUTCDate()===15},init:msInit,upd:msUpd,draw:msDraw,tap:msTap,ctl:'',keymap:{},press:()=>{}},
+ {id:'kuda',n:'Hari Kuda',col:'#8a5a2b',every:'setiap 15 haribulan (kecuali 15 April)',on:i=>dateOf(i).getUTCDate()===15,init:kudaInit,upd:kUpd,draw:kDraw,
   ctl:`<button class="mbtn dn" data-k="dn" aria-label="Perlahan">${SVG('M5 9l7 7 7-7')}Perlahan</button><button class="mbtn up" data-k="up" aria-label="Laju">${SVG('M5 15l7-7 7 7')}Laju</button>`,
   keymap:{ArrowUp:'up',ArrowRight:'up',ArrowDown:'dn',ArrowLeft:'dn'},
   press:k=>{const dl=k==='up'?1:-1;kSpeed(dl);clearInterval(mHold);mHold=setInterval(()=>kSpeed(dl),170)},release:()=>{clearInterval(mHold);mHold=null}},
