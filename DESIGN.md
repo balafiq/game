@@ -190,6 +190,14 @@ Notis merah masalah harian boleh dileret ke kiri atau kanan untuk disembunyikan.
 - Lawan menahan sebahagian tumbukan, dan bila dipukul bertubi-tubi dia menahan kemudian membalas dengan cepat, jadi menekan Tumbuk berulang-ulang tidak berkesan.
 - 90 saat. Menang dengan KO atau tenaga lebih banyak bila masa tamat. Hadiah menang RM 20,000 dan kegembiraan +3; seri RM 7,000. Setiap kali menang, lawan tahun depan lebih hebat.
 
+### Cuci Kenderaan (setiap 15 Oktober, sekali setahun)
+
+- Kampung beku. Penduduk beratur di pusat cuci dengan basikal, motosikal, kereta; dari 25 saat van dan traktor; dari 55 saat bas dan lori.
+- Pilih Sabun dan gosok kotoran dengan jari sehingga jadi buih, kemudian Bilas dan gosok buih. Kenderaan yang bersih sepenuhnya keluar sendiri. Siap menghantar lebih awal (mesti sekurang-kurangnya 90% bersih).
+- Mata bermula 30 (paling banyak 50). Bersih +5 (+2 jika cepat). Lambat (kesabaran habis) atau dihantar tidak bersih −10. Pelanggan dalam giliran yang bosan menunggu juga −10. Mata habis, pusat cuci ditutup.
+- Intensiti meningkat: kenderaan lebih besar dan lebih kotor, pelanggan datang lebih kerap dan kurang sabar.
+- Paling lama 2 minit. Hadiah ikut masa bertahan: 1 minit RM 10,000, 1 minit 30 saat RM 15,000, 2 minit RM 30,000 (dan kegembiraan +3).
+
 ### Malam Otak-Otak (setiap 15 Mac, sekali setahun)
 
 - Kampung beku. Peta kampung sebenar dilukis dalam gelap; hanya kawasan sekitar pemain, lampu rumah dan lampu jalan kelihatan.
@@ -213,6 +221,7 @@ Hadiah utama setiap acara ialah **RM 20,000**:
 - Tembak Burung: RM 100 setiap burung yang jatuh.
 - Badminton: menang (21 mata dahulu) RM 20,000.
 - Tinju: menang RM 20,000, seri RM 7,000.
+- Cuci Kenderaan: bertahan 1 minit RM 10,000, 1 minit 30 saat RM 15,000, 2 minit RM 30,000.
 - Masak-Masak: bertahan 1 minit RM 10,000, 1 minit 30 saat RM 15,000, 2 minit RM 30,000.
 
 ## Tanah dan pulau
