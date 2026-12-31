@@ -198,6 +198,13 @@ Notis merah masalah harian boleh dileret ke kiri atau kanan untuk disembunyikan.
 - Intensiti meningkat: kenderaan lebih besar dan lebih kotor, pelanggan datang lebih kerap dan kurang sabar.
 - Paling lama 2 minit. Hadiah ikut masa bertahan: 1 minit RM 10,000, 1 minit 30 saat RM 15,000, 2 minit RM 30,000 (dan kegembiraan +3).
 
+### Pertandingan Memancing (setiap 11 November, sekali setahun)
+
+- Kampung beku. Satu butang: Lempar, kemudian Tarik bila pelampung tenggelam dan tanda ! muncul (dalam kira-kira 0.85 saat). Tarik terlalu awal: umpan dilempar semula.
+- Selepas tertarik, tahan Gulung untuk menarik ikan; bar Tegang naik semasa menggulung dan turun bila dilepaskan. Tegang penuh: tali putus. Jarak ikan habis: ikan terlepas. Ikan besar lebih kuat dan kerap meronta.
+- Kadang-kadang katak hinggap di pelampung ("Kuak!"); jika ditarik ketika itu, dapat katak.
+- 60 saat. Ikan 5 kg ke atas (25% peluang, 5 hingga 12 kg): RM 10,000. Ikan bawah 5 kg: RM 100. Katak: tolak RM 5,000 (duit tidak jatuh bawah RM 0). Kegembiraan +3 jika dapat ikan besar.
+
 ### Malam Otak-Otak (setiap 15 Mac, sekali setahun)
 
 - Kampung beku. Peta kampung sebenar dilukis dalam gelap; hanya kawasan sekitar pemain, lampu rumah dan lampu jalan kelihatan.
@@ -221,6 +228,7 @@ Hadiah utama setiap acara ialah **RM 20,000**:
 - Tembak Burung: RM 100 setiap burung yang jatuh.
 - Badminton: menang (21 mata dahulu) RM 20,000.
 - Tinju: menang RM 20,000, seri RM 7,000.
+- Memancing: ikan 5 kg ke atas RM 10,000, bawah 5 kg RM 100, katak tolak RM 5,000.
 - Cuci Kenderaan: bertahan 1 minit RM 10,000, 1 minit 30 saat RM 15,000, 2 minit RM 30,000.
 - Masak-Masak: bertahan 1 minit RM 10,000, 1 minit 30 saat RM 15,000, 2 minit RM 30,000.
 
