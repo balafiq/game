@@ -182,6 +182,14 @@ Notis merah masalah harian boleh dileret ke kiri atau kanan untuk disembunyikan.
 - Mata: bulu tangkis jatuh di gelanggang lawan, atau lawan pukul ke jaring atau keluar gelanggang.
 - Siapa sampai 21 mata dahulu menang. Hadiah RM 20,000 dan kegembiraan +3. Setiap kali menang, lawan tahun depan lebih hebat.
 
+### Tinju (setiap 15 September, sekali setahun)
+
+- Kampung beku. Pemain menentang seorang penduduk lelaki dewasa dalam gelanggang tinju (pandangan mata pemain).
+- Butang: Elak, Tumbuk (laju, 3 mata kerosakan, 12 tenaga) dan Kuat (berat, 9 kerosakan, 32 tenaga). Tenaga tumbukan pulih sendiri.
+- Sarung tangan lawan menyala merah sebelum dia menumbuk. Elak pada masa yang tepat: lawan pening seketika dan tumbukan pemain dua kali ganda (kaunter). Tumbukan Kuat ketika lawan bersedia menumbuk menghentikannya.
+- Lawan menahan sebahagian tumbukan, dan bila dipukul bertubi-tubi dia menahan kemudian membalas dengan cepat, jadi menekan Tumbuk berulang-ulang tidak berkesan.
+- 90 saat. Menang dengan KO atau tenaga lebih banyak bila masa tamat. Hadiah menang RM 20,000 dan kegembiraan +3; seri RM 7,000. Setiap kali menang, lawan tahun depan lebih hebat.
+
 ### Malam Otak-Otak (setiap 15 Mac, sekali setahun)
 
 - Kampung beku. Peta kampung sebenar dilukis dalam gelap; hanya kawasan sekitar pemain, lampu rumah dan lampu jalan kelihatan.
@@ -204,6 +212,7 @@ Hadiah utama setiap acara ialah **RM 20,000**:
 - Tangkap Itik: capai sasaran RM 20,000 (tambah RM 30 setiap itik; jika gagal, RM 30 setiap itik sahaja).
 - Tembak Burung: RM 100 setiap burung yang jatuh.
 - Badminton: menang (21 mata dahulu) RM 20,000.
+- Tinju: menang RM 20,000, seri RM 7,000.
 - Masak-Masak: bertahan 1 minit RM 10,000, 1 minit 30 saat RM 15,000, 2 minit RM 30,000.
 
 ## Tanah dan pulau
