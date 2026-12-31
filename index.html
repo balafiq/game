@@ -4261,7 +4261,7 @@ const MINI=[
  {id:'ayam',n:'Sabung Ayam',col:'#c0392b',every:'setiap 28 haribulan',on:i=>dateOf(i).getUTCDate()===28,init:ayamInit,upd:ayamUpd,draw:ayamDraw,
   ctl:`<button class="mbtn sm" data-k="l" aria-label="Kiri">${SVG('M15 5l-7 7 7 7')}Kiri</button><button class="mbtn sm" data-k="r" aria-label="Kanan">${SVG('M9 5l7 7-7 7')}Kanan</button><button class="mbtn up" data-k="j" aria-label="Lompat">${SVG('M5 15l7-7 7 7')}Lompat</button><button class="mbtn dn" data-k="a" aria-label="Patuk">${SVG('M4 12h12M12 7l5 5-5 5')}Patuk</button>`,
   keymap:{ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'a',z:'a',x:'a'},press:ayamPress},
- {id:'belalang',n:'Teka Belalang',col:'#3f7a35',every:'setiap 20 Julai dan 20 September',on:i=>{const d=dateOf(i);return (d.getUTCMonth()===6||d.getUTCMonth()===8)&&d.getUTCDate()===20},init:belInit,upd:belUpd,draw:belDraw,
+ {id:'belalang',n:'Teka Belalang',col:'#3f7a35',every:'setiap 15 Disember',on:i=>{const d=dateOf(i);return d.getUTCMonth()===11&&d.getUTCDate()===15},init:belInit,upd:belUpd,draw:belDraw,
   ctl:`<button class="mbtn sm" data-k="L" aria-label="Tangan kiri">${SVG('M15 5l-7 7 7 7')}Tangan kiri</button><button class="mbtn sm" data-k="R" aria-label="Tangan kanan">${SVG('M9 5l7 7-7 7')}Tangan kanan</button>`,
   keymap:{ArrowLeft:'L',ArrowRight:'R'},press:belPress},
  {id:'merdeka',n:'Hari Merdeka',col:'#1e3a8a',every:'setiap 31 Ogos',on:i=>{const d=dateOf(i);return d.getUTCMonth()===7&&d.getUTCDate()===31},init:merInit,upd:merUpd,draw:merDraw,tap:merTap,

@@ -126,7 +126,7 @@ Ketuk baris permintaan dalam tab Permintaan: kamera bergerak dan mengikut pendud
 
 Notis merah masalah harian boleh dileret ke kiri atau kanan untuk disembunyikan. Selepas itu notis bertukar menjadi butang kecil di penjuru kanan atas, contohnya "! Kebakaran · 0:29", yang terus menunjukkan masa berbaki. Ketuk butang itu untuk buka notis semula. Masalah baharu akan menunjukkan notis penuh semula.
 
-### Teka Belalang (20 Julai dan 20 September)
+### Teka Belalang (setiap 15 Disember, sekali setahun)
 
 - Saudagar misteri menunjukkan belalang dalam satu tangan, menutup kedua-dua tangan, kemudian menukar tangan dengan pantas.
 - Bilangan tukar tangan sebenar sentiasa ganjil (7, 9 atau 11), jadi belalang **sentiasa berakhir di tangan bertentangan** dengan tangan permulaan. Di celah-celahnya ada 3–6 gerakan pura-pura (tangan bergerak ke tengah lalu kembali), dan tangan yang lalu di atas dipilih secara rawak setiap gerakan. Bilangan gerakan tidak ditunjuk.
