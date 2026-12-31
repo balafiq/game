@@ -1347,7 +1347,8 @@ let sickNow=new Set(),wfx=[];
 function edgeSpawn(){const B=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=idx(x,y);if(!opened(i)||S.g[i]==='w'||S.o[i])continue;if(x===0||y===0||x===MW-1||y===MH-1||N4.some(([a,b])=>inMap(x+a,y+b)&&!opened(idx(x+a,y+b))))B.push([x,y])}if(!B.length)return {x:OX+19.5,y:OY+12};const [x,y]=pick(B);return {x:x+.5,y:y+.6}}
 function goalFor(m,ex){let L=m.t==='dog'?foodT():m.t==='rat'?cropT():tilesOf(o=>CAT[o.k].c==='rumah');if(m.t==='mon'&&!L.length)L=bldT();L=L.filter(i=>i!==ex);return L.length?pick(L):null}
 function startEvent(){
- const ids=Object.keys(EV).filter(k=>k!==S.evLast&&EV[k].e());if(!ids.length)return;
+ const elek=(S.staff||[]).some(s=>s.id==='elektrik');
+ const ids=Object.keys(EV).filter(k=>k!==S.evLast&&EV[k].e()&&!(k==='elektrik'&&elek&&Math.random()<.5));if(!ids.length)return;
  const id=pick(ids),D=EV[id],P=pop(),E={id,left:D.t,max:D.t,ents:[]};
  if(id==='anjing'){const n=Math.min(7,3+Math.floor(P/5));for(let k=0;k<n;k++)E.ents.push({t:'dog',...edgeSpawn(),hp:1,g:null,ch:0,ph:Math.random()*6})}
  if(id==='tikus'){const L=cropT(),n=Math.min(6,2+Math.ceil(L.length/2));for(let k=0;k<n;k++){const p=tc(pick(L));E.ents.push({t:'rat',x:p.x+Math.random()-.5,y:p.y+Math.random()-.5,hp:1,g:null,ch:0,ph:0})}}
@@ -2046,7 +2047,7 @@ function staffHtml(){
  const st=S.staff||[],ap=S.apps||[],J=id=>STAFF.find(x=>x.id===id);
  return `<div class="lbl" style="margin-top:14px">Pekerja ${esc(S.me.n)} (${st.length}/${staffMax()})</div>${st.length?st.map(s=>`<div class="row"><div class="t"><b>${esc(s.n)}</b><small>${esc(J(s.id).n)} · ${rm(J(s.id).w)} sehari</small></div><button class="btn alt" data-act="staff:${esc(s.n)}">Berhenti</button></div>`).join(''):`<p class="note" style="margin-top:0">Belum ada pekerja. Penduduk akan memohon kerja, atau tawarkan kerja semasa berbual dengan mereka.</p>`}
  ${ap.length?`<div class="lbl" style="margin-top:10px">Permohonan kerja (${ap.length})</div>${ap.map(a=>`<div class="row"><div class="t"><b>${esc(a.n)}</b><small>Mahu jadi ${esc(J(a.id).n)} · ${rm(J(a.id).w)} sehari</small></div><button class="btn" data-act="app:ok:${esc(a.n)}">Terima</button><button class="btn alt" data-act="app:no:${esc(a.n)}">Tolak</button></div>`).join('')}`:''}
- <p class="note" style="margin-top:4px">Pekerja ladang menuai, penjaga ternakan menjual hasil dan memberi makan, pengawal menghalau anjing dan tikus. Gaji dibayar setiap hari.</p>`;
+ <p class="note" style="margin-top:4px">Pekerja ladang menuai, penjaga ternakan menjual hasil dan memberi makan, pengawal menghalau anjing dan tikus, juruelektrik membaiki pencawang yang rosak (siang atau malam) dan menyelenggara pencawang supaya bekalan elektrik kurang terputus. Gaji dibayar setiap hari.</p>`;
 }
 function meCtlUpd(dt){
  const vx=(meKeys.r?1:0)-(meKeys.l?1:0),vy=(meKeys.d?1:0)-(meKeys.u?1:0),l=Math.hypot(vx,vy);me.mv=l>0;
@@ -2138,8 +2139,8 @@ function pullDraw(){
  if(!kid&&!pull.drag&&pull.t<4){c.globalAlpha=Math.max(0,1-pull.t/4);c.fillStyle='#7a1f2e';c.font='bold 12px Nunito,sans-serif';c.textAlign='center';c.fillText('Seret untuk tarik',150,14);c.globalAlpha=1}
 }
 /* ---------- penduduk bekerja dengan pemain ---------- */
-const STAFF=[{id:'tuai',n:'Pekerja ladang',job:'tuai',w:25},{id:'ternak',n:'Penjaga ternakan',job:'ternak',w:30},{id:'kawal',n:'Pengawal kampung',job:'perosak',w:35}];
-const jobOpen=j=>!!S.me&&S.me.made&&meLv()>=JOBS.find(x=>x.id===j.job).lv;
+const STAFF=[{id:'tuai',n:'Pekerja ladang',job:'tuai',w:25},{id:'ternak',n:'Penjaga ternakan',job:'ternak',w:30},{id:'kawal',n:'Pengawal kampung',job:'perosak',w:35},{id:'elektrik',n:'Juruelektrik',job:'baiki',w:40,lv:3}];
+const jobOpen=j=>!!S.me&&S.me.made&&meLv()>=(j.lv??JOBS.find(x=>x.id===j.job).lv);
 const staffMax=()=>Math.min(6,1+Math.floor(meLv()/2));
 function hire(nm,id){S.staff=S.staff||[];S.apps=(S.apps||[]).filter(a=>a.n!==nm);if(S.staff.some(s=>s.n===nm))return;const j=STAFF.find(x=>x.id===id);S.staff.push({n:nm,id,d:S.day});relAdd(nm,5);announce('kerja',`Pekerja baharu: ${nm}`,`${nm} kini bekerja dengan ${S.me.n} sebagai ${j.n} (${rm(j.w)} sehari).`);save()}
 function staffDay(){
@@ -2148,12 +2149,16 @@ function staffDay(){
  const open=STAFF.filter(jobOpen);
  if(open.length&&S.staff.length+S.apps.length<staffMax()&&Math.random()<.3){
   const busy=new Set([...S.staff,...S.apps].map(x=>x.n)),cand=S.res.filter(r=>(r.age??20)>=18&&(r.age??20)<=60&&r.role!=='ketua kampung'&&!busy.has(r.n)&&relOfN(r.n)>-15);
-  if(cand.length){const r=pick(cand),wantT=open.filter(j=>j.id!=='tuai'||tilesOf(o=>!!o.crop).length).filter(j=>j.id!=='ternak'||tilesOf(o=>CAT[o.k].c==='ternak').length),j=pick(wantT.length?wantT:open);
+  if(cand.length){const r=pick(cand),wantT=open.filter(j=>j.id!=='tuai'||tilesOf(o=>!!o.crop).length).filter(j=>j.id!=='ternak'||tilesOf(o=>CAT[o.k].c==='ternak').length).filter(j=>j.id!=='elektrik'||cnt('pencawang')>0),j=pick(wantT.length?wantT:open);
    S.apps.push({n:r.n,id:j.id,d:S.day});announce('kerja',`Permohonan kerja: ${r.n}`,`${r.n} mahu bekerja dengan ${S.me.n} sebagai ${j.n} (${rm(j.w)} sehari). Buka Pekerja untuk terima atau tolak.`)}}
 }
 let staffHr=-1;
 function staffTick(){
- const hr=Math.floor(S.time*24);if(hr===staffHr)return;staffHr=hr;if(hr<7||hr>18||!(S.staff||[]).length)return;
+ const hr=Math.floor(S.time*24);if(hr===staffHr)return;staffHr=hr;if(!(S.staff||[]).length)return;
+ /* juruelektrik datang bila-bila masa bekalan elektrik terputus */
+ const sp=S.ev&&S.ev.ents.find(m=>m.t==='spark'&&m.hp>0),ju=S.staff.find(s=>s.id==='elektrik');
+ if(sp&&ju){noXP=true;try{for(let k=0;k<3&&sp.hp>0;k++)hitEnt(sp)}finally{noXP=false}const x=sp.i%MW,y=(sp.i/MW)|0;floatAt(x,y,ju.n+' membaiki','#ffe27a')}
+ if(hr<7||hr>18)return;
  noXP=true;try{
  for(const s of S.staff){const nm=s.n;
   if(s.id==='tuai'){const L=tilesOf(o=>!!o.crop&&o.age>=CROPS[o.crop].d);if(L.length){const i=pick(L);harvest(i);floatAt(i%MW,(i/MW)|0,nm+' menuai','#d6f5c8')}}
