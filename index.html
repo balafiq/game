@@ -1051,7 +1051,7 @@ function buildNPCs(){hops=[];
  npcs=S.res.map((r,k)=>{const n=old.get(r.n);if(n){n.r=r;return n}return {r,L:lookFor(r,k),x:0,y:0,path:[],wait:hs(k)*3,ph:0,inside:true,mode:'walk',o:(hs(k*3)-.5)*.32,dir:1}});
 }
 function goOut(n){
- if(dateOf(S.day).getUTCDate()===7&&(S.time>.78||S.time<.26)){n.wait=15;return}
+ {const d=dateOf(S.day);if(d.getUTCMonth()===2&&d.getUTCDate()===15&&(S.time>.78||S.time<.26)){n.wait=15;return}}
  if((n.r.age??20)<3){n.wait=20;return}
  const v=n.r.veh;
  if(v==='bot'&&Math.random()<.6){const js=tilesOf(o=>o.k==='jeti').map(launch).filter(i=>i>=0);if(js.length){const s=pick(js),R=bfs(s,i=>S.g[i]==='w'),g=pick(R.out);n.mode='boat';n.start=s;n.back=true;n.home=false;n.x=s%MW+.5;n.y=((s/MW)|0)+.6;n.path=trace(R.prev,g).slice(1);n.inside=false;return}}
@@ -3181,7 +3181,7 @@ function kcResult(){
  kPanel(`<div class="mh" style="background:${pl===0?'#c48c14':'#2f7d9a'}"><img src="${kcThumb()}" alt=""><h2>${pl===0?'Johan!':`Tempat ke-${pl+1}`}</h2></div><div class="mb">
  <p>Kucing anda menangkap ${m.caught} daripada ${KC_N} frisbee dan mengumpul ${m.score} mata.</p>
  ${R.map((r,i)=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee;${r.me?'font-weight:800':''}"><span>${i+1}. ${esc(r.n)}${r.me?' (anda)':''}</span><span>${r.sc} mata</span></div>`).join('')}
- <p style="margin-top:8px">${m.pz?`Hadiah: ${rm(m.pz)}.`:'Tiada hadiah kali ini. Cuba lagi bulan depan!'}${pl===0?' Bulan depan lawan akan lebih hebat.':''}</p>
+ <p style="margin-top:8px">${m.pz?`Hadiah: ${rm(m.pz)}.`:'Tiada hadiah kali ini. Cuba lagi tahun depan!'}${pl===0?' Tahun depan lawan akan lebih hebat.':''}</p>
  <button class="btn" style="width:100%;margin-top:6px" data-mini="end">Teruskan</button></div>`);
 }
 function kcCat(x,y,s,o){
@@ -3477,7 +3477,7 @@ function itResult(){
  kPanel(`<div class="mh" style="background:${m.win?'#c48c14':'#7a1f2e'}"><img src="${itThumb()}" alt=""><h2>${m.win?'Syabas! Itik selamat':'Ramai itik terlepas'}</h2></div><div class="mb">
  <p>${m.win?`Anda menangkap <b>${m.got} itik</b> (sasaran ${itGoal()-1+(m.win?0:1)}). Pak Mat sangat berterima kasih!`:`Anda menangkap <b>${m.got} itik</b> daripada sasaran ${itGoal()}. ${m.lost} itik terlepas ke sungai.`}</p>
  ${m.pen?`<p class="note">Anda dipatuk angsa ${m.pen} kali.</p>`:''}
- <p>Hadiah: ${rm(m.pz)}${m.win?` (termasuk bonus ${rm(IT_BONUS)}) dan kegembiraan +3. Bulan depan itik lebih lincah!`:m.pz?' (bayaran untuk itik yang ditangkap).':'. Tiada hadiah kali ini.'}</p>
+ <p>Hadiah: ${rm(m.pz)}${m.win?` (termasuk bonus ${rm(IT_BONUS)}) dan kegembiraan +3. Tahun depan itik lebih lincah!`:m.pz?' (bayaran untuk itik yang ditangkap).':'. Tiada hadiah kali ini.'}</p>
  <button class="btn" style="width:100%;margin-top:6px" data-mini="end">Teruskan</button></div>`);
 }
 function itDuck(x,y,s,d,ph){
@@ -3558,7 +3558,7 @@ function zbInit(){
  for(const i of zc){if(zs.length>=5+lv)break;if(zs.some(z=>Math.abs(z.x-(i%MW+.5))+Math.abs(z.y-((i/MW|0)+.6))<4))continue;zs.push(zbNew(i,lv))}
  Object.assign(mini,{blk,st,gl,obs,zs,Dg,lv,p:{x:st%MW+.5,y:(st/MW|0)+.6,dir:1,ph:0,mv:false},hp:ZB_HP,inv:0,D:null,dT:0,spT:9,joy:null,msg:null,msgT:0,flash:0,cam:null,dist0:Dg[st]});
  kPanel(`<div class="mh" style="background:#2b1d3a"><img src="${zbThumb()}" alt=""><h2>Malam Otak-Otak</h2></div><div class="mb">
- <p>Malam 7 haribulan, kampung gelap gelita. Semua penduduk berkurung dalam rumah kerana zombi "otak-otak" berkeliaran sambil merintih <i>"Otaaak..."</i>. ${esc(S.me&&S.me.made?S.me.n:'Anda')} terperangkap di satu hujung kampung dan mesti lari ke hujung yang satu lagi sebelum pagi.</p>
+ <p>Malam 15 Mac, kampung gelap gelita. Semua penduduk berkurung dalam rumah kerana zombi "otak-otak" berkeliaran sambil merintih <i>"Otaaak..."</i>. ${esc(S.me&&S.me.made?S.me.n:'Anda')} terperangkap di satu hujung kampung dan mesti lari ke hujung yang satu lagi sebelum pagi.</p>
  <div class="eff"><b>Tekan butang anak panah</b> atau <b>seret jari di skrin</b> untuk lari. Ikut cahaya hijau <b>KELUAR</b>.<br>Elak <b>zombi</b> (mata merah menyala) dan halangan: tong, kayu tumbang, sampah dan kereta rosak. Zombi lebih perlahan daripada anda, tapi mereka mengepung.<br>${ZB_HP} nyawa, ${ZB_T} saat.</div>
  <p style="margin-top:10px">Hadiah: ${rm(ZB_PZ)} dan kegembiraan +4.</p>
  <button class="btn" style="width:100%" data-mini="go">Mula lari</button></div>`);
@@ -3597,7 +3597,7 @@ function zbMsg(t,col){mini.msg={t,col};mini.msgT=1.4}
 function zbResult(){
  const m=mini;if(!m||m.shown)return;m.shown=1;m.pz=m.win?ZB_PZ:0;m.joy=m.win?4:0;m.joyX=null;if(m.win)S.zbLv=(S.zbLv||0)+1;
  kPanel(`<div class="mh" style="background:${m.win?'#c48c14':'#2b1d3a'}"><img src="${zbThumb()}" alt=""><h2>${m.win?'Selamat sampai!':m.hp<=0?'Ditangkap zombi!':'Pagi menjelang'}</h2></div><div class="mb">
- <p>${m.win?`Anda sampai ke hujung kampung dalam ${m.endT.toFixed(1)} saat dengan ${m.hp} nyawa berbaki. Bila matahari terbit, zombi otak-otak hilang entah ke mana, dan penduduk keluar bersorak.`:m.hp<=0?`Zombi otak-otak mengepung anda! Nasib baik penduduk menyalakan pelita dan menghalau mereka. Cuba lagi bulan depan.`:`Matahari terbit sebelum anda sampai ke hujung kampung. Zombi hilang, tetapi tiada hadiah kali ini.`}</p>
+ <p>${m.win?`Anda sampai ke hujung kampung dalam ${m.endT.toFixed(1)} saat dengan ${m.hp} nyawa berbaki. Bila matahari terbit, zombi otak-otak hilang entah ke mana, dan penduduk keluar bersorak.`:m.hp<=0?`Zombi otak-otak mengepung anda! Nasib baik penduduk menyalakan pelita dan menghalau mereka. Cuba lagi tahun depan.`:`Matahari terbit sebelum anda sampai ke hujung kampung. Zombi hilang, tetapi tiada hadiah kali ini.`}</p>
  <p>${m.win?`Hadiah: ${rm(ZB_PZ)} dan kegembiraan +4. Bulan depan zombi lebih ramai!`:'Tiada hadiah kali ini.'}</p>
  <button class="btn" style="width:100%;margin-top:6px" data-mini="end">Teruskan</button></div>`);
 }
@@ -3684,7 +3684,7 @@ function dpadBind(el,get){
 $('pad').innerHTML=DPAD;dpadBind($('pad').firstChild,()=>meCtl?meKeys:null);
 const MINI=[
  {id:'masak',n:'Masak-Masak',col:'#c0562b',every:'setiap 15 April',on:i=>{const d=dateOf(i);return d.getUTCMonth()===3&&d.getUTCDate()===15},init:msInit,upd:msUpd,draw:msDraw,tap:msTap,ctl:'',keymap:{},press:()=>{}},
- {id:'kuda',n:'Hari Kuda',col:'#8a5a2b',every:'setiap 15 haribulan (kecuali 15 April)',on:i=>dateOf(i).getUTCDate()===15,init:kudaInit,upd:kUpd,draw:kDraw,
+ {id:'kuda',n:'Hari Kuda',col:'#8a5a2b',every:'setiap 15 Januari',on:i=>{const d=dateOf(i);return d.getUTCMonth()===0&&d.getUTCDate()===15},init:kudaInit,upd:kUpd,draw:kDraw,
   ctl:`<button class="mbtn dn" data-k="dn" aria-label="Perlahan">${SVG('M5 9l7 7 7-7')}Perlahan</button><button class="mbtn up" data-k="up" aria-label="Laju">${SVG('M5 15l7-7 7 7')}Laju</button>`,
   keymap:{ArrowUp:'up',ArrowRight:'up',ArrowDown:'dn',ArrowLeft:'dn'},
   press:k=>{const dl=k==='up'?1:-1;kSpeed(dl);clearInterval(mHold);mHold=setInterval(()=>kSpeed(dl),170)},release:()=>{clearInterval(mHold);mHold=null}},
@@ -3697,11 +3697,11 @@ const MINI=[
  {id:'merdeka',n:'Hari Merdeka',col:'#1e3a8a',every:'setiap 31 Ogos',on:i=>{const d=dateOf(i);return d.getUTCMonth()===7&&d.getUTCDate()===31},init:merInit,upd:merUpd,draw:merDraw,tap:merTap,
   ctl:`<button class="mbtn" data-k="R" aria-label="Isi peluru">${SVG('M4 12a8 8 0 1 0 3-6.2M4 4v4h4')}Isi peluru</button>`,
   keymap:{r:'R',' ':'R'},press:merPress},
- {id:'zombi',n:'Malam Otak-Otak',col:'#2b1d3a',every:'setiap 7 haribulan',on:i=>dateOf(i).getUTCDate()===7,init:zbInit,upd:zbUpd,draw:zbDraw,
+ {id:'zombi',n:'Malam Otak-Otak',col:'#2b1d3a',every:'setiap 15 Mac',on:i=>{const d=dateOf(i);return d.getUTCMonth()===2&&d.getUTCDate()===15},init:zbInit,upd:zbUpd,draw:zbDraw,
   ctl:DPAD,
   keymap:{ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',a:'l',d:'r',w:'u',s:'d'},press:()=>{}},
- {id:'itik',n:'Tangkap Itik',col:'#3a7d2c',every:'setiap 8 haribulan',on:i=>dateOf(i).getUTCDate()===8,init:itInit,upd:itUpd,draw:itDraw,tap:itTap,ctl:'',keymap:{},press:()=>{}},
- {id:'kucing',n:'Kucing Frisbee',col:'#2f7d9a',every:'setiap 1 haribulan',on:i=>dateOf(i).getUTCDate()===1,init:kcInit,upd:kcUpd,draw:kcDraw,
+ {id:'itik',n:'Tangkap Itik',col:'#3a7d2c',every:'setiap 15 Februari',on:i=>{const d=dateOf(i);return d.getUTCMonth()===1&&d.getUTCDate()===15},init:itInit,upd:itUpd,draw:itDraw,tap:itTap,ctl:'',keymap:{},press:()=>{}},
+ {id:'kucing',n:'Kucing Frisbee',col:'#2f7d9a',every:'setiap 15 Jun',on:i=>{const d=dateOf(i);return d.getUTCMonth()===5&&d.getUTCDate()===15},init:kcInit,upd:kcUpd,draw:kcDraw,
   ctl:`<button class="mbtn sm" data-k="l" aria-label="Kiri">${SVG('M15 5l-7 7 7 7')}Kiri</button><button class="mbtn sm" data-k="r" aria-label="Kanan">${SVG('M9 5l7 7-7 7')}Kanan</button><button class="mbtn up" data-k="j" aria-label="Lompat">${SVG('M5 15l7-7 7 7')}Lompat</button>`,
   keymap:{ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'j'},press:kcPress},
  {id:'cukai',n:'Cukai Tanah',col:'#37474f',every:'setiap 20 Disember',on:i=>{const d=dateOf(i);return d.getUTCMonth()===11&&d.getUTCDate()===20},init:cukaiInit,upd:cukaiUpd,draw:cukaiDraw,ctl:'',keymap:{}}

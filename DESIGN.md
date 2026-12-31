@@ -80,7 +80,7 @@ Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **
 
 - Game tidak boleh berjalan di pelayan, jadi bila dibuka semula game mengira masa yang berlalu sejak simpanan terakhir dan menjalankan hari-hari itu dengan pantas (1 hari = 45 saat masa sebenar, kelajuan 1×).
 - Pendapatan, sewa, pelancong, penduduk pindah, perkahwinan, kelahiran dan kematian berlaku seperti biasa. Masalah harian dan acara mini tidak berlaku semasa ditutup.
-- Kampung berhenti pada hari acara permainan seterusnya (contohnya 1 haribulan, Hari Kuda) kerana acara mesti diselesaikan dahulu. Jika sudah ada acara tertunda, kampung tidak bergerak.
+- Kampung berhenti pada hari acara permainan seterusnya (contohnya 15 Januari, Hari Kuda) kerana acara mesti diselesaikan dahulu. Jika sudah ada acara tertunda, kampung tidak bergerak.
 - Lembaran "Selamat kembali!" menunjukkan tempoh, hari berlalu, pendapatan bersih, penduduk pindah masuk/keluar, perkahwinan, kelahiran dan kematian.
 
 ## Hiasan rumah
@@ -143,14 +143,14 @@ Notis merah masalah harian boleh dileret ke kiri atau kanan untuk disembunyikan.
 - 6 butir peluru; butang **Isi peluru** mengambil kira-kira 1 saat.
 - Matlamat: 20 pengganas menyerah dalam 60 saat. Menang: RM 1,957 dan kegembiraan +5, dengan bunga api.
 
-### Kucing Frisbee (1 haribulan setiap bulan)
+### Kucing Frisbee (setiap 15 Jun, sekali setahun)
 
 - Pertandingan kucing tangkap frisbee. Pelontar di kiri melontar 10 frisbee ke arah rawak di padang; lontaran makin laju dan bergoyang ditiup angin.
 - Pemain gerakkan kucing dengan **Kiri**/**Kanan** dan **Lompat**. Tangkap di udara: 3 mata; tangkap di tanah: 1 mata.
 - Lawan: Oyen, Tompok dan Belang dengan markah tetap (lebih tinggi setiap kali pemain menjadi johan, sehingga 3 tahap).
 - Hadiah: RM 500 / RM 250 / RM 100 untuk tempat pertama hingga ketiga; kegembiraan +3 untuk johan.
 
-### Tangkap Itik (setiap 8 haribulan)
+### Tangkap Itik (setiap 15 Februari, sekali setahun)
 
 - Kampung beku. Itik Pak Mat terlepas dari reban ke padang; ketuk itik untuk menangkapnya dengan tangguk. Itik yang terkejut lari; itik yang sampai ke sungai (kanan) terlepas.
 - Itik emas: laju, bernilai 3. Angsa (putih, leher panjang): jangan ketuk, -3 saat.
@@ -166,18 +166,17 @@ Notis merah masalah harian boleh dileret ke kiri atau kanan untuk disembunyikan.
 - Mata bermula 30 (paling banyak 50). Hidangan betul +5 (+2 jika cepat). Salah beri −10. Pelanggan tunggu terlalu lama −10. Mata habis, gerai ditutup.
 - Intensiti meningkat: kerusi pelanggan 2 → 3 (20 s) → 4 (60 s); pelanggan datang setiap 6 s hingga 2.2 s; kesabaran 24 s hingga 10 s.
 - Paling lama 2 minit. Hadiah ikut masa bertahan: 1 minit RM 10,000, 1 minit 30 saat RM 15,000, 2 minit RM 30,000 (dan kegembiraan +3).
-- Hari Kuda tidak diadakan pada 15 April kerana hari itu diganti dengan Masak-Masak.
 
-### Malam Otak-Otak (setiap 7 haribulan)
+### Malam Otak-Otak (setiap 15 Mac, sekali setahun)
 
 - Kampung beku. Peta kampung sebenar dilukis dalam gelap; hanya kawasan sekitar pemain, lampu rumah dan lampu jalan kelihatan.
-- Penduduk tidak keluar rumah pada malam 7 haribulan (dan awal pagi hari itu).
+- Penduduk tidak keluar rumah pada malam 15 Mac (dan awal pagi hari itu).
 - Pemain bermula di satu hujung kampung dan mesti lari ke pintu KELUAR (cahaya hijau) di hujung paling jauh. Anak panah di tepi skrin menunjuk arah pintu keluar bila ia di luar skrin.
 - Kawalan: 4 butang arah (atau anak panah papan kekunci), atau seret jari di skrin.
 - Halangan: tong, kayu tumbang, sampah dan kereta rosak, sebahagiannya tepat di laluan terpendek. Bangunan, air dan tanah yang belum dibeli juga menghalang; jambatan boleh dilalui.
 - Zombi "otak-otak" (mata merah, merintih "Otaaak...") mengejar bila dekat, lebih perlahan daripada pemain. Zombi baru bangkit dari tanah dari semasa ke semasa.
 - 3 nyawa, 90 saat. Digigit: nyawa -1 dan kebal seketika.
-- Menang: RM 20,000 dan kegembiraan +4. Setiap kali menang, bulan depan lebih banyak zombi dan halangan.
+- Menang: RM 20,000 dan kegembiraan +4. Setiap kali menang, tahun depan lebih banyak zombi dan halangan.
 
 ## Hadiah acara permainan
 
@@ -218,7 +217,7 @@ Peta kini 36 × 40 petak. Kampung asal (20 × 24) berada di tengah, dikelilingi 
 
 Pada hari acara, seluruh kampung berhenti: masa, penduduk, kenderaan, pelancong, masalah harian dan watak pemain semuanya beku. Satu permainan kecil muncul dan mesti diselesaikan sebelum permainan kampung boleh diteruskan. Kalau game ditutup ketika acara, acara akan muncul semula bila dibuka. Acara ditanda dalam Kalendar (bahagian "Acara permainan"), dengan butang Langkau.
 
-### Hari Kuda (setiap 15 haribulan)
+### Hari Kuda (setiap 15 Januari, sekali setahun)
 
 - Lumba kuda 600 m menentang tiga kuda: Kilat (laju di awal, kemudian letih), Bayu (sekata) dan Mawar (memecut di hujung).
 - Butang **Laju** dan **Perlahan** (atau anak panah papan kekunci) menukar kelajuan sasaran antara 6 dan 20 m/s. Tekan lama untuk ubah berterusan.
