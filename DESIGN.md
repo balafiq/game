@@ -104,12 +104,13 @@ Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **
 - Membesar (setiap 1 Januari): bayi (0-2) tinggal di rumah; kanak-kanak (3-6) dan pelajar (7-20) dilukis lebih kecil sehingga 12 tahun; umur 21 mula bekerja. Kanak-kanak tidak membuat permintaan atau membeli kenderaan.
 - Pengumuman "Berita kampung" muncul di atas peta untuk perkahwinan, kelahiran, kematian dan anak mula bekerja (leret ke kiri atau kanan untuk tutup dan terus ke berita seterusnya, atau ketuk; leretan pendek kembali ke tempat asal; kad menunjukkan berapa berita lagi menunggu; menunggu jika lembaran sedang dibuka). Senarai berita terkini juga dalam papan Penduduk.
 
-## Watak naik kapal terbang
+## Watak naik kapal terbang dan feri
 
 - Semasa mengawal watak (Kawal), berjalan ke sebelah Lapangan Terbang atau Lapangan Terbang Kecil: butang biru "Naik kapal terbang" muncul.
 - Ketuk untuk memilih destinasi: semua lapangan terbang lain, dengan nama tanah atau pulau dan jaraknya. Percuma.
 - Kapal terbang berlepas dengan nama watak di atasnya, kamera mengikut, kemudian watak mendarat di sebelah lapangan terbang destinasi dan boleh terus dikawal. Anak panah disembunyikan semasa terbang.
 - Jika tiada lapangan terbang lain, papan itu menerangkan untuk membinanya dahulu. Tekan Auto atau acara permainan bermula semasa terbang: watak terus mendarat.
+- Feri: berjalan ke sebelah Jeti, butang "Naik feri" muncul. Pilih jeti lain yang boleh dituju melalui air (percuma). Watak menaiki bot mengikut laluan air; jika sungai kampung dan laut pulau tidak bersambung, bot keluar ikut tepi peta dan masuk semula di laut sebelah sana, kemudian watak turun di jeti destinasi.
 
 ## Permintaan penduduk: terus ke NPC
 

@@ -1181,7 +1181,7 @@ function draw(){
  for(const u of svc)L.push([u.y+.01,2,u]);
  for(const n of tours)if(!n.inside)L.push([n.y,3,n]);
  for(const b of tboats)L.push([b.y,4,b]);
- if(me&&S.me&&S.me.made&&!meFly)L.push([me.y,5,me]);
+ if(me&&S.me&&S.me.made&&!meFly&&!meBoat)L.push([me.y,5,me]);
  L.sort((a,b)=>a[0]-b[0]);
  for(const it of L){
   if(it[1]===2){drawUnit(it[2]);continue}
@@ -1199,6 +1199,7 @@ function draw(){
  if(S.ev)drawEv();
  for(const p of planes)plane(p);
  for(const f of hops)plane(f);
+ if(meBoat){const b=meBoat;vehicle('bot',b.x*T,b.y*T+T*.12,T*1.2,b.dir,null,b.ph,true,false);meDraw(b.x*T,b.y*T,T*.8,0,false);c.fillStyle='#fff';c.font=`800 ${Math.round(T*.28)}px Nunito,sans-serif`;c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.55)';c.strokeText(S.me.n,b.x*T,b.y*T-T*.85);c.fillText(S.me.n,b.x*T,b.y*T-T*.85)}
  if(meFly){plane(meFly);c.fillStyle='#fff';c.font=`800 ${Math.round(T*.28)}px Nunito,sans-serif`;c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.55)';const lx=meFly.x*T,ly=meFly.y*T-meFly.h*T-T*.45;c.strokeText(S.me.n,lx,ly);c.fillText(S.me.n,lx,ly)}
  if(tool&&tool.k==='alih'&&tool.pick!=null){const px=tool.pick%MW*T,py=((tool.pick/MW)|0)*T;c.strokeStyle='#f4b73b';c.lineWidth=3;c.setLineDash([6,4]);c.lineDashOffset=-env.t*20;c.strokeRect(px+2,py+2,T-4,T-4);c.setLineDash([])}
  /* penunjuk */
@@ -2063,7 +2064,7 @@ function setCtl(on){
  else toast(S.me.n+' kembali bekerja sendiri.');
 }
 function ctlUI(){const b=$('ctlBtn'),on=meCtl;b.classList.toggle('show',!!(S.me&&S.me.made));b.classList.toggle('on',on);b.innerHTML=on?`${SVG('M12 3v4M12 17v4M3 12h4M17 12h4M12 12h.01')}Auto`:`${SVG('M6 9h12a3 3 0 013 3v2a3 3 0 01-5 2l-1-1H9l-1 1a3 3 0 01-5-2v-2a3 3 0 013-3zM8 11v3M6.5 12.5h3')}Kawal`;
- meKeys={};$('pad').classList.toggle('on',on);if(!on){if(meFly)meLand();$('flyBtn').classList.remove('on');flyNear=-1;exitRoom();$('talkBtn').classList.remove('on');$('enterBtn').classList.remove('on');talkNear=null;enterNear=-1}}
+ meKeys={};$('pad').classList.toggle('on',on);if(!on){if(meFly)meLand();if(meBoat)meDock();$('flyBtn').classList.remove('on');flyNear=-1;exitRoom();$('talkBtn').classList.remove('on');$('enterBtn').classList.remove('on');talkNear=null;enterNear=-1}}
 function staffHtml(){
  const st=S.staff||[],ap=S.apps||[],J=id=>STAFF.find(x=>x.id===id);
  return `<div class="lbl" style="margin-top:14px">Pekerja ${esc(S.me.n)} (${st.length}/${staffMax()})</div>${st.length?st.map(s=>`<div class="row"><div class="t"><b>${esc(s.n)}</b><small>${esc(J(s.id).n)} · ${rm(J(s.id).w)} sehari</small></div><button class="btn alt" data-act="staff:${esc(s.n)}">Berhenti</button></div>`).join(''):`<p class="note" style="margin-top:0">Belum ada pekerja. Penduduk akan memohon kerja, atau tawarkan kerja semasa berbual dengan mereka.</p>`}
@@ -2073,20 +2074,45 @@ function staffHtml(){
 function meCtlUpd(dt){
  if(room){roomUpd(dt);return}
  if(meFly){meFlyUpd(dt);return}
+ if(meBoat){meBoatUpd(dt);return}
  const vx=(meKeys.r?1:0)-(meKeys.l?1:0),vy=(meKeys.d?1:0)-(meKeys.u?1:0),l=Math.hypot(vx,vy);me.mv=l>0;
  if(l){const sp=2.4*meSpeed()*dt,nx=me.x+vx/l*sp,ny=me.y+vy/l*sp;if(meFree(nx,me.y))me.x=nx;if(meFree(me.x,ny))me.y=ny;if(vx)me.dir=vx>0?1:-1;me.ph+=dt*12}
  const zw=VW/cam.z,zh=VH/cam.z,tx=me.x*T-zw/2,ty=me.y*T-zh/2;cam.x+=(tx-cam.x)*Math.min(1,dt*6);cam.y+=(ty-cam.y)*Math.min(1,dt*6);
  talkT-=dt;if(talkT<=0){talkT=.2;let b=null,bd=1.5;for(const n of npcs){if(n.inside||n.flying||n.mode==='veh'||n.mode==='boat')continue;const d=Math.hypot(n.x-me.x,(n.y-me.y)*1.2);if(d<bd){bd=d;b=n}}
   talkNear=b;const tb=$('talkBtn');tb.classList.toggle('on',!!b);if(b)tb.innerHTML=`${SVG('M4 5h16v11H9l-5 4z')}Bual dengan ${esc(b.r.n)}`;
-  flyNear=airNear();const fb=$('flyBtn');fb.classList.toggle('on',flyNear>=0);if(flyNear>=0)fb.innerHTML=`${SVG('M2 16l20-6-20-6 3 6zM5 10h9')}Naik kapal terbang`;
+  flyNear=airNear();const fb=$('flyBtn');fb.classList.toggle('on',flyNear>=0);if(flyNear>=0)fb.innerHTML=S.o[flyNear].k==='jeti'?`${SVG('M3 15h18l-3 5H6zM12 4v11M12 5l6 7h-6')}Naik feri`:`${SVG('M2 16l20-6-20-6 3 6zM5 10h9')}Naik kapal terbang`;
   enterNear=houseNear();const eb=$('enterBtn');eb.classList.toggle('on',enterNear>=0);if(enterNear>=0){const w=ownerOf(enterNear);eb.innerHTML=`${SVG('M3 11l9-7 9 7v9H3zM9.5 20v-6h5v6')}Masuk ${w?'rumah '+esc(w.n):esc(CAT[S.o[enterNear].k].n)}`}}
 }
 /* ---------- watak naik kapal terbang ---------- */
-let meFly=null,flyNear=-1;
+let meFly=null,meBoat=null,flyNear=-1;
 function landName(i){const x=i%MW,y=(i/MW)|0,L=LANDS.find(L=>x>=L.x0&&x<=L.x1&&y>=L.y0&&y<=L.y1);return L?L.n:S.name||'Kampung'}
-function airNear(){let b=-1,bd=1.35;for(const i of tilesOf(o=>AIRK.includes(o.k))){const d=Math.hypot(i%MW+.5-me.x,((i/MW)|0)+.5-me.y);if(d<bd){bd=d;b=i}}return b}
+function airNear(){let b=-1,bd=1.35;for(const i of tilesOf(o=>AIRK.includes(o.k)||o.k==='jeti')){const d=Math.hypot(i%MW+.5-me.x,((i/MW)|0)+.5-me.y);if(d<bd){bd=d;b=i}}return b}
+function ferrySheet(){
+ const A=flyNear,J=jetties(),a=J.find(j=>j.i===A);
+ if(!a){sheet('Naik feri',`<p class="note" style="margin-top:0">Jeti ini belum boleh digunakan. Jeti mesti bersebelahan air dan jalan.</p>`,'fly');return}
+ const D=J.filter(j=>j.i!==A&&seaLink(a,j));
+ sheet('Naik feri',`<p class="note" style="margin-top:0">${esc(S.me.n)} berada di Jeti, ${esc(landName(A))}. Pilih destinasi.</p>
+ ${D.length?D.map(j=>`<div class="row"><div class="t"><b>${esc(landName(j.i))}</b><small>Jeti · ${Math.round(Math.hypot(j.i%MW-A%MW,((j.i/MW)|0)-((A/MW)|0)))*10} km</small></div><button class="btn" data-act="meferry:${j.i}">Belayar</button></div>`).join(''):`<p class="note">Tiada jeti lain yang boleh dituju melalui air. Bina Jeti di tepi air di tanah atau pulau lain dahulu (Bina → Kemudahan).</p>`}`,'fly');
+}
+function meSail(Bi){
+ const J=jetties(),a=J.find(j=>j.i===flyNear),b=J.find(j=>j.i===Bi);if(!a||!b)return;const r=seaRoute(a.w,b.w);if(!r)return;closeSheet();
+ const P=t=>({x:t%MW+.5,y:((t/MW)|0)+.5}),segs=[[a.w,...r.p1].map(P)];if(r.e2!=null)segs.push([r.e2,...r.p2].map(P));
+ segs[segs.length-1].push(P(b.w));
+ meBoat={segs,si:0,k:0,x:segs[0][0].x,y:segs[0][0].y,dir:1,ph:0,B:Bi};meKeys={};
+ $('flyBtn').classList.remove('on');$('talkBtn').classList.remove('on');$('enterBtn').classList.remove('on');$('pad').classList.remove('on');talkNear=null;enterNear=-1;flyNear=-1;
+ floats.push({x:meBoat.x*T,y:meBoat.y*T-T*.8,txt:'Naik feri',col:'#bfe3ff',l:1.4});toast(`${S.me.n} belayar ke ${landName(Bi)}.`);
+}
+function meBoatUpd(dt){
+ const b=meBoat;b.ph+=dt*10;let mv=dt*3.2;
+ while(mv>0&&meBoat){const seg=b.segs[b.si],t=seg[b.k+1];
+  if(!t){if(b.si+1<b.segs.length){b.si++;b.k=0;b.x=b.segs[b.si][0].x;b.y=b.segs[b.si][0].y;floats.push({x:b.x*T,y:b.y*T-T*.8,txt:'Dari laut lepas',col:'#bfe3ff',l:1.2});continue}meDock();return}
+  const dx=t.x-b.x,dy=t.y-b.y,d=Math.hypot(dx,dy);if(Math.abs(dx)>.01)b.dir=dx>0?1:-1;
+  if(d<=mv){b.x=t.x;b.y=t.y;b.k++;mv-=d}else{b.x+=dx/d*mv;b.y+=dy/d*mv;mv=0}}
+ const zw=VW/cam.z,zh=VH/cam.z;cam.x+=(b.x*T-zw/2-cam.x)*Math.min(1,dt*5);cam.y+=(b.y*T-zh/2-cam.y)*Math.min(1,dt*5);
+}
+function meDock(){const b=meBoat;if(!b)return;meBoat=null;meArrive(b.B,b.x,b.y,'Turun feri')}
 function flySheet(){
- const A=flyNear;if(A<0)return;const D=tilesOf(o=>AIRK.includes(o.k)).filter(i=>i!==A);
+ const A=flyNear;if(A<0)return;if(S.o[A].k==='jeti')return ferrySheet();const D=tilesOf(o=>AIRK.includes(o.k)).filter(i=>i!==A);
  sheet('Naik kapal terbang',`<p class="note" style="margin-top:0">${esc(S.me.n)} berada di ${esc(CAT[S.o[A].k].n)}, ${esc(landName(A))}. Pilih destinasi.</p>
  ${D.length?D.map(i=>`<div class="row"><div class="t"><b>${esc(landName(i))}</b><small>${esc(CAT[S.o[i].k].n)} · ${Math.round(Math.hypot(i%MW-A%MW,((i/MW)|0)-((A/MW)|0)))*10} km</small></div><button class="btn" data-act="mefly:${i}">Terbang</button></div>`).join(''):`<p class="note">Tiada lapangan terbang lain untuk dituju. Bina Lapangan Terbang atau Lapangan Terbang Kecil di tanah atau pulau lain dahulu (Bina → Kemudahan).</p>`}`,'fly');
 }
@@ -2103,14 +2129,15 @@ function meFlyUpd(dt){
  const zw=VW/cam.z,zh=VH/cam.z;cam.x+=(f.x*T-zw/2-cam.x)*Math.min(1,dt*5);cam.y+=((f.y-f.h)*T-zh/2-cam.y)*Math.min(1,dt*5);
  if(f.t>=1)meLand();
 }
-function meLand(){
- const f=meFly;if(!f)return;meFly=null;const B=f.B,d=door(B);let p=null;
+function meLand(){const f=meFly;if(!f)return;meFly=null;meArrive(f.B,f.x1,f.y1,'Mendarat')}
+function meArrive(B,fx,fy,word){
+ const d=door(B);let p=null;
  const tryAt=(x,y)=>{if(!p&&meFree(x,y))p={x,y}};
  if(d>=0)tryAt(d%MW+.5,((d/MW)|0)+.5);
  for(let r=1;r<4&&!p;r++)for(let dy=-r;dy<=r&&!p;dy++)for(let dx=-r;dx<=r&&!p;dx++)tryAt(B%MW+.5+dx,((B/MW)|0)+.5+dy);
- if(!p)p=meSpawn()||{x:f.x1,y:f.y1};me.x=p.x;me.y=p.y;me.mv=false;me.path=[];me.tgt=null;me.leg=null;
+ if(!p)p=meSpawn()||{x:fx,y:fy};me.x=p.x;me.y=p.y;me.mv=false;me.path=[];me.tgt=null;me.leg=null;
  if(meCtl)$('pad').classList.add('on');talkT=0;
- floats.push({x:me.x*T,y:me.y*T-T*.8,txt:'Mendarat',col:'#bfe3ff',l:1.4});toast(`${S.me.n} mendarat di ${landName(B)}.`);
+ floats.push({x:me.x*T,y:me.y*T-T*.8,txt:word,col:'#bfe3ff',l:1.4});toast(`${S.me.n} ${word==='Mendarat'?'mendarat':'tiba'} di ${landName(B)}.`);
 }
 /* ---------- watak masuk rumah ---------- */
 let room=null,enterNear=-1;
@@ -2700,6 +2727,7 @@ document.addEventListener('click',e=>{
  else if(a==='buyland')buyLand(p);
  else if(a==='cht')chatAct(p,q);
  else if(a==='mefly')meTakeoff(+p);
+ else if(a==='meferry')meSail(+p);
  else if(a==='fbuy'){if(S.money<FURN[p].p)return toast(`Duit tak cukup. Perlu ${rm(FURN[p].p)}.`);furnPlace(p,null);if(room&&room.place)room.place.buy=true}
  else if(a==='fst'){const k=(S.me.store||[])[+p];if(k){furnPlace(k,null);if(room&&room.place)room.place.si=+p}}
  else if(a==='fmv'){const it=myItems().splice(+p,1)[0];if(it&&room){room.L=myLayout(room.o);furnPlace(it.k,it)}}
@@ -2770,7 +2798,7 @@ const KAI=[
  {n:'Mawar',silk:'#e86fa5',coat:'#2b211c',ai:x=>KL-x<220?18.5:14.6}
 ];
 const kStam=v=>8-.18*(v-8)**2;
-function startMini(){if(room)exitRoom();if(meFly)meLand();if(annCur){annQ.unshift(annCur);annCur=null;clearTimeout(annT);$('ann').classList.remove('on');annT=setTimeout(nextAnn,800)}
+function startMini(){if(room)exitRoom();if(meFly)meLand();if(meBoat)meDock();if(annCur){annQ.unshift(annCur);annCur=null;clearTimeout(annT);$('ann').classList.remove('on');annT=setTimeout(nextAnn,800)}
  closeSheet();setTool(null);sel=null;const G=MINI.find(m=>m.id===S.pendMini.id)||MINI[0];
  $('miT').textContent=G.n;$('mctl').innerHTML=G.ctl;mini={id:G.id,G,ph:'intro',t:0,cd:0,keys:{}};{const dp=$('mctl').querySelector('.dpad');if(dp)dpadBind(dp,()=>mini&&mini.keys)}
  $('mini').classList.add('on');miniResize();G.init();
