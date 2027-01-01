@@ -2087,15 +2087,17 @@ function meCtlUpd(dt){
 let meFly=null,meBoat=null,flyNear=-1;
 function landName(i){const x=i%MW,y=(i/MW)|0,L=LANDS.find(L=>x>=L.x0&&x<=L.x1&&y>=L.y0&&y<=L.y1);return L?L.n:S.name||'Kampung'}
 function airNear(){let b=-1,bd=1.35;for(const i of tilesOf(o=>AIRK.includes(o.k)||o.k==='jeti')){const d=Math.hypot(i%MW+.5-me.x,((i/MW)|0)+.5-me.y);if(d<bd){bd=d;b=i}}return b}
+const meJetties=()=>tilesOf(o=>o.k==='jeti').map(i=>({i,w:launch(i),sea:1}));
 function ferrySheet(){
- const A=flyNear,J=jetties(),a=J.find(j=>j.i===A);
- if(!a){sheet('Naik feri',`<p class="note" style="margin-top:0">Jeti ini belum boleh digunakan. Jeti mesti bersebelahan air dan jalan.</p>`,'fly');return}
- const D=J.filter(j=>j.i!==A&&seaLink(a,j));
+ const A=flyNear,J=meJetties(),a=J.find(j=>j.i===A);
+ if(!a||a.w<0){sheet('Naik feri',`<p class="note" style="margin-top:0">Jeti ini tidak bersebelahan air, jadi bot tidak boleh berlabuh. Alihkan jeti ke tepi sungai atau laut (Ubah).</p>`,'fly');return}
+ const D=J.filter(j=>j.i!==A&&j.w>=0&&seaLink(a,j)),bad=J.filter(j=>j.i!==A&&!D.includes(j));
  sheet('Naik feri',`<p class="note" style="margin-top:0">${esc(S.me.n)} berada di Jeti, ${esc(landName(A))}. Pilih destinasi.</p>
- ${D.length?D.map(j=>`<div class="row"><div class="t"><b>${esc(landName(j.i))}</b><small>Jeti · ${Math.round(Math.hypot(j.i%MW-A%MW,((j.i/MW)|0)-((A/MW)|0)))*10} km</small></div><button class="btn" data-act="meferry:${j.i}">Belayar</button></div>`).join(''):`<p class="note">Tiada jeti lain yang boleh dituju melalui air. Bina Jeti di tepi air di tanah atau pulau lain dahulu (Bina → Kemudahan).</p>`}`,'fly');
+ ${D.length?D.map(j=>`<div class="row"><div class="t"><b>${esc(landName(j.i))}</b><small>Jeti · ${Math.round(Math.hypot(j.i%MW-A%MW,((j.i/MW)|0)-((A/MW)|0)))*10} km</small></div><button class="btn" data-act="meferry:${j.i}">Belayar</button></div>`).join(''):`<p class="note">Tiada jeti lain yang boleh dituju melalui air. Bina Jeti di tepi air di tanah atau pulau lain dahulu (Bina → Kemudahan).</p>`}
+ ${bad.map(j=>`<div class="row" style="opacity:.6"><div class="t"><b>${esc(landName(j.i))}</b><small>${j.w<0?'Jeti ini tidak bersebelahan air. Alihkan ke tepi air (Ubah).':'Tiada laluan air ke jeti ini.'}</small></div></div>`).join('')}`,'fly');
 }
 function meSail(Bi){
- const J=jetties(),a=J.find(j=>j.i===flyNear),b=J.find(j=>j.i===Bi);if(!a||!b)return;const r=seaRoute(a.w,b.w);if(!r)return;closeSheet();
+ const J=meJetties(),a=J.find(j=>j.i===flyNear),b=J.find(j=>j.i===Bi);if(!a||!b||a.w<0||b.w<0)return;const r=seaRoute(a.w,b.w);if(!r)return;closeSheet();
  const P=t=>({x:t%MW+.5,y:((t/MW)|0)+.5}),segs=[[a.w,...r.p1].map(P)];if(r.e2!=null)segs.push([r.e2,...r.p2].map(P));
  segs[segs.length-1].push(P(b.w));
  meBoat={segs,si:0,k:0,x:segs[0][0].x,y:segs[0][0].y,dir:1,ph:0,B:Bi};meKeys={};

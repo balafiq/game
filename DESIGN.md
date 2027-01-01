@@ -110,7 +110,7 @@ Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **
 - Ketuk untuk memilih destinasi: semua lapangan terbang lain, dengan nama tanah atau pulau dan jaraknya. Percuma.
 - Kapal terbang berlepas dengan nama watak di atasnya, kamera mengikut, kemudian watak mendarat di sebelah lapangan terbang destinasi dan boleh terus dikawal. Anak panah disembunyikan semasa terbang.
 - Jika tiada lapangan terbang lain, papan itu menerangkan untuk membinanya dahulu. Tekan Auto atau acara permainan bermula semasa terbang: watak terus mendarat.
-- Feri: berjalan ke sebelah Jeti, butang "Naik feri" muncul. Pilih jeti lain yang boleh dituju melalui air (percuma). Watak menaiki bot mengikut laluan air; jika sungai kampung dan laut pulau tidak bersambung, bot keluar ikut tepi peta dan masuk semula di laut sebelah sana, kemudian watak turun di jeti destinasi.
+- Feri: berjalan ke sebelah Jeti, butang "Naik feri" muncul. Pilih jeti lain yang boleh dituju melalui air (percuma). Untuk watak, jeti hanya perlu bersebelahan air (tidak perlu jalan); jeti yang tidak bersebelahan air atau tiada laluan air disenaraikan kelabu dengan sebabnya. Penduduk masih memerlukan jalan ke jeti. Watak menaiki bot mengikut laluan air; jika sungai kampung dan laut pulau tidak bersambung, bot keluar ikut tepi peta dan masuk semula di laut sebelah sana, kemudian watak turun di jeti destinasi.
 
 ## Permintaan penduduk: terus ke NPC
 
