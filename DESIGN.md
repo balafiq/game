@@ -102,7 +102,7 @@ Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **
 - Perkahwinan: penduduk bujang (20-55 tahun, agama sama, beza umur hingga 12 tahun) boleh berkahwin (peluang 15% sehari); pasangan tinggal serumah (bertukar dengan penyewa jika rumah penuh). Hanya suami isteri boleh mendapat anak.
 - Kanak-kanak bawah 13 tahun tidak dikira dalam kapasiti rumah untuk penduduk baharu pindah masuk, jadi orang dewasa baharu terus datang menggantikan yang meninggal.
 - Membesar (setiap 1 Januari): bayi (0-2) tinggal di rumah; kanak-kanak (3-6) dan pelajar (7-20) dilukis lebih kecil sehingga 12 tahun; umur 21 mula bekerja. Kanak-kanak tidak membuat permintaan atau membeli kenderaan.
-- Pengumuman "Berita kampung" muncul di atas peta untuk perkahwinan, kelahiran, kematian dan anak mula bekerja (ketuk untuk tutup, menunggu jika lembaran sedang dibuka). Senarai berita terkini juga dalam papan Penduduk.
+- Pengumuman "Berita kampung" muncul di atas peta untuk perkahwinan, kelahiran, kematian dan anak mula bekerja (leret ke kiri atau kanan untuk tutup dan terus ke berita seterusnya, atau ketuk; leretan pendek kembali ke tempat asal; kad menunjukkan berapa berita lagi menunggu; menunggu jika lembaran sedang dibuka). Senarai berita terkini juga dalam papan Penduduk.
 
 ## Permintaan penduduk: terus ke NPC
 
