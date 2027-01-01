@@ -2010,7 +2010,18 @@ function meDraw(x,y,s,ph,mv){
 }
 function meFace(){if(!S.me)return '';const k='me'+JSON.stringify([S.me.g,S.me.skin,S.me.hair,S.me.bc,S.me.pc,S.me.tc,S.me.eq]);return thumb(k,()=>{c.fillStyle='#ffe9b3';c.fillRect(0,0,96,96);meDraw(48,128,150,0,false)})}
 function meFull(){const k='mf'+JSON.stringify([S.me.g,S.me.skin,S.me.hair,S.me.bc,S.me.pc,S.me.tc,S.me.eq]);return thumb(k,()=>{c.fillStyle='#fff4dc';c.fillRect(0,0,96,96);meDraw(48,90,105,0,false)})}
-function meSpawn(){const cs=tilesOf(o=>o.k==='jalan');if(!cs.length)return null;let b=cs[0],bd=1e9;for(const j of cs){const d=Math.hypot(j%MW-10-OX,((j/MW)|0)-12-OY);if(d<bd){bd=d;b=j}}return {x:b%MW+.5,y:((b/MW)|0)+.6,path:[],leg:null,tgt:null,wait:1,ph:0,dir:1,mv:false,rp:0,rp2:0,wk:0}}
+function mePosSave(){
+ if(!S.me||!S.me.made||!me)return;const B=meFly?meFly.B:meBoat?meBoat.B:null;
+ const p=B!=null?{x:B%MW+.5,y:((B/MW)|0)+.5}:room?room.back:{x:me.x,y:me.y};
+ S.me.pos={x:+p.x.toFixed(2),y:+p.y.toFixed(2)};S.me.ctl=meCtl?1:0;
+}
+function meSpawnAt(P){
+ const mk=(x,y)=>({x,y,path:[],leg:null,tgt:null,wait:1,ph:0,dir:1,mv:false,rp:0,rp2:0,wk:0});
+ if(meFree(P.x,P.y))return mk(P.x,P.y);
+ const cx=Math.floor(P.x),cy=Math.floor(P.y);for(let r=1;r<=3;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=cx+dx+.5,y=cy+dy+.5;if(meFree(x,y))return mk(x,y)}
+ return null;
+}
+function meSpawn(){if(S.me&&S.me.pos){const m=meSpawnAt(S.me.pos);if(m)return m}const cs=tilesOf(o=>o.k==='jalan');if(!cs.length)return null;let b=cs[0],bd=1e9;for(const j of cs){const d=Math.hypot(j%MW-10-OX,((j/MW)|0)-12-OY);if(d<bd){bd=d;b=j}}return {x:b%MW+.5,y:((b/MW)|0)+.6,path:[],leg:null,tgt:null,wait:1,ph:0,dir:1,mv:false,rp:0,rp2:0,wk:0}}
 function meTgtValid(t){if(t.m)return t.m.hp>0&&S.ev&&S.ev.ents.includes(t.m)&&jobOn(ENTJOB[t.m.t]);const o=S.o[t.i];if(!o)return false;if(t.k==='tuai')return jobOn('tuai')&&!!o.crop&&o.age>=CROPS[o.crop].d;if(t.k==='ternak')return jobOn('ternak')&&CAT[o.k].c==='ternak'&&((o.st||0)>=CAT[o.k].v||(o.fd||0)>=1);return false}
 function meTgtPos(t){if(t.m)return evPos(t.m);return {x:t.i%MW+.5,y:((t.i/MW)|0)+.75}}
 function meTasks(){
@@ -4403,7 +4414,7 @@ function loop(now){
  cloudTick(dt);
  requestAnimationFrame(loop);
 }
-function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudDirty=true}
+function save(){S.ts=Date.now();mePosSave();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudDirty=true}
 /* ---------- simpanan awan (akaun Claude) ---------- */
 let localTs=0,cloudCol=null,cloudReady=false,cloudDirty=false,cloudBusy=false,cloudT=0,cloudPend=null,hadLocal=false,cloudSt='wait',cloudAt=0,cloudErr=0,cloudTry=0;
 const CLOUD_CH=100000;
@@ -4469,6 +4480,7 @@ function boot(s){
  if(!S.rd){S.rd=1;const m=linkRoads();if(m&&s)setTimeout(()=>toast(`${m} petak jalan dibina supaya semua rumah bersambung dengan jalan.`),1500)}
  S.tour=S.tour||[];me=null;mini=null;meCtl=false;buildNPCs();buildTours();meHead();resize();
  cam.z=Math.max(.7,Math.min(1.5,VW/(9*T)));center(8+OX,12+OY);
+ if(S.me&&S.me.made&&S.me.pos){me=meSpawn();if(me){center(me.x,me.y);if(S.me.ctl){meCtl=true;ctlUI()}}}
  hud(true);
  const cu=catchUp();
  if(!S.intro)intro();else{festCheck();if(cu)setTimeout(()=>awaySheet(cu),400)}

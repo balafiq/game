@@ -104,6 +104,11 @@ Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **
 - Membesar (setiap 1 Januari): bayi (0-2) tinggal di rumah; kanak-kanak (3-6) dan pelajar (7-20) dilukis lebih kecil sehingga 12 tahun; umur 21 mula bekerja. Kanak-kanak tidak membuat permintaan atau membeli kenderaan.
 - Pengumuman "Berita kampung" muncul di atas peta untuk perkahwinan, kelahiran, kematian dan anak mula bekerja (leret ke kiri atau kanan untuk tutup dan terus ke berita seterusnya, atau ketuk; leretan pendek kembali ke tempat asal; kad menunjukkan berapa berita lagi menunggu; menunggu jika lembaran sedang dibuka). Senarai berita terkini juga dalam papan Penduduk.
 
+## Kedudukan watak disimpan
+
+- Setiap kali game disimpan (termasuk bila aplikasi ditutup atau ditukar), kedudukan watak dan sama ada ia sedang dikawal disimpan (S.me.pos, S.me.ctl). Jika sedang terbang atau belayar, yang disimpan ialah lapangan terbang atau jeti destinasi; jika di dalam rumah, pintu rumah itu.
+- Bila game dibuka semula, watak muncul di tempat itu (atau petak kosong terdekat jika tempat itu sudah dibina), kamera terus menunjukkan watak, dan mod Kawal disambung jika pemain keluar semasa mengawal.
+
 ## Watak naik kapal terbang dan feri
 
 - Semasa mengawal watak (Kawal), berjalan ke sebelah Lapangan Terbang atau Lapangan Terbang Kecil: butang biru "Naik kapal terbang" muncul.
