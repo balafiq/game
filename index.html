@@ -135,7 +135,7 @@ nav button{position:relative;font-size:11px;letter-spacing:-.1px;white-space:now
 #toast.on{opacity:1}
 #ann{position:fixed;left:10px;right:10px;margin:auto;max-width:480px;top:120px;z-index:12;background:#fffaf0;color:#2b1a12;border-radius:16px;padding:10px 14px 10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.35);border-left:8px solid #8e5bd0;transform:translateY(-16px);opacity:0;pointer-events:none;transition:transform .3s,opacity .3s}
 #ann.on{transform:none;opacity:1;pointer-events:auto}#ann{touch-action:pan-y;user-select:none;cursor:grab}#ann.drag{transition:none}#ann .sw{float:right;font-weight:700;letter-spacing:0;text-transform:none;opacity:.7}
-#ann.k-lahir{border-left-color:#e86fa5}#ann.k-mati{border-left-color:#5f6b75}#ann.k-kerja{border-left-color:#2f6db5}#ann.k-kahwin{border-left-color:#f2b134}
+#ann.k-lahir{border-left-color:#e86fa5}#ann.k-mati{border-left-color:#5f6b75}#ann.k-kerja{border-left-color:#2f6db5}#ann.k-kahwin{border-left-color:#f2b134}#ann.k-kucing{border-left-color:#e08a3c}
 #ann small{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7a5b4a}#ann b{display:block;font-size:15px;margin:2px 0}#ann p{margin:0;font-size:13.5px;line-height:1.35}
 .hdg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.hdi{border:2px solid #f0e2cf;border-radius:14px;padding:6px 4px;text-align:center;background:#fffaf3;font:inherit;color:inherit;cursor:pointer}.hdi img{width:60px;height:60px;border-radius:10px;display:block;margin:0 auto 4px}.hdi b{display:block;font-size:12.5px;line-height:1.2}.hdi small{display:block;font-size:11.5px;color:#7a5b4a;margin-top:2px}.hdi.on{border-color:#3aa05a;background:#eef9ee}.hdi.on small{color:#2e7d32;font-weight:800}
 .hrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.08);cursor:pointer}.hrow img{width:40px;height:40px;border-radius:12px;flex:none}.hrow .t{flex:1;min-width:0}.hrow b{display:block}.hrow small{color:#7a5b4a}.hrow .tag{font-size:11.5px;font-weight:800;background:#f3e6d3;border-radius:999px;padding:3px 9px;color:#7a1f2e}
@@ -1182,12 +1182,14 @@ function draw(){
  for(const n of tours)if(!n.inside)L.push([n.y,3,n]);
  for(const b of tboats)L.push([b.y,4,b]);
  if(me&&S.me&&S.me.made&&!meFly&&!meBoat)L.push([me.y,5,me]);
+ if(catF&&myCat()&&!meFly&&!meBoat)L.push([catF.y,6,catF]);
  L.sort((a,b)=>a[0]-b[0]);
  for(const it of L){
   if(it[1]===2){drawUnit(it[2]);continue}
   if(it[1]===3){tourist(it[2]);continue}
   if(it[1]===4){tourBoat(it[2]);continue}
   if(it[1]===5){meDraw(me.x*T,me.y*T,T,me.ph,me.mv);continue}
+  if(it[1]===6){const k=myCat();if(k)catSprite(catF.x*T,catF.y*T,T*.85,k.col,catF.dir,catF.ph,catSad(k),catF.mv);continue}
   if(it[1]){const n=it[2];if(n.mode==='veh'||n.mode==='boat')vehicle(n.mode==='boat'?'bot':n.r.veh,n.x*T,n.y*T,T,n.dir||1,n.L,n.ph,n.mv);else person(n.x*T,n.y*T,T*((n.r.age??20)<13?.7:1),n.L,n.ph,n.mv);continue}
   const [,,o,x,y,i]=it;env.lit=PWR(o.k)?COV.E.has(i):COV.anyE;SP[o.k](o,x*T,y*T,T,i);if(o.hd)houseDeco(o,x*T,y*T,T);
   if(park[i])park[i].forEach((n,k)=>vehicle(n.r.veh,x*T+T*(.8-k*.32),y*T+T*.99,T*.7,-1,n.L,0,false,false));
@@ -1883,7 +1885,7 @@ function nextAnn(){
  if(!a){annOn=false;el.classList.remove('on');return}annCur=a;
  annOn=true;const hb=$('evb'),top=(hb?hb.parentElement.getBoundingClientRect().top:110)+8+(hb&&hb.offsetHeight&&getComputedStyle(hb).display!=='none'?hb.offsetHeight+8:0);
  el.style.top=Math.max(60,top)+'px';el.className='k-'+a.kind;
- el.style.transform='';el.style.opacity='';el.innerHTML=`<small>Berita kampung · ${a.kind==='lahir'?'Kelahiran':a.kind==='mati'?'Kematian':a.kind==='kahwin'?'Perkahwinan':'Penduduk'}<span class="sw">⟷ leret untuk tutup${annQ.length?` · ${annQ.length} lagi`:''}</span></small><b>${esc(a.title)}</b><p>${esc(a.text)}</p>`;
+ el.style.transform='';el.style.opacity='';el.innerHTML=`<small>Berita kampung · ${a.kind==='lahir'?'Kelahiran':a.kind==='mati'?'Kematian':a.kind==='kahwin'?'Perkahwinan':a.kind==='kucing'?'Kucing':'Penduduk'}<span class="sw">⟷ leret untuk tutup${annQ.length?` · ${annQ.length} lagi`:''}</span></small><b>${esc(a.title)}</b><p>${esc(a.text)}</p>`;
  requestAnimationFrame(()=>el.classList.add('on'));
  annT=setTimeout(()=>{el.classList.remove('on');annT=setTimeout(nextAnn,350)},7000);
 }
@@ -2048,7 +2050,7 @@ function meWork(t,dt){
 function updMe(dt){
  if(!S.me||!S.me.made)return;
  if(!me){me=meSpawn();if(!me)return}
- staffTick();if(meCtl){meCtlUpd(dt);return}
+ catUpd(dt);staffTick();if(meCtl){meCtlUpd(dt);return}
  me.mv=false;const sp=1.6*meSpeed()*dt*Math.min(S.speed,3);
  if(me.tgt&&!meTgtValid(me.tgt))me.tgt=null;
  if(!me.tgt){me.rp-=dt;if(me.rp<=0){me.rp=.5;const L=meTasks();if(L.length){L.sort((a,b)=>a.pri-b.pri||Math.hypot(meTgtPos(a).x-me.x,meTgtPos(a).y-me.y)-Math.hypot(meTgtPos(b).x-me.x,meTgtPos(b).y-me.y));me.tgt=L[0];me.rp2=0;me.wk=0}}}
@@ -2093,6 +2095,77 @@ function meCtlUpd(dt){
   talkNear=b;const tb=$('talkBtn');tb.classList.toggle('on',!!b);if(b)tb.innerHTML=`${SVG('M4 5h16v11H9l-5 4z')}Bual dengan ${esc(b.r.n)}`;
   flyNear=airNear();const fb=$('flyBtn');fb.classList.toggle('on',flyNear>=0);if(flyNear>=0)fb.innerHTML=S.o[flyNear].k==='jeti'?`${SVG('M3 15h18l-3 5H6zM12 4v11M12 5l6 7h-6')}Naik feri`:`${SVG('M2 16l20-6-20-6 3 6zM5 10h9')}Naik kapal terbang`;
   enterNear=houseNear();const eb=$('enterBtn');eb.classList.toggle('on',enterNear>=0);if(enterNear>=0){const w=ownerOf(enterNear);eb.innerHTML=`${SVG('M3 11l9-7 9 7v9H3zM9.5 20v-6h5v6')}Masuk ${w?'rumah '+esc(w.n):esc(CAT[S.o[enterNear].k].n)}`}}
+}
+/* ---------- kucing peliharaan watak ---------- */
+const CAT_H=3600e3,CAT_DRINK=48*CAT_H,CAT_FOOD=168*CAT_H,CAT_PLAY=48*CAT_H,CAT_P=300,CAT_FOODP=5;
+const CATCOL=[['#e08a3c','Oren'],['#3a3a3a','Hitam'],['#f4f1ea','Putih'],['#8a8f98','Kelabu'],['#c9a77a','Belang']];
+let catF=null,catT=0,catDraft={n:'',col:'#e08a3c'};
+const myCat=()=>S.me&&S.me.cat&&S.me.cat.alive?S.me.cat:null;
+function catAgo(t){const h=(Date.now()-t)/CAT_H;return h<1/60?'baru tadi':h<1?Math.round(h*60)+' minit lalu':h<48?Math.round(h)+' jam lalu':Math.round(h/24)+' hari lalu'}
+const catSad=k=>Date.now()-k.play>CAT_PLAY;
+function catCheck(){
+ const k=myCat();if(!k)return;const now=Date.now();k.w=k.w||{};
+ if(now-k.drank>CAT_DRINK)return catDie(k,'kehausan kerana tidak diberi minum selama 2 hari');
+ if(now-k.fed>CAT_FOOD)return catDie(k,'kelaparan kerana tidak diberi makan selama seminggu');
+ if(now-k.drank>CAT_DRINK/2&&!k.w.d){k.w.d=1;announce('kucing',`${k.n} kehausan`,`${k.n} belum diberi minum lebih sehari. Beri minum sebelum cukup 2 hari, atau ${k.n} akan mati.`);save()}
+ if(now-k.fed>CAT_FOOD-48*CAT_H&&!k.w.f){k.w.f=1;announce('kucing',`${k.n} kelaparan`,`${k.n} belum diberi makan 5 hari. Beri makan sebelum cukup seminggu, atau ${k.n} akan mati.`);save()}
+ const sad=catSad(k);if(sad&&!k.w.s){k.w.s=1;announce('kucing',`${k.n} sedih`,`${S.me.n} tidak bermain dengan ${k.n} lebih 2 hari. ${k.n} nampak sedih. Main dengannya untuk ceriakan semula.`);save()}
+}
+function catDie(k,why){k.alive=false;k.died=Date.now();k.why=why;S.me.catGone=S.me.catGone||[];S.me.catGone.push({n:k.n,why,t:k.died});S.me.cat=null;catF=null;announce('mati',`${k.n} telah mati`,`Kucing ${S.me.n}, ${k.n}, mati ${why}.`);save()}
+function catAct(q){
+ const m=S.me,k=myCat(),now=Date.now();
+ if(q&&q.startsWith('col=')){catDraft.col=q.slice(4);return}
+ if(q==='adopt'){const nm=(catDraft.n||'').trim()||'Comel';if(!pay(CAT_P))return;m.cat={n:nm.slice(0,16),col:catDraft.col,got:now,fed:now,drank:now,play:now,alive:true,w:{}};catF=null;announce('kucing',`Kucing baharu: ${m.cat.n}`,`${m.n} kini memelihara seekor kucing bernama ${m.cat.n}. Jangan lupa beri minum, makan dan bermain dengannya.`);save();return}
+ if(!k)return;
+ if(q==='minum'){k.drank=now;k.w.d=0;floatCat('Minum','#8fd3ff');toast(`${k.n} minum air.`)}
+ else if(q==='makan'){if(!pay(CAT_FOODP))return;k.fed=now;k.w.f=0;floatCat('Makan','#ffe08a');toast(`${k.n} makan dengan lahap.`)}
+ else if(q==='main'){const was=catSad(k);k.play=now;k.w.s=0;floatCat('Main','#ffb3d1');toast(was?`${k.n} gembira semula!`:`${S.me.n} bermain dengan ${k.n}.`)}
+ save();
+}
+function floatCat(t,col){if(catF)floats.push({x:catF.x*T,y:catF.y*T-T*.6,txt:t,col,l:1.2})}
+function catTab(){
+ const k=myCat(),m=S.me;
+ if(!k){const gone=(m.catGone||[]).slice(-1)[0];
+  return `${gone?`<p class="note" style="margin-top:0">${esc(gone.n)} mati ${esc(gone.why)}.</p>`:''}<div class="lbl" style="margin-top:4px">Pelihara kucing</div>
+  <p class="note" style="margin-top:0">Kucing mengikut ${esc(m.n)} ke mana-mana. Beri minum sekurang-kurangnya setiap 2 hari dan makan sekurang-kurangnya setiap minggu (hari sebenar), atau kucing akan mati. Jika tidak bermain dengannya lebih 2 hari, kucing sedih.</p>
+  <div class="talk"><img src="${catThumb(catDraft.col,false)}" alt="" style="width:80px;height:80px"><div class="t" style="flex:1"><input id="catN" maxlength="16" placeholder="Nama kucing" value="${esc(catDraft.n)}" style="width:100%;min-height:44px;border-radius:12px;border:2px solid #d8c6a8;padding:0 12px;font:inherit;font-weight:700"></div></div>
+  <div class="sw">${CATCOL.map(([c,n])=>`<button style="background:${c}" class="${catDraft.col===c?'on':''}" data-act="me:cat:col=${c}" aria-label="${n}"></button>`).join('')}</div>
+  <button class="btn" style="width:100%;margin-top:10px" data-act="me:cat:adopt">Pelihara kucing · ${rm(CAT_P)}</button>`}
+ const now=Date.now(),bar=(v,col)=>`<div class="bar" style="margin-top:4px"><i style="width:${Math.max(0,Math.min(100,v*100))}%;background:${col}"></i></div>`;
+ const wa=1-(now-k.drank)/CAT_DRINK,fo=1-(now-k.fed)/CAT_FOOD,pl=1-(now-k.play)/CAT_PLAY,sad=catSad(k);
+ return `<div class="talk"><img src="${catThumb(k.col,sad)}" alt="" style="width:88px;height:88px"><div class="bubble"><b>${esc(k.n)}</b> ${sad?'· sedih':wa<.5||fo<.3?'· perlu dijaga':'· ceria'}<br><small>Mula dipelihara ${catAgo(k.got)}</small></div></div>
+  <div class="row" style="display:block"><b>Air</b> <small>· minum ${catAgo(k.drank)} (mati jika lebih 2 hari)</small>${bar(wa,wa<.5?'#e53935':'#4fc3f7')}</div>
+  <div class="row" style="display:block"><b>Makanan</b> <small>· makan ${catAgo(k.fed)} (mati jika lebih seminggu)</small>${bar(fo,fo<.3?'#e53935':'#f4b73b')}</div>
+  <div class="row" style="display:block"><b>Gembira</b> <small>· main ${catAgo(k.play)} (sedih jika lebih 2 hari)</small>${bar(pl,sad?'#9e9e9e':'#ec6fa5')}</div>
+  <div class="btns"><button class="btn" data-act="me:cat:minum">Beri minum</button><button class="btn" data-act="me:cat:makan">Beri makan · ${rm(CAT_FOODP)}</button><button class="btn" data-act="me:cat:main">Main</button></div>`;
+}
+function catSprite(x,y,s,col,dir,ph,sad,mv){
+ const dark=col==='#f4f1ea'?'#c9c2b4':col==='#3a3a3a'?'#1c1c1c':'rgba(0,0,0,.25)';
+ c.save();c.translate(x,y);c.scale(dir<0?-1:1,1);
+ ell(0,0,s*.26,s*.05,'rgba(0,0,0,.18)');
+ const lg=mv?Math.sin(ph)*s*.04:0;
+ for(const [lx,o] of [[-.14,lg],[-.06,-lg],[.08,lg],[.15,-lg]])rect(lx*s+o*.3,-s*.1,s*.04,s*.1,dark);
+ const tl=sad?.02:Math.sin(ph*.5)*.05;c.strokeStyle=col;c.lineWidth=s*.05;c.lineCap='round';c.beginPath();c.moveTo(-s*.18,-s*.14);c.quadraticCurveTo(-s*.32,-s*(sad?.08:.2),-s*(.3+tl),-s*(sad?.02:.32));c.stroke();
+ ell(0,-s*.15,s*.2,s*.09,col);
+ if(col==='#c9a77a'){for(let i=-1;i<=1;i++)line(i*s*.07,-s*.23,i*s*.07+s*.02,-s*.1,'#8a6a3e',s*.025)}
+ const hx=s*.19,hy=-s*(sad?.2:.24);circ(hx,hy,s*.1,col);
+ poly(col,hx-s*.09,hy-s*.03,hx-s*.07,hy-s*.15,hx-s*.02,hy-s*.08);poly(col,hx+s*.02,hy-s*.08,hx+s*.07,hy-s*.15,hx+s*.09,hy-s*.03);
+ if(col==='#f4f1ea'){c.strokeStyle=dark;c.lineWidth=1;c.beginPath();c.arc(hx,hy,s*.1,0,7);c.stroke()}
+ const ey=col==='#3a3a3a'?'#d8e26a':'#222';
+ if(sad){line(hx-s*.05,hy-s*.005,hx-s*.015,hy+s*.01,ey,1.5);line(hx+s*.02,hy+s*.01,hx+s*.055,hy-s*.005,ey,1.5);circ(hx+s*.05,hy+s*.05,s*.018,'#6ec3ff')}
+ else{circ(hx-s*.035,hy-s*.01,s*.018,ey);circ(hx+s*.04,hy-s*.01,s*.018,ey)}
+ circ(hx+s*.005,hy+s*.03,s*.012,'#e58a9a');
+ c.restore();
+ if(sad){c.font=`${Math.round(s*.22)}px sans-serif`;c.textAlign='center';c.fillText('💧',x,y-s*.45)}
+}
+function catThumb(col,sad){return thumb('cat'+col+(sad?1:0),()=>{c.fillStyle='#fff4dc';c.fillRect(0,0,96,96);catSprite(46,76,120,col,1,0,sad,false)},96,96)}
+function catUpd(dt){
+ const k=myCat();catT-=dt;if(catT<=0){catT=5;catCheck()}
+ if(!myCat()||!me||meFly||meBoat){if(!myCat())catF=null;return}
+ if(!catF)catF={x:me.x-.5,y:me.y+.1,ph:0,dir:1,mv:false};
+ const tx=me.x-(me.dir||1)*.55,ty=me.y+.12,dx=tx-catF.x,dy=ty-catF.y,d=Math.hypot(dx,dy);
+ if(d>6){catF.x=tx;catF.y=ty}
+ catF.mv=d>.12;if(catF.mv){const sp=Math.min(d,dt*(2.2+d*2));catF.x+=dx/d*sp;catF.y+=dy/d*sp;catF.ph+=dt*14;if(Math.abs(dx)>.02)catF.dir=dx>0?1:-1}
 }
 /* ---------- watak naik kapal terbang ---------- */
 let meFly=null,meBoat=null,flyNear=-1;
@@ -2214,9 +2287,11 @@ function roomDraw(){
  if(R.o.hd&&R.o.hd.kucing)D.push([L.H-1.2,1,{k:'kucing',x:1.1,y:L.H-1.4}]);
  if(R.o.hd&&R.o.hd.pasu)D.push([1.6,0,{k:'pasu',x:L.W-1,y:1,w:1,h:1}]);
  for(const p of R.ppl)D.push([p.a==='tidur'?p.y+5:p.y,2,p]);D.push([R.me.y,3,R.me]);
+ if(myCat()){const m=R.me,tx=m.x-(m.dir||1)*.6,ty=m.y+.05;if(!R.cat)R.cat={x:tx,y:ty,ph:0,dir:1};const C=R.cat,dx=tx-C.x,dy=ty-C.y,d=Math.hypot(dx,dy);C.mv=d>.08;if(C.mv){const k=Math.min(1,.09);C.x+=dx*k;C.y+=dy*k;C.ph+=.4;if(Math.abs(dx)>.01)C.dir=dx>0?1:-1}D.push([C.y,4,C])}
  D.sort((a,b)=>a[0]-b[0]);
  for(const [,t,o] of D){
   if(t===0)furn(o,ts);
+  else if(t===4){const k=myCat();if(k)catSprite(X(o.x),Y(o.y),ts*.95,k.col,o.dir,o.ph,catSad(k),o.mv)}
   else if(t===1){const x=X(o.x),y=Y(o.y);ell(x,y,ts*.28,ts*.12,'#e08a3c');circ(x+ts*.24,y-ts*.06,ts*.12,'#e08a3c');poly('#e08a3c',x+ts*.17,y-ts*.15,x+ts*.2,y-ts*.26,x+ts*.25,y-ts*.16);poly('#e08a3c',x+ts*.27,y-ts*.16,x+ts*.33,y-ts*.26,x+ts*.34,y-ts*.13);c.fillStyle='#4a2a10';c.font=`700 ${Math.round(ts*.22)}px Nunito`;c.fillText('z',x+ts*.4,y-ts*.4)}
   else if(t===2){const n=o.n,x=X(o.x),y=Y(o.y),s=ts*1.35*((n.r.age??20)<13?.72:1);
    if(o.a==='tidur'){c.save();c.translate(x-ts*.05,y-ts*.12);c.rotate(-Math.PI/2);person(0,s*.3,s*.8,n.L,0,false);c.restore();const z=(R.t*1.5+o.ph)%3;c.globalAlpha=1-z/3;c.fillStyle='#fff';c.font=`800 ${Math.round(ts*.3)}px Nunito`;c.fillText('Z',x+ts*.3+z*4,y-ts*.6-z*ts*.2);c.globalAlpha=1}
@@ -2445,7 +2520,7 @@ function deathDay(){
 }
 function meSheet(tab){
  if(!S.me)S.me=meNew();if(tab)meTab=tab;const m=S.me,L=meLv(),nx=LVXP[L+1],pr=nx?Math.round((m.xp-LVXP[L])/(nx-LVXP[L])*100):100;
- const tabs=[['profil','Profil'],['pakaian','Pakaian'],['kerja','Kerja']];
+ const tabs=[['profil','Profil'],['pakaian','Pakaian'],['kerja','Kerja'],['kucing','Kucing']];
  const sws=(key,list,cur)=>`<div class="sw">${list.map(w=>`<button style="background:${w}" class="${cur===w?'on':''}" data-act="me:${key}:${w}" aria-label="${w}"></button>`).join('')}</div>`;
  const seg=(key,opts,cur)=>`<div class="tabs">${opts.map(([v,n])=>`<button class="${cur===v?'on':''}" data-act="me:${key}:${v}">${n}</button>`).join('')}</div>`;
  let h=`<div class="talk"><img src="${meFull()}" alt="" style="width:96px;height:96px"><div class="bubble"><b>${esc(m.n||'Watak baharu')}</b><br>Tahap ${L}${nx?` · ${m.xp} / ${nx} XP`:' · tahap tertinggi'}<div class="bar" style="margin-top:6px"><i style="width:${pr}%"></i></div></div></div>`;
@@ -2460,6 +2535,7 @@ function meSheet(tab){
   <div class="lbl">Warna seluar</div>${sws('pc',['#2f3a4a','#4a4a4a','#3b5a7a','#5a4632','#7a1f2e','#c8b38a'],m.pc)}`;
   if(!m.made)h+=`<div class="btns"><button class="btn" data-act="me:done">Mula bekerja</button></div><p class="note">Watak ini ialah diri anda di kampung. Selepas siap, watak akan berjalan dan membantu kerja kampung secara automatik mengikut tahap.</p>`;
  }
+ else if(meTab==='kucing'){h+=catTab()}
  else if(meTab==='pakaian'){
   for(const k in ITEMS){h+=`<div class="lbl" style="margin-top:12px">${ICAT[k]}</div><div class="grid">${ITEMS[k].filter(it=>!it.f||m.g==='f').map(it=>{const own=m.own[k].includes(it.id),on=m.eq[k]===it.id;return `<button class="card${on?' sel':''}${!own&&S.money<it.p?' no':''}" data-act="me:item:${k}:${it.id}"><img src="${itemThumb(k,it.id)}" alt=""><b>${esc(it.n)}</b>${it.perk?`<small>${esc(it.perk)}</small>`:''}<span class="pr">${on?'Dipakai':own?'Pakai':rm(it.p)}</span></button>`}).join('')}</div>`}
   h+=`<p class="note">Beli sekali, pakai bila-bila masa. Sesetengah barang memberi kelebihan kepada watak anda.</p>`;
@@ -2469,11 +2545,13 @@ function meSheet(tab){
  }
  sheet(m.made?(m.n||'Watak saya'):'Cipta watak anda',h,'me');
  const inp=$('meN');if(inp)inp.addEventListener('input',e=>{S.me.n=e.target.value.trim();meHead()});
+ const ci=$('catN');if(ci)ci.addEventListener('input',e=>{catDraft.n=e.target.value});
 }
 function itemThumb(k,id){const m=S.me;return thumb('it'+k+id+m.g+m.skin+m.hair+m.bc+m.pc+m.tc,()=>{c.fillStyle='#fff4dc';c.fillRect(0,0,96,96);const sv=S.me.eq[k];S.me.eq[k]=id;if(k==='cermin'||k==='topi')meDraw(48,150,210,0,false);else if(k==='kasut')meDraw(48,96,190,0,false);else meDraw(48,96,120,0,false);S.me.eq[k]=sv})}
 function meHead(){const b=$('meBtn');if(!b)return;if($('ctlBtn'))ctlUI();if(S.me&&S.me.made){b.innerHTML=`<img src="${meFace()}" alt="">`}else b.textContent='Watak';}
 function meAct(p,q,r){
  const m=S.me;
+ if(p==='cat'){catAct(q);meSheet('kucing');return}
  if(p==='tab')meTab=q;
  else if(['g','skin','hair','tc','bc','pc'].includes(p)){m[p]=q;if(p==='g'){if(q==='m'&&m.hair==='tudung')m.hair='hair';if(q==='m'&&m.eq.baju==='kurung')m.eq.baju='tee'}}
  else if(p==='done'){if(!m.n){toast('Letak nama watak dahulu.');return}m.made=1;meTab='kerja';toast(`Selamat datang, ${m.n}! Anda boleh menuai tanaman secara automatik.`)}
@@ -2709,6 +2787,7 @@ function toWorld(sx,sy){return {x:sx/cam.z+cam.x,y:sy/cam.z+cam.y}}
 function tap(sx,sy){
  const w=toWorld(sx,sy),tx=Math.floor(w.x/T),ty=Math.floor(w.y/T);
  if(S.ev){const m=hitEv(w);if(m)return hitEnt(m)}
+ if(!tool&&catF&&myCat()){const px=catF.x*T,py=catF.y*T;if(w.x>px-T*.2&&w.x<px+T*.2&&w.y>py-T*.32&&w.y<py+T*.06)return meSheet('kucing')}
  if(!tool&&me&&S.me&&S.me.made){const px=me.x*T,py=me.y*T;if(w.x>px-T*.24&&w.x<px+T*.24&&w.y>py-T*.66&&w.y<py+T*.08)return meSheet()}
  if(!tool){let best=null,bd=1e9;for(const n of npcs){if(n.inside)continue;const px=n.x*T,py=n.y*T;if(w.x>px-T*.22&&w.x<px+T*.22&&w.y>py-T*.62&&w.y<py+T*.08){const d=Math.abs(w.y-(py-T*.25));if(d<bd){bd=d;best=n}}}if(best)return npcSheet(best);for(const n of tours){if(n.inside)continue;const px=n.x*T,py=n.y*T;if(w.x>px-T*.22&&w.x<px+T*.22&&w.y>py-T*.62&&w.y<py+T*.08)return tourSheet(n)}}
  if(!tool){const L=hitSign(w);if(L)return landSheet(L.id)}
