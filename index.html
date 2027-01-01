@@ -44,6 +44,7 @@ main{flex:1;position:relative;overflow:hidden}
 #roomChip{display:none;align-items:center;gap:8px;margin:8px 12px 0;background:var(--panel);color:var(--ink);border-radius:999px;padding:4px 4px 4px 14px;font-weight:700;font-size:13px}#roomChip.on{display:flex}#roomChip span{flex:1}#roomChipX{background:var(--chrome);color:#fff;border-radius:999px;min-height:36px;padding:0 14px;font-weight:800}
 #roomX{background:var(--gold);color:#3b0d15;border-radius:999px;min-height:40px;padding:0 16px;font-weight:800}
 #roomCv{flex:1;width:100%;min-height:0;display:block;touch-action:none}
+#flyBtn{position:absolute;right:10px;bottom:174px;display:none;align-items:center;gap:6px;background:#1f5fa8;color:#fff;border-radius:999px;min-height:48px;padding:0 16px 0 12px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35);white-space:nowrap}#flyBtn.on{display:flex}#flyBtn svg{width:22px;height:22px}
 #enterBtn{position:absolute;right:10px;bottom:120px;display:none;align-items:center;gap:6px;background:#8a5a2b;color:#fff;border-radius:999px;min-height:48px;padding:0 16px 0 12px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35);max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:4}#enterBtn.on{display:flex}#enterBtn svg{width:20px;height:20px}
 #pad,#talkBtn,#ctlBtn{z-index:4}
 #pad{position:absolute;left:12px;bottom:12px;display:none}#pad .dpad{--c:54px}#pad.on{display:block}
@@ -182,7 +183,7 @@ input[type=text]{font:inherit;font-size:16px;width:100%;min-height:44px;border-r
   <div id="evb" role="status"><div class="evh"><b id="evN"></b><span id="evT"></span></div><div id="evD"></div><div class="evbar"><i id="evBar"></i></div><div class="evbt"><button id="evFind">Cari</button><span class="evhint">Leret ke tepi untuk sembunyi</span></div></div>
   <button id="evMini" aria-label="Tunjuk masalah"></button>
   <div id="inRoom"><div class="rh"><div class="grow"><b id="roomT"></b><span id="roomS"></span></div><button id="roomF" hidden>Perabot</button><button id="roomX">Keluar</button></div><div id="roomChip"><span id="roomChipT"></span><button id="roomChipX">Batal</button></div><canvas id="roomCv" aria-label="Dalam rumah"></canvas></div>
-  <button id="enterBtn" aria-label="Masuk rumah"></button>
+  <button id="enterBtn" aria-label="Masuk rumah"></button><button id="flyBtn" aria-label="Naik kapal terbang"></button>
   <button id="ctlBtn" aria-label="Kawal watak"></button>
   <button id="talkBtn" aria-label="Bual"></button>
   <div id="pad"></div>
@@ -1180,7 +1181,7 @@ function draw(){
  for(const u of svc)L.push([u.y+.01,2,u]);
  for(const n of tours)if(!n.inside)L.push([n.y,3,n]);
  for(const b of tboats)L.push([b.y,4,b]);
- if(me&&S.me&&S.me.made)L.push([me.y,5,me]);
+ if(me&&S.me&&S.me.made&&!meFly)L.push([me.y,5,me]);
  L.sort((a,b)=>a[0]-b[0]);
  for(const it of L){
   if(it[1]===2){drawUnit(it[2]);continue}
@@ -1198,6 +1199,7 @@ function draw(){
  if(S.ev)drawEv();
  for(const p of planes)plane(p);
  for(const f of hops)plane(f);
+ if(meFly){plane(meFly);c.fillStyle='#fff';c.font=`800 ${Math.round(T*.28)}px Nunito,sans-serif`;c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.55)';const lx=meFly.x*T,ly=meFly.y*T-meFly.h*T-T*.45;c.strokeText(S.me.n,lx,ly);c.fillText(S.me.n,lx,ly)}
  if(tool&&tool.k==='alih'&&tool.pick!=null){const px=tool.pick%MW*T,py=((tool.pick/MW)|0)*T;c.strokeStyle='#f4b73b';c.lineWidth=3;c.setLineDash([6,4]);c.lineDashOffset=-env.t*20;c.strokeRect(px+2,py+2,T-4,T-4);c.setLineDash([])}
  /* penunjuk */
  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const o=S.o[idx(x,y)];if(!o)continue;let k=null;
@@ -2061,7 +2063,7 @@ function setCtl(on){
  else toast(S.me.n+' kembali bekerja sendiri.');
 }
 function ctlUI(){const b=$('ctlBtn'),on=meCtl;b.classList.toggle('show',!!(S.me&&S.me.made));b.classList.toggle('on',on);b.innerHTML=on?`${SVG('M12 3v4M12 17v4M3 12h4M17 12h4M12 12h.01')}Auto`:`${SVG('M6 9h12a3 3 0 013 3v2a3 3 0 01-5 2l-1-1H9l-1 1a3 3 0 01-5-2v-2a3 3 0 013-3zM8 11v3M6.5 12.5h3')}Kawal`;
- meKeys={};$('pad').classList.toggle('on',on);if(!on){exitRoom();$('talkBtn').classList.remove('on');$('enterBtn').classList.remove('on');talkNear=null;enterNear=-1}}
+ meKeys={};$('pad').classList.toggle('on',on);if(!on){if(meFly)meLand();$('flyBtn').classList.remove('on');flyNear=-1;exitRoom();$('talkBtn').classList.remove('on');$('enterBtn').classList.remove('on');talkNear=null;enterNear=-1}}
 function staffHtml(){
  const st=S.staff||[],ap=S.apps||[],J=id=>STAFF.find(x=>x.id===id);
  return `<div class="lbl" style="margin-top:14px">Pekerja ${esc(S.me.n)} (${st.length}/${staffMax()})</div>${st.length?st.map(s=>`<div class="row"><div class="t"><b>${esc(s.n)}</b><small>${esc(J(s.id).n)} · ${rm(J(s.id).w)} sehari</small></div><button class="btn alt" data-act="staff:${esc(s.n)}">Berhenti</button></div>`).join(''):`<p class="note" style="margin-top:0">Belum ada pekerja. Penduduk akan memohon kerja, atau tawarkan kerja semasa berbual dengan mereka.</p>`}
@@ -2070,12 +2072,45 @@ function staffHtml(){
 }
 function meCtlUpd(dt){
  if(room){roomUpd(dt);return}
+ if(meFly){meFlyUpd(dt);return}
  const vx=(meKeys.r?1:0)-(meKeys.l?1:0),vy=(meKeys.d?1:0)-(meKeys.u?1:0),l=Math.hypot(vx,vy);me.mv=l>0;
  if(l){const sp=2.4*meSpeed()*dt,nx=me.x+vx/l*sp,ny=me.y+vy/l*sp;if(meFree(nx,me.y))me.x=nx;if(meFree(me.x,ny))me.y=ny;if(vx)me.dir=vx>0?1:-1;me.ph+=dt*12}
  const zw=VW/cam.z,zh=VH/cam.z,tx=me.x*T-zw/2,ty=me.y*T-zh/2;cam.x+=(tx-cam.x)*Math.min(1,dt*6);cam.y+=(ty-cam.y)*Math.min(1,dt*6);
  talkT-=dt;if(talkT<=0){talkT=.2;let b=null,bd=1.5;for(const n of npcs){if(n.inside||n.flying||n.mode==='veh'||n.mode==='boat')continue;const d=Math.hypot(n.x-me.x,(n.y-me.y)*1.2);if(d<bd){bd=d;b=n}}
   talkNear=b;const tb=$('talkBtn');tb.classList.toggle('on',!!b);if(b)tb.innerHTML=`${SVG('M4 5h16v11H9l-5 4z')}Bual dengan ${esc(b.r.n)}`;
+  flyNear=airNear();const fb=$('flyBtn');fb.classList.toggle('on',flyNear>=0);if(flyNear>=0)fb.innerHTML=`${SVG('M2 16l20-6-20-6 3 6zM5 10h9')}Naik kapal terbang`;
   enterNear=houseNear();const eb=$('enterBtn');eb.classList.toggle('on',enterNear>=0);if(enterNear>=0){const w=ownerOf(enterNear);eb.innerHTML=`${SVG('M3 11l9-7 9 7v9H3zM9.5 20v-6h5v6')}Masuk ${w?'rumah '+esc(w.n):esc(CAT[S.o[enterNear].k].n)}`}}
+}
+/* ---------- watak naik kapal terbang ---------- */
+let meFly=null,flyNear=-1;
+function landName(i){const x=i%MW,y=(i/MW)|0,L=LANDS.find(L=>x>=L.x0&&x<=L.x1&&y>=L.y0&&y<=L.y1);return L?L.n:S.name||'Kampung'}
+function airNear(){let b=-1,bd=1.35;for(const i of tilesOf(o=>AIRK.includes(o.k))){const d=Math.hypot(i%MW+.5-me.x,((i/MW)|0)+.5-me.y);if(d<bd){bd=d;b=i}}return b}
+function flySheet(){
+ const A=flyNear;if(A<0)return;const D=tilesOf(o=>AIRK.includes(o.k)).filter(i=>i!==A);
+ sheet('Naik kapal terbang',`<p class="note" style="margin-top:0">${esc(S.me.n)} berada di ${esc(CAT[S.o[A].k].n)}, ${esc(landName(A))}. Pilih destinasi.</p>
+ ${D.length?D.map(i=>`<div class="row"><div class="t"><b>${esc(landName(i))}</b><small>${esc(CAT[S.o[i].k].n)} · ${Math.round(Math.hypot(i%MW-A%MW,((i/MW)|0)-((A/MW)|0)))*10} km</small></div><button class="btn" data-act="mefly:${i}">Terbang</button></div>`).join(''):`<p class="note">Tiada lapangan terbang lain untuk dituju. Bina Lapangan Terbang atau Lapangan Terbang Kecil di tanah atau pulau lain dahulu (Bina → Kemudahan).</p>`}`,'fly');
+}
+function meTakeoff(B){
+ const A=flyNear;if(A<0||!S.o[B]||!AIRK.includes(S.o[B].k))return;closeSheet();
+ const x0=A%MW+.5,y0=((A/MW)|0)+.5,x1=B%MW+.5,y1=((B/MW)|0)+.5,dist=Math.hypot(x1-x0,y1-y0);
+ meFly={B,x0,y0,x1,y1,x:x0,y:y0,h:0,vx:x1-x0||1,t:0,dur:2.2+dist/7};meKeys={};
+ $('flyBtn').classList.remove('on');$('talkBtn').classList.remove('on');$('enterBtn').classList.remove('on');$('pad').classList.remove('on');talkNear=null;enterNear=-1;flyNear=-1;
+ floats.push({x:x0*T,y:y0*T-T*.8,txt:'Berlepas',col:'#bfe3ff',l:1.4});toast(`${S.me.n} terbang ke ${landName(B)}.`);
+}
+function meFlyUpd(dt){
+ const f=meFly;f.t+=dt/f.dur;const k=Math.min(1,f.t),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+ f.x=f.x0+(f.x1-f.x0)*e;f.y=f.y0+(f.y1-f.y0)*e;f.h=Math.sin(Math.PI*k)*(1.2+Math.hypot(f.x1-f.x0,f.y1-f.y0)*.06);
+ const zw=VW/cam.z,zh=VH/cam.z;cam.x+=(f.x*T-zw/2-cam.x)*Math.min(1,dt*5);cam.y+=((f.y-f.h)*T-zh/2-cam.y)*Math.min(1,dt*5);
+ if(f.t>=1)meLand();
+}
+function meLand(){
+ const f=meFly;if(!f)return;meFly=null;const B=f.B,d=door(B);let p=null;
+ const tryAt=(x,y)=>{if(!p&&meFree(x,y))p={x,y}};
+ if(d>=0)tryAt(d%MW+.5,((d/MW)|0)+.5);
+ for(let r=1;r<4&&!p;r++)for(let dy=-r;dy<=r&&!p;dy++)for(let dx=-r;dx<=r&&!p;dx++)tryAt(B%MW+.5+dx,((B/MW)|0)+.5+dy);
+ if(!p)p=meSpawn()||{x:f.x1,y:f.y1};me.x=p.x;me.y=p.y;me.mv=false;me.path=[];me.tgt=null;me.leg=null;
+ if(meCtl)$('pad').classList.add('on');talkT=0;
+ floats.push({x:me.x*T,y:me.y*T-T*.8,txt:'Mendarat',col:'#bfe3ff',l:1.4});toast(`${S.me.n} mendarat di ${landName(B)}.`);
 }
 /* ---------- watak masuk rumah ---------- */
 let room=null,enterNear=-1;
@@ -2664,6 +2699,7 @@ document.addEventListener('click',e=>{
  else if(a==='sewa'||a==='tarif'){S[a]=+p;penSheet();hud(true)}
  else if(a==='buyland')buyLand(p);
  else if(a==='cht')chatAct(p,q);
+ else if(a==='mefly')meTakeoff(+p);
  else if(a==='fbuy'){if(S.money<FURN[p].p)return toast(`Duit tak cukup. Perlu ${rm(FURN[p].p)}.`);furnPlace(p,null);if(room&&room.place)room.place.buy=true}
  else if(a==='fst'){const k=(S.me.store||[])[+p];if(k){furnPlace(k,null);if(room&&room.place)room.place.si=+p}}
  else if(a==='fmv'){const it=myItems().splice(+p,1)[0];if(it&&room){room.L=myLayout(room.o);furnPlace(it.k,it)}}
@@ -2693,6 +2729,7 @@ $('spd').onclick=()=>{const L=[1,2,4,0];S.speed=L[(L.indexOf(S.speed)+1)%4];hud(
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(tool)setTool(null);else closeSheet()}});
 $('ctlBtn').addEventListener('click',()=>setCtl(!meCtl));
 $('enterBtn').addEventListener('click',()=>{if(enterNear>=0&&S.o[enterNear])enterRoom(enterNear)});
+$('flyBtn').addEventListener('click',()=>{if(flyNear>=0)flySheet()});
 $('roomX').addEventListener('click',()=>{exitRoom();toast('Anda keluar dari rumah.')});
 $('roomF').addEventListener('click',()=>{if(room&&room.place)placeCancel();furnSheet()});
 $('roomChipX').addEventListener('click',()=>placeCancel());
@@ -2733,7 +2770,7 @@ const KAI=[
  {n:'Mawar',silk:'#e86fa5',coat:'#2b211c',ai:x=>KL-x<220?18.5:14.6}
 ];
 const kStam=v=>8-.18*(v-8)**2;
-function startMini(){if(room)exitRoom();if(annCur){annQ.unshift(annCur);annCur=null;clearTimeout(annT);$('ann').classList.remove('on');annT=setTimeout(nextAnn,800)}
+function startMini(){if(room)exitRoom();if(meFly)meLand();if(annCur){annQ.unshift(annCur);annCur=null;clearTimeout(annT);$('ann').classList.remove('on');annT=setTimeout(nextAnn,800)}
  closeSheet();setTool(null);sel=null;const G=MINI.find(m=>m.id===S.pendMini.id)||MINI[0];
  $('miT').textContent=G.n;$('mctl').innerHTML=G.ctl;mini={id:G.id,G,ph:'intro',t:0,cd:0,keys:{}};{const dp=$('mctl').querySelector('.dpad');if(dp)dpadBind(dp,()=>mini&&mini.keys)}
  $('mini').classList.add('on');miniResize();G.init();
