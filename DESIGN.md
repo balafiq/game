@@ -351,7 +351,7 @@ Watak berjalan di atas jalan, kemudian turun ke petak tanaman, kandang atau temp
   - Penjaga ternakan (RM 30, perlu tahap 2): menjual hasil dan memberi makan haiwan.
   - Pengawal kampung (RM 35, perlu tahap 3): menghalau anjing dan tikus ketika masalah harian.
   - Juruelektrik (RM 40, perlu tahap 3, perlu ada Pencawang): membaiki pencawang yang rosak bila bekalan elektrik terputus, siang atau malam, dalam kira-kira 2 jam game. Bekalan elektrik juga kurang kerap terputus (kira-kira separuh) selagi ada juruelektrik.
-  - Pekerja bekerja setiap jam antara 7 pagi dan 6 petang. Gaji dibayar setiap hari; jika duit tak cukup, semua pekerja berhenti. Had pekerja: 1 + separuh tahap watak (paling banyak 6). Kerja pekerja tidak memberi XP kepada watak.
+  - Pekerja bekerja setiap jam antara 7 pagi dan 6 petang. Gaji dibayar setiap hari; jika duit tak cukup, semua pekerja berhenti. Tiada had bilangan pekerja (paling banyak 3 permohonan menunggu pada satu masa). Kerja pekerja tidak memberi XP kepada watak.
 
 ## Logik permintaan penduduk
 

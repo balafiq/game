@@ -2078,7 +2078,7 @@ function ctlUI(){const b=$('ctlBtn'),on=meCtl;b.classList.toggle('show',!!(S.me&
  meKeys={};$('pad').classList.toggle('on',on);if(!on){if(meFly)meLand();if(meBoat)meDock();$('flyBtn').classList.remove('on');flyNear=-1;exitRoom();$('talkBtn').classList.remove('on');$('enterBtn').classList.remove('on');talkNear=null;enterNear=-1}}
 function staffHtml(){
  const st=S.staff||[],ap=S.apps||[],J=id=>STAFF.find(x=>x.id===id);
- return `<div class="lbl" style="margin-top:14px">Pekerja ${esc(S.me.n)} (${st.length}/${staffMax()})</div>${st.length?st.map(s=>`<div class="row"><div class="t"><b>${esc(s.n)}</b><small>${esc(J(s.id).n)} · ${rm(J(s.id).w)} sehari</small></div><button class="btn alt" data-act="staff:${esc(s.n)}">Berhenti</button></div>`).join(''):`<p class="note" style="margin-top:0">Belum ada pekerja. Penduduk akan memohon kerja, atau tawarkan kerja semasa berbual dengan mereka.</p>`}
+ return `<div class="lbl" style="margin-top:14px">Pekerja ${esc(S.me.n)} (${st.length} orang)</div>${st.length?st.map(s=>`<div class="row"><div class="t"><b>${esc(s.n)}</b><small>${esc(J(s.id).n)} · ${rm(J(s.id).w)} sehari</small></div><button class="btn alt" data-act="staff:${esc(s.n)}">Berhenti</button></div>`).join(''):`<p class="note" style="margin-top:0">Belum ada pekerja. Penduduk akan memohon kerja, atau tawarkan kerja semasa berbual dengan mereka.</p>`}
  ${ap.length?`<div class="lbl" style="margin-top:10px">Permohonan kerja (${ap.length})</div>${ap.map(a=>`<div class="row"><div class="t"><b>${esc(a.n)}</b><small>Mahu jadi ${esc(J(a.id).n)} · ${rm(J(a.id).w)} sehari</small></div><button class="btn" data-act="app:ok:${esc(a.n)}">Terima</button><button class="btn alt" data-act="app:no:${esc(a.n)}">Tolak</button></div>`).join('')}`:''}
  <p class="note" style="margin-top:4px">Pekerja ladang menuai, penjaga ternakan menjual hasil dan memberi makan, pengawal menghalau anjing dan tikus, juruelektrik membaiki pencawang yang rosak (siang atau malam) dan menyelenggara pencawang supaya bekalan elektrik kurang terputus. Gaji dibayar setiap hari.</p>`;
 }
@@ -2357,7 +2357,7 @@ function chatAct(k,q){
  else if(k==='puji'){relAdd(nm,4,true);pullSay(pick([`Terima kasih! ${me1} pun nampak segak hari ini.`,'Eh, malu saya. Terima kasih!','Wah, baiknya awak.']),'suka')}
  else if(k==='gurau'){if(Math.random()<.7){relAdd(nm,3,true);pullSay(pick(['Hahaha! Lawak betul!','Hihi, pandai awak buat lawak.','Ha ha ha! Perut saya sakit ketawa.']),'suka')}else{relAdd(nm,-1);pullSay(pick(['Tak lawaklah...','Hmm, garing.']),'')}}
  else if(k==='hadiah'){if(!pay(50))return;relAdd(nm,10,true);pullSay(pick(['Untuk saya? Terima kasih banyak!','Wah, hadiah! Awak memang baik.']),'suka');flashMoney()}
- else if(k==='kerja'){const j=STAFF.find(x=>x.id===q);if(!j)return;if((S.staff||[]).length>=staffMax())return pullSay(`Anda sudah ada ${staffMax()} pekerja. Naikkan tahap ${me1} untuk mengupah lebih ramai.`,'');
+ else if(k==='kerja'){const j=STAFF.find(x=>x.id===q);if(!j)return;
   if(v<-15||(v<5&&Math.random()<.5))return pullSay(v<-15?'Bekerja dengan awak? Tak naklah.':'Hmm, saya fikir dulu ya.','');hire(nm,j.id);chatSheet(n)}
 }
 function pullLoop(){
@@ -2401,13 +2401,12 @@ function pullDraw(){
 /* ---------- penduduk bekerja dengan pemain ---------- */
 const STAFF=[{id:'tuai',n:'Pekerja ladang',job:'tuai',w:25},{id:'ternak',n:'Penjaga ternakan',job:'ternak',w:30},{id:'kawal',n:'Pengawal kampung',job:'perosak',w:35},{id:'elektrik',n:'Juruelektrik',job:'baiki',w:40,lv:3}];
 const jobOpen=j=>!!S.me&&S.me.made&&meLv()>=(j.lv??JOBS.find(x=>x.id===j.job).lv);
-const staffMax=()=>Math.min(6,1+Math.floor(meLv()/2));
 function hire(nm,id){S.staff=S.staff||[];S.apps=(S.apps||[]).filter(a=>a.n!==nm);if(S.staff.some(s=>s.n===nm))return;const j=STAFF.find(x=>x.id===id);S.staff.push({n:nm,id,d:S.day});relAdd(nm,5);announce('kerja',`Pekerja baharu: ${nm}`,`${nm} kini bekerja dengan ${S.me.n} sebagai ${j.n} (${rm(j.w)} sehari).`);save()}
 function staffDay(){
  if(!S.me||!S.me.made)return;S.staff=(S.staff||[]).filter(s=>S.res.some(r=>r.n===s.n));S.apps=(S.apps||[]).filter(a=>S.res.some(r=>r.n===a.n)&&S.day-a.d<=5&&!S.staff.some(s=>s.n===a.n));
  if(S.staff.length){const tot=S.staff.reduce((a,s)=>a+STAFF.find(x=>x.id===s.id).w,0);if(S.money>=tot){S.money-=tot;S.wages=(S.wages||0)+tot}else{const q=S.staff;S.staff=[];for(const s of q){relAdd(s.n,-10);announce('kerja',`${s.n} berhenti kerja`,`Gaji ${s.n} tidak dibayar kerana duit tidak cukup, jadi ${s.n} berhenti bekerja dengan ${S.me.n}.`)}}}
  const open=STAFF.filter(jobOpen);
- if(open.length&&S.staff.length+S.apps.length<staffMax()&&Math.random()<.3){
+ if(open.length&&S.apps.length<3&&Math.random()<.3){
   const busy=new Set([...S.staff,...S.apps].map(x=>x.n)),cand=S.res.filter(r=>(r.age??20)>=18&&(r.age??20)<=60&&r.role!=='ketua kampung'&&!busy.has(r.n)&&relOfN(r.n)>-15);
   if(cand.length){const r=pick(cand),wantT=open.filter(j=>j.id!=='tuai'||tilesOf(o=>!!o.crop).length).filter(j=>j.id!=='ternak'||tilesOf(o=>CAT[o.k].c==='ternak').length).filter(j=>j.id!=='elektrik'||cnt('pencawang')>0),j=pick(wantT.length?wantT:open);
    S.apps.push({n:r.n,id:j.id,d:S.day});announce('kerja',`Permohonan kerja: ${r.n}`,`${r.n} mahu bekerja dengan ${S.me.n} sebagai ${j.n} (${rm(j.w)} sehari). Buka Pekerja untuk terima atau tolak.`)}}
@@ -2759,7 +2758,7 @@ document.addEventListener('click',e=>{
  else if(a==='claim'){claimHome(+p);houseSheet(+p)}
  else if(a==='unclaim'){const o=S.o[+p];if(o){delete o.mine;save();toast('Rumah ini bukan lagi rumah anda. Perabot disimpan.');houseSheet(+p)}}
  else if(a==='bualnpc'){const n=npcs.find(x=>x.r.n===p);if(n)chatSheet(n)}
- else if(a==='app'){const ap=(S.apps||[]).find(x=>x.n===q);if(ap){if(p==='ok'){if((S.staff||[]).length>=staffMax())toast(`Had pekerja ${staffMax()} orang. Naikkan tahap ${S.me.n} untuk mengupah lebih ramai.`);else hire(ap.n,ap.id)}else{S.apps=S.apps.filter(x=>x!==ap);relAdd(ap.n,-3);toast(`Permohonan ${ap.n} ditolak.`)}reSheet();navBadges()}}
+ else if(a==='app'){const ap=(S.apps||[]).find(x=>x.n===q);if(ap){if(p==='ok'){hire(ap.n,ap.id)}else{S.apps=S.apps.filter(x=>x!==ap);relAdd(ap.n,-3);toast(`Permohonan ${ap.n} ditolak.`)}reSheet();navBadges()}}
  else if(a==='staff'){S.staff=(S.staff||[]).filter(x=>x.n!==p);relAdd(p,-8);toast(`${p} diberhentikan kerja.`);reSheet()}
  else if(a==='opme'){meSheet()}
  else if(a==='seenpc')seeNPC(p);else if(a==='close')closeSheet();
