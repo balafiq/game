@@ -112,6 +112,10 @@ Kadar sewa dan tarif bil boleh ditetapkan **Rendah** (×0.7, kegembiraan +5), **
   - Beri minum (percuma): jika tidak diberi minum lebih 2 hari, kucing mati. Amaran selepas 1 hari.
   - Beri makan (RM 5): jika tidak diberi makan lebih seminggu, kucing mati. Amaran selepas 5 hari.
   - Main (percuma): jika tidak bermain lebih 2 hari, kucing sedih (mata layu, titis air mata, ekor jatuh) sehingga bermain semula.
+  - Butang Main membuka 3 permainan (kampung berhenti sementara; selepas tamat, bar Gembira penuh semula; rekod terbaik disimpan):
+    - Tangkap Tikus (30 saat): tikus mainan muncul dari 6 lubang; ketuk tikus supaya kucing menerkam. Tikus emas = 3. Tikus makin cepat muncul dan menyorok.
+    - Main Benang (25 saat): seret bola benang; kucing hanya mengejar benang yang bergerak (duduk jika benang diam lebih 0.8 saat). Bila kucing dapat, ia menepis benang ke tempat lain. Kucing makin laju.
+    - Tongkat Bulu (30 saat): bulu berayun kiri-kanan; tekan Terkam bila bulu dalam kotak kuning. Tiga tangkapan berturut-turut = mata berganda. Ayunan makin laju dan kotak makin kecil.
 - Kematian diumumkan dalam Berita kampung; tab Kucing menunjukkan sebabnya dan pemain boleh memelihara kucing baharu.
 
 ## Kedudukan watak disimpan
